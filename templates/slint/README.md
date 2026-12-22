@@ -24,7 +24,7 @@ nix run .#pack       # packs the library of cargo into <package ID>.tpk
 
 ## Install on a TV
 
-Enable Developer Mode with your PC’s address and restart the TV. With the [development CLI](https://github.com/TizenForge/tizenforge#getting-started), check the connection, then install and start this app.
+Enable Developer Mode with your PC’s address and restart the TV. With the [TizenForge CLI](https://github.com/TizenForge/tizenforge#getting-started), check the connection, then install and start this app.
 
 ```sh
 tizenforge check

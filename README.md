@@ -15,7 +15,7 @@ nix flake init -t git+https://github.com/TizenForge/platform.git#slint
 nix build
 ```
 
-The build runs on the PC. To see the app on your TV, enable Developer Mode and put the [development CLI](https://github.com/TizenForge/tizenforge#getting-started) on your path.
+The build runs on the PC. To see the app on your TV, enable Developer Mode and put the [TizenForge CLI](https://github.com/TizenForge/tizenforge#getting-started) on your path.
 
 ```sh
 tizenforge check
