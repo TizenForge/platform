@@ -1,4 +1,4 @@
-import { Theme, KeyHint, Button, Label } from "@tizenforge";
+import { Theme, KeyHint, Button, Clock, Label } from "@tizenforge";
 
 component Answers inherits HorizontalLayout {
     in property <[string]> labels;
@@ -207,16 +207,9 @@ export component DialogWindow inherits Window {
                     font-size: 52px;
                     font-weight: 600;
                 }
-                if root.sign == 2: Path {
+                if root.sign == 2: Clock {
                     width: 64px;
                     height: 64px;
-                    viewbox-width: 24;
-                    viewbox-height: 24;
-                    stroke: white;
-                    stroke-width: 5px;
-                    stroke-line-cap: round;
-                    stroke-line-join: round;
-                    commands: "M21 12 A9 9 0 1 1 3 12 A9 9 0 1 1 21 12 M12 7 V12 L15.5 14";
                 }
             }
             Words {

@@ -18,6 +18,7 @@ Rust crates for native apps on Samsung Tizen TVs.
 | [`tizenforge-sys`](crates/tizenforge-sys) | Raw bindings to the Tizen native libraries, opened at run time |
 | [`tizenforge-window`](crates/tizenforge-window) | Wayland window, EGL context and remote keys |
 | [`tizenforge-slint`](crates/tizenforge-slint) | Slint platform |
+| [`tizenforge-ui`](crates/tizenforge-ui) | A theme and controls in Slint for a TV screen |
 | [`tizenforge-dialog`](crates/tizenforge-dialog) | The bar with a question above another app |
 | [`tizenforge-image`](crates/tizenforge-image) | Decoding of JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, SVG and other images, image loader, GL textures |
 | [`tizenforge-graphics`](crates/tizenforge-graphics) | Graphics buffers and planes of the Samsung PontusM hardware |
@@ -68,6 +69,6 @@ Nix reads only the files that git tracks, so run `git add` on a new file.
 
 Copyright (C) 2026 TizenForge contributors.
 
-`tizenforge-app`, `tizenforge-packages`, `tizenforge-media`, `tizenforge-system`, `tizenforge-gamepad`, `tizenforge-speech`, `tizenforge-http`, `tizenforge-sys`, `tizenforge-window`, `tizenforge-efl`, `tizenforge-dali`, `tizenforge-webview`, `tizenforge-slint`, `tizenforge-dialog`, `tizenforge-image`, `tizenforge-graphics` and `tizenforge-dav1d` are released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). `tizenforge-jpeg2000` is a changed copy of `hayro-jpeg2000` and has its license, Apache-2.0 or MIT. The `Cargo.toml` of each crate names its license. Parts of `tizenforge-system` adapt vetro-audio-bridge under the MIT License, and the README of the crate names them. An app that links one of the GPL crates is a combined work with it, so the app must also be under GPL-3.0-only.
+`tizenforge-app`, `tizenforge-packages`, `tizenforge-media`, `tizenforge-system`, `tizenforge-gamepad`, `tizenforge-speech`, `tizenforge-http`, `tizenforge-sys`, `tizenforge-window`, `tizenforge-efl`, `tizenforge-dali`, `tizenforge-webview`, `tizenforge-slint`, `tizenforge-ui`, `tizenforge-dialog`, `tizenforge-image`, `tizenforge-graphics` and `tizenforge-dav1d` are released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). `tizenforge-jpeg2000` is a changed copy of `hayro-jpeg2000` and has its license, Apache-2.0 or MIT. The `Cargo.toml` of each crate names its license. Parts of `tizenforge-system` adapt vetro-audio-bridge under the MIT License, and the README of the crate names them. An app that links one of the GPL crates is a combined work with it, so the app must also be under GPL-3.0-only.
 
 TizenForge is an independent project. Samsung, Google and The Linux Foundation do not make, approve or support it. Samsung is a trademark of Samsung Electronics Co., Ltd. Tizen is a trademark of The Linux Foundation. Android and Google Play are trademarks of Google LLC. Other names are trademarks of their owners.

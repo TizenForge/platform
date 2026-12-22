@@ -64,4 +64,4 @@ The text sizes are `small` (20 px), `note` (24 px), `body` (28 px), `lead` (34 p
 - `KeyCap` and `KeyHint` show a key of the remote and what it does.
 - `Badge` shows the logo of an app or its first letter, and `Tag` shows one word in a frame.
 - `Layer` fades a view in and out, and `Scrim` is the dark ground behind a menu.
-- `Gear`, `Chevron`, `Check`, `Plus` and `Spinner` are marks. `Mark` draws your own path in the same style.
+- `Gear`, `Chevron`, `Check`, `Clock`, `Plus` and `Spinner` are marks. `Mark` draws your own path in the same style.
