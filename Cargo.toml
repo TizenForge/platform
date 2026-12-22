@@ -7,22 +7,22 @@ exclude = ["templates", "tests"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-only"
 repository = "https://github.com/TizenForge/platform"
 
 [workspace.dependencies]
-tizenforge-app = { version = "0.1.0", path = "crates/tizenforge-app" }
-tizenforge-dav1d = { version = "0.1.0", path = "crates/tizenforge-dav1d" }
-tizenforge-graphics = { version = "0.1.0", path = "crates/tizenforge-graphics" }
-tizenforge-jpeg2000 = { version = "0.1.0", path = "crates/tizenforge-jpeg2000" }
-tizenforge-slint = { version = "0.1.0", path = "crates/tizenforge-slint" }
-tizenforge-sys = { version = "0.1.0", path = "crates/tizenforge-sys", default-features = false }
-tizenforge-system = { version = "0.1.0", path = "crates/tizenforge-system" }
-tizenforge-ui = { version = "0.1.0", path = "crates/tizenforge-ui" }
-tizenforge-window = { version = "0.1.0", path = "crates/tizenforge-window", default-features = false }
+tizenforge-app = { version = "0.2.0", path = "crates/tizenforge-app" }
+tizenforge-dav1d = { version = "0.2.0", path = "crates/tizenforge-dav1d" }
+tizenforge-graphics = { version = "0.2.0", path = "crates/tizenforge-graphics" }
+tizenforge-jpeg2000 = { version = "0.2.0", path = "crates/tizenforge-jpeg2000" }
+tizenforge-slint = { version = "0.2.0", path = "crates/tizenforge-slint" }
+tizenforge-sys = { version = "0.2.0", path = "crates/tizenforge-sys", default-features = false }
+tizenforge-system = { version = "0.2.0", path = "crates/tizenforge-system" }
+tizenforge-ui = { version = "0.2.0", path = "crates/tizenforge-ui" }
+tizenforge-window = { version = "0.2.0", path = "crates/tizenforge-window", default-features = false }
 
 cc = { version = "1", default-features = false }
 exr = { version = "1.74", default-features = false }
