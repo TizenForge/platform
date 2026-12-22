@@ -24,15 +24,16 @@ nix run .#pack       # packs the library of cargo into <package ID>.tpk
 
 ## Install on a TV
 
-Put the TV in Developer Mode with the address of your PC.
-
-[tizenforge](https://github.com/TizenForge/tizenforge) builds, signs, installs and starts the app in one command:
+Enable Developer Mode with your PC’s address and restart the TV. With the [development CLI](https://github.com/TizenForge/tizenforge#getting-started), check the connection, then install and start this app.
 
 ```sh
-tizenforge run --root .
+tizenforge check
+tizenforge run .
 ```
 
-tizenforge stops the app after 5 seconds. `--seconds` changes the time, and `--keep` lets the app run. When tizenforge gets root on the TV, it also prints the log of the app and its screenshots. [Run and install apps](https://github.com/TizenForge/tizenforge/blob/main/docs/run.md) describes the run steps, keys and result fields. [TV access](https://github.com/TizenForge/tizenforge/blob/main/docs/tv-access.md) describes the TV lock.
+A normal run needs no root. For logs, screenshots and an automatic stop after five seconds, use `tizenforge run --root .`. Change the duration with `--seconds` or leave the app open with `--keep`. See [Run and install apps](https://github.com/TizenForge/tizenforge/blob/main/docs/run.md) for the result fields and [TV access](https://github.com/TizenForge/tizenforge/blob/main/docs/tv-access.md) for the TV lock.
+
+Remove the example with `tizenforge uninstall org.example.slint`. Use your own package ID if you changed it in `flake.nix`.
 
 The TV installs only signed packages. `nix run .#sign` signs the release package into the current folder. `nix run .#sign -- <file> <output>` signs another package, for example the one of `nix run .#pack`. The output must not be the same file as the package. Without settings, it signs with the public development certificates. To sign with your own certificates, set `TV_SIGN_DIR` to a folder with `author.p12`, `distributor.p12` and the file `password`. [Package signing](https://github.com/TizenForge/loader/blob/main/docs/signing.md#certificates) of loader describes the certificates.
 

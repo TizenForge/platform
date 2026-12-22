@@ -2,9 +2,33 @@
 
 # TizenForge Platform
 
-> Most of the code and the documentation in this repository were written with AI tools.
+Build a native Samsung TV app in Rust. Start with a window that responds to the remote, then add just the libraries you need for graphics, sound, video or gamepads.
 
-Rust crates for native apps on Samsung Tizen TVs.
+## Start a TV app
+
+Use a Linux PC with Nix and flakes. The default [Slint template](templates/slint) gives you a window and callbacks. The [OpenGL ES template](templates/gl) gives you control over drawing.
+
+```sh
+mkdir my-tv-app
+cd my-tv-app
+nix flake init -t git+https://github.com/TizenForge/platform.git#slint
+nix build
+```
+
+The build runs on the PC. To see the app on your TV, enable Developer Mode and put the [development CLI](https://github.com/TizenForge/tizenforge#getting-started) on your path.
+
+```sh
+tizenforge check
+tizenforge run .
+```
+
+![The starter app reports three presses of OK and asks the user to press Back to quit.](docs/slint.webp)
+
+A windowed app runs without root and leaves Samsung Home in place. Press **OK** to test input and **Back** to quit. Reading logs, capturing screenshots, sending keys from the PC and enabling startup services require root.
+
+To uninstall the unmodified Slint example, run `tizenforge uninstall org.example.slint`. If you change the prefix or ID in `flake.nix`, use the resulting package ID.
+
+## Choose a crate
 
 | Crate | Content |
 |---|---|
@@ -28,13 +52,7 @@ Rust crates for native apps on Samsung Tizen TVs.
 | [`tizenforge-dali`](crates/tizenforge-dali) | DALi Core actors, Toolkit controls, animation and remote input |
 | [`tizenforge-webview`](crates/tizenforge-webview) | Web views on the Chromium engine of the TV, on an EFL thread of their own |
 
-`templates/` has three apps: `minimal`, `gl` and `slint`. `minimal` is only a build check, and it has no flake template. Start a new app from `slint` (the default) or `gl`:
-
-```sh
-nix flake init -t git+https://github.com/TizenForge/platform.git#slint
-```
-
-[loader](https://github.com/TizenForge/loader) builds and packs the apps, and [tizenforge](https://github.com/TizenForge/tizenforge) installs and starts them on the TV.
+The minimal template is a build check. [Loader](https://github.com/TizenForge/loader) provides the toolchain and packages your app for the TV.
 
 ## Test a local change
 
@@ -64,6 +82,8 @@ Nix reads only the files that git tracks, so run `git add` on a new file.
 ## More
 
 [docs/](docs/README.md) has the guides for this repository, the notes about the TV and the open work.
+
+> Most of the code and the documentation in this repository were written with AI tools.
 
 ## License
 
