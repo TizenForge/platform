@@ -4560,6 +4560,7 @@ dependencies = [
  "tizenforge-app",
  "tizenforge-slint",
  "tizenforge-system",
+ "tizenforge-ui",
 ]
 
 [[package]]
@@ -4686,6 +4687,10 @@ dependencies = [
  "tizenforge-app",
  "tizenforge-sys",
 ]
+
+[[package]]
+name = "tizenforge-ui"
+version = "0.1.0"
 
 [[package]]
 name = "tizenforge-webview"
