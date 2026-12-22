@@ -9,7 +9,7 @@ out=$(mktemp -d "/tmp/cards-$mode.XXXXXXXX")
 echo "$out"
 bash "$here/web/build.sh" "$out"
 cd "$out"
-remote() { tizenforge exec "$1" </dev/null; }
+remote() { tizenforge exec --root "$1" </dev/null; }
 . "$here/keys.sh"
 pkg=TfCardTest
 log=/opt/usr/home/owner/apps_rw/$pkg/data/cards.json

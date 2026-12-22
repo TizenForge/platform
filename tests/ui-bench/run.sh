@@ -15,11 +15,11 @@ cd "$out"
 tizenforge lock -- bash -eu -c '
 p=/opt/usr/apps/org.example.checks/res/app/libchecks.so
 b=$p.${PWD##*/}
-original=$(tizenforge exec "sha256sum $p")
-tizenforge exec "cp -p $p $b"
+original=$(tizenforge exec --root "sha256sum $p")
+tizenforge exec --root "cp -p $p $b"
 restore() {
-    tizenforge exec "mv -f $b $p"
-    if [[ "$original" != "$(tizenforge exec "sha256sum $p")" ]]; then exit 1; fi
+    tizenforge exec --root "mv -f $b $p"
+    if [[ "$original" != "$(tizenforge exec --root "sha256sum $p")" ]]; then exit 1; fi
     echo "Restored $original"
 }
 trap restore EXIT
@@ -27,8 +27,8 @@ i=0
 for backend in "$@"; do
     i=$((i+1))
     cp "$backend.so" libchecks.so
-    tizenforge push libchecks.so "${p%/*}"
-    tizenforge run --installed org.example.checks --seconds 10 --out "$PWD/$i-$backend" > "$i-$backend.json"
+    tizenforge push --root libchecks.so "${p%/*}"
+    tizenforge run --root --installed org.example.checks --seconds 10 --out "$PWD/$i-$backend" > "$i-$backend.json"
     grep "bench frames=" "$i-$backend/org.example.checks.log"
 done
 ' bash "$@"

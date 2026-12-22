@@ -6,6 +6,6 @@
 set -euo pipefail
 command=${1:?a command}; shift
 data=/home/owner/apps_rw/org.example.settings/data
-tizenforge exec "rm -f $data/out; app_launcher -s org.example.settings command '$command' arguments '$*' >/dev/null
+tizenforge exec --root "rm -f $data/out; app_launcher -s org.example.settings command '$command' arguments '$*' >/dev/null
 n=0; until tail -n 1 $data/out 2>/dev/null | grep -qx end; do n=\$((n+1)); [ \$n -lt 500 ] || { echo 'no answer'; break; }; sleep 0.2; done
 sed '\$d' $data/out"

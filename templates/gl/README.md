@@ -29,7 +29,7 @@ Put the TV in Developer Mode with the address of your PC.
 [tizenforge](https://github.com/TizenForge/tizenforge) builds, signs, installs and starts the app in one command:
 
 ```sh
-tizenforge run .
+tizenforge run --root .
 ```
 
 tizenforge stops the app after 5 seconds. `--seconds` changes the time, and `--keep` lets the app run. When tizenforge gets root on the TV, it also prints the log of the app and its screenshots. [Run and install apps](https://github.com/TizenForge/tizenforge/blob/main/docs/run.md) describes the run steps, keys and result fields. [TV access](https://github.com/TizenForge/tizenforge/blob/main/docs/tv-access.md) describes the TV lock.

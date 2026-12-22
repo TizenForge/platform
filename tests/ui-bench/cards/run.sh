@@ -26,7 +26,7 @@ cache=$a/cache/gl-programs
 backup=$a/${out##*/}
 log=$a/data/$backend.log
 if [[ $backend == efl ]]; then log=$a/data/$pkg.log; fi
-remote() { tizenforge exec "$1" </dev/null; }
+remote() { tizenforge exec --root "$1" </dev/null; }
 stop="app_launcher -t $pkg >/dev/null 2>&1; sleep 1"
 # A killed runner can leave a test library installed. Preserve its backup
 # and refuse to take a new baseline until the previous run is recovered.
@@ -77,19 +77,19 @@ if [[ -n ${CARD_THEME:-} ]]; then
     remote "mkdir $a/data/bench-theme && echo created" | grep -qx created
     theme=$a/data/bench-theme
     cp "$CARD_THEME" card.edj
-    tizenforge push card.edj "$theme"
+    tizenforge push --root card.edj "$theme"
 fi
 if [[ $backend == media || $backend == decode ]]; then
     remote "mkdir $a/data/media && echo created" | grep -qx created
     media_dir=$a/data/media
     cp "${MEDIA_TAR:?}" media.tar
-    tizenforge push media.tar "$media_dir"
+    tizenforge push --root media.tar "$media_dir"
     remote "cd $media_dir && tar xf media.tar && ls *.jpg | wc -l" | grep -qx 240
 fi
 cp "$binary" "$so"
 push=$so
 if [[ $backend == nui ]]; then push=TizenForge.Loader.dll; cp "$so" "$push"; fi
-tizenforge push "$push" "${p%/*}"
+tizenforge push --root "$push" "${p%/*}"
 [[ $(remote "sha256sum $p"|cut -d' ' -f1) == "$(sha256sum "$so"|cut -d' ' -f1)" ]]
 launch="app_launcher -s $pkg >/dev/null"
 if [[ $backend == *-scene || $backend == media || $backend == gallery || $backend == decode ]]; then
@@ -131,7 +131,7 @@ if [[ $backend == *-scene || $backend == media || $backend == gallery || $backen
             sleep 1
         done" | tee media.log
         remote "echo 0 >$trace/tracing_on; cat $trace/trace >$media_dir/display.trace"
-        tizenforge pull "$media_dir/display.trace" "$out/display.trace"
+        tizenforge pull --root "$media_dir/display.trace" "$out/display.trace"
         grep -q '^phase=5 ' media.log
         exit
     fi

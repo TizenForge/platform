@@ -42,10 +42,10 @@ cd templates/slint
 nix develop ../..
 cargo build --release
 nix run ../..#templates.slint.pack
-tizenforge run org.example.slint.tpk
+tizenforge run --root org.example.slint.tpk
 ```
 
-The command `tizenforge run` of [tizenforge](https://github.com/TizenForge/tizenforge) builds, signs, installs and starts an app. It writes the logs and the screenshots to `~/.cache/tizenforge/run`. Each tizenforge command takes the TV lock. When other programs also use the TV, run a job of more than one command with `tizenforge lock`.
+The command `tizenforge run --root` of [tizenforge](https://github.com/TizenForge/tizenforge) builds, signs, installs and starts an app. It writes the logs and the screenshots to `~/.cache/tizenforge/run`. Each tizenforge command takes the TV lock. When other programs also use the TV, run a job of more than one command with `tizenforge lock`.
 
 For performance measurements, build in the shell with LTO: `CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_INCREMENTAL=false cargo build --release`. The first build with these values compiles all crates again, and later builds take about 30 s. Do not use `nix build` for measurements.
 
@@ -71,16 +71,16 @@ The apps in `tests/` test the crates on the TV. `checks` runs the checks of all 
 ```sh
 nix build .#tests -o result-tests
 tizenforge install result-tests/peer/*.tpk
-tizenforge run result-tests/checks/*.tpk --seconds 200
+tizenforge run --root result-tests/checks/*.tpk --seconds 200
 ```
 
 To run only some groups, write their names to the file `only` in the data folder of the app, one name in each line, for example `Gamepad`. Without the file, all checks run. On the S90C, a file that was written after the install and before the first start was not there when the app ran. Thus start the app once after the install, and then write the file:
 
 ```sh
 tizenforge install result-tests/checks/*.tpk
-tizenforge run --installed org.example.checks --seconds 1
-tizenforge exec 'echo Web > /home/owner/apps_rw/org.example.checks/data/only'
-tizenforge run --installed org.example.checks --seconds 60
+tizenforge run --root --installed org.example.checks --seconds 1
+tizenforge exec --root 'echo Web > /home/owner/apps_rw/org.example.checks/data/only'
+tizenforge run --root --installed org.example.checks --seconds 60
 ```
 
 The groups `Keys` and `Digital output` need the script `helper.sh`, which runs as root on the TV at the same time. It presses the keys, stops the CEC service for a short time, simulates the codecs and the Atmos support of a receiver and reads the kernel log. Without it these checks are skipped. Start it before the app:

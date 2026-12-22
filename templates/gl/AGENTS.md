@@ -1,6 +1,6 @@
 This is a native Rust app for Samsung Tizen TVs that draws with OpenGL ES. `src/lib.rs` is the app, and `flake.nix` has the package ID and the privileges. The crate `tizenforge-app` gives access to the TV, and `tizenforge-window` opens the window and the EGL context. [README.md](README.md) has the build, install and sign commands.
 
-Run `nix flake check` before a commit. Nix reads only the files that git knows, so run `git add -A` after you add a file. `tizenforge run .` builds, installs and starts the app on the TV, and `--keys` sends remote keys.
+Run `nix flake check` before a commit. Nix reads only the files that git knows, so run `git add -A` after you add a file. `tizenforge run --root .` builds, installs and starts the app on the TV, and `--keys` sends remote keys.
 
 - The TV is 32-bit ARM with the soft-float ABI. Build only with Nix. Crates that need OpenSSL, X11 or a GPU API other than GLES do not work.
 - All code must be in the one library of the app. The TV does not start an ELF program of the app.

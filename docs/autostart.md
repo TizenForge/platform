@@ -22,7 +22,7 @@ sqlite3 -bail -cmd '.timeout 5000' /opt/dbspace/.pkgmgr_parser.db \
 
 `libpkgmgr-info` reads these columns through `pkgmgrinfo_appinfo_is_onboot` and `pkgmgrinfo_appinfo_is_autorestart`. A probe reports the patched values without a service restart. The AMD boot sequencer reads the same values and requests the launch of the patched dotnet service application. Native `capp` executables stay blocked by UEP with `Operation not permitted`, also for on-boot apps. The TizenForge Boot dotnet host loads the native library in the signed process and does not hit this check.
 
-`tizenforge install` and `tizenforge run` patch the flags from the package manifest after each root install. This must happen on each install because `vd_appinstall` resets the flags. Without root, tizenforge does not install a package with on-boot or auto-restart flags, and it stops with an error. The row is in the persistent package database. On 2026-12-18 the service of `tizenforge/system` ran 28 seconds after a reboot of the S90C.
+`tizenforge install --root --autostart` sets the flags from the package manifest, and an update with `--root` keeps them. This must happen on each install because `vd_appinstall` resets the flags. Without root, tizenforge installs such a package only with `--no-autostart`. The row is in the persistent package database. On 2026-12-18 the service of `tizenforge/system` ran 28 seconds after a reboot of the S90C.
 
 ## Data folder of a service application
 
@@ -37,7 +37,7 @@ chmod 2755 /home/owner/apps_rw/<package>/data
 chsmack -a "User::Pkg::<package>" /home/owner/apps_rw/<package>/data
 ```
 
-`tizenforge install` and `tizenforge run` create this folder after a root install of a package with a service application.
+`tizenforge install --root` and `tizenforge run --root` create this folder after an install of a package with a service application.
 
 ## Home application autostart
 

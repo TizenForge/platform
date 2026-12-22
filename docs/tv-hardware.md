@@ -2,7 +2,7 @@
 
 This file lists the hardware and the system capabilities of the Samsung S90C (Tizen 7, SoC `sdp-pontusm`). All facts come from read commands on 2026-12-07. Nothing on the TV was changed. The `dd` test in "Storage" wrote one temporary file and deleted it.
 
-Each command runs as root through `tizenforge exec '<command>'`. Commands for the display and the audio need `XDG_RUNTIME_DIR=/run`, and the display commands also need `WAYLAND_DISPLAY=wayland-0`. The TV has no `timeout`, `strings`, `readelf`, `python3` or `ethtool`. It has `grep`, `awk`, `od`, `iw`, `mii-tool`, `pactl` and `vconftool`.
+Each command runs as root through `tizenforge exec --root '<command>'`. Commands for the display and the audio need `XDG_RUNTIME_DIR=/run`, and the display commands also need `WAYLAND_DISPLAY=wayland-0`. The TV has no `timeout`, `strings`, `readelf`, `python3` or `ethtool`. It has `grep`, `awk`, `od`, `iw`, `mii-tool`, `pactl` and `vconftool`.
 
 During the reads the TV was on and showed its screensaver (`com.samsung.tv.spotlight-ss`). The load average was about 10. Thus the numbers for "idle" are for a TV with the screensaver. Neither `GamesHost01` nor `RetroGames` ran at any time.
 
