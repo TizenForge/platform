@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name=viewport content="width=1920">
+<script>const start=performance.now()</script>
+<style>
+body {background:#101820;color:white;font:28px sans-serif;overflow:hidden}
+div {position:absolute;left:96px}
+.card {box-sizing:border-box;top:439px;border:solid white;border-radius:16px;
+ display:flex;align-items:center;justify-content:center;font-size:72px}
+#field {top:765px;left:100px;background:#1c2a38;width:932px;border-radius:10px;
+ padding-left:20px;font-size:36px;line-height:72px}
+</style>
+<div style="top:238px;font-size:56px">Web on the TV</div>
+<div id="last" style="top:356px;color:#9aa4b0">Last key: </div>
+<div id="field">Press down, then OK to type</div>
+<script src="mode.js"></script>
+<script>
+const now=()=>performance.now(), results={mode,wasm:typeof WebAssembly,keys:[],gaps:[]};
+function save(){
+    const data=JSON.stringify(results);
+    console.log("TfCardResult "+data);
+    const file=tizen.filesystem.openFile("wgt-private/cards.json","w");
+    file.writeString(data);
+    file.close();
+}
+window.onerror=(msg,url,line)=>{results.error=msg+" at "+line;save()};
+function view(text){
+    const v=document.createElement("div");
+    v.textContent=text;
+    document.body.appendChild(v);
+    return v;
+}
+const boxes=new Int32Array(32);
+function layout(prev,next,t){
+    const u=1-t,grow=1-u*u*u;
+    let x=96-400*Math.max(0,next-3);
+    for(let i=0;i<8;i++){
+        const f=i===next?grow:i===prev?1-grow:0;
+        boxes[4*i]=x;
+        boxes[4*i+1]=Math.round(360*(1+.12*f));
+        boxes[4*i+2]=Math.round(203*(1+.12*f));
+        boxes[4*i+3]=Math.round(4*f);
+        x+=boxes[4*i+1]+40;
+    }
+    return boxes;
+}
+let compute=layout;
+if(mode.endsWith("wasm")){
+    const lib=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(binary),c=>c.charCodeAt(0)))).exports;
+    const data=new Int32Array(lib.memory.buffer,lib.layout(0,0,1),32);
+    compute=(p,n,t)=>{lib.layout(p,n,t);return data};
+}
+const colors=["e04040","40a0e0","40c080","e0a040","a060e0","e06090","50c0c0","c0c040"];
+const renderGL=mode.startsWith("gl")?renderer(colors):null;
+const cards=renderGL?[]:colors.map((color,i)=>{
+    const card=view(i+1);
+    card.className="card";
+    card.style.backgroundColor="#"+color;
+    return [card.style,view("Card "+(i+1)).style];
+});
+let selected=0,prev=0,key=0;
+function draw(t){
+    const b=compute(prev,selected,t);
+    if(renderGL)return renderGL(b,key);
+    cards.forEach(([card,label],i)=>{
+        const j=i*4;
+        card.left=label.left=b[j]+"px";
+        card.width=b[j+1]+"px";
+        card.height=b[j+2]+"px";
+        card.borderWidth=b[j+3]+"px";
+        label.top=451+b[j+2]+"px";
+        label.color=b[j+3]>=2?"white":"#9aa4b0";
+    });
+}
+draw(1);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    results.first=now()-start;
+    save();
+}));
+onkeydown=e=>{
+    const begin=now();
+    if(e.keyCode!==37 && e.keyCode!==39)return;
+    prev=selected;
+    selected=Math.max(0,Math.min(7,selected+(e.keyCode===39?1:-1)));
+    key=e.keyCode===39?2:1;
+    if(!renderGL)document.getElementById("last").textContent="Last key: "+(e.keyCode===39?"right":"left");
+    let lastFrame,frames=0;
+    function frame(){
+        const stamp=now(),t=Math.min(1,(stamp-begin)/250);
+        if(++frames===2)results.keys.push([selected,stamp-begin]);
+        if(lastFrame)results.gaps.push(stamp-lastFrame);
+        lastFrame=stamp;
+        draw(t);
+        if(t<1)requestAnimationFrame(frame);
+        else if(results.keys.length===12)save();
+    }
+    requestAnimationFrame(frame);
+};
+</script>

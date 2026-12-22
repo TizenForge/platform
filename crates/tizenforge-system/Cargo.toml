@@ -1,0 +1,25 @@
+[package]
+name = "tizenforge-system"
+description = "The settings, the display, the inputs and the state of Samsung Tizen TVs"
+categories = ["api-bindings", "os"]
+keywords = ["tizen", "samsung", "tv"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[lints]
+workspace = true
+
+[dependencies]
+libc.workspace = true
+log = { workspace = true, features = ["std"] }
+serde_json.workspace = true
+tizenforge-app.workspace = true
+tizenforge-sys = { workspace = true, features = ["capi-media-sound-manager-tv", "capi-network-bluetooth", "capi-network-connection", "capi-network-wifi-manager", "capi-system-device", "capi-system-info", "capi-system-system-settings", "feedback", "gio", "menu-util", "sec-video-drm-helper", "storage", "vconf", "tizen-5.0"] }

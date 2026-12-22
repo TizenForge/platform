@@ -1,0 +1,22 @@
+[package]
+name = "tizenforge-dav1d"
+description = "The dav1d AV1 decoder with its ARMv7 NEON code, built from source for still images on Samsung Tizen TVs"
+categories = ["multimedia::images", "external-ffi-bindings"]
+keywords = ["tizen", "av1", "avif", "dav1d", "decoder"]
+readme = "README.md"
+links = "tizenforge-dav1d"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[lints]
+workspace = true
+
+[build-dependencies]
+cc = { workspace = true, features = ["parallel"] }
+hwcodec-dav1d-src.workspace = true

@@ -1,0 +1,254 @@
+{
+  "direct": {
+    "rss_kib": 33988,
+    "bytes": 464752,
+    "cold1_ms": 148,
+    "warm1_ms": 145,
+    "cold2_ms": 154,
+    "warm2_ms": 155,
+    "frames": 130,
+    "render_ms": 1.41,
+    "gaps": 119,
+    "late": 1,
+    "median_gap_ms": 19.91,
+    "keys": 12,
+    "key_ms": 13.54
+  },
+  "window-first": {
+    "rss_kib": 39104,
+    "bytes": 463184,
+    "cold1_ms": 323,
+    "warm1_ms": 202,
+    "cold2_ms": 219,
+    "warm2_ms": 202,
+    "frames": 125,
+    "render_ms": 1.695,
+    "gaps": 113,
+    "late": 0,
+    "median_gap_ms": 19.95,
+    "keys": 12,
+    "key_ms": 16.84
+  },
+  "labels": {
+    "rss_kib": 39892,
+    "bytes": 470016,
+    "cold1_ms": 232,
+    "warm1_ms": 229,
+    "cold2_ms": 234,
+    "warm2_ms": 240,
+    "frames": 132,
+    "render_ms": 1.559,
+    "gaps": 121,
+    "late": 2,
+    "median_gap_ms": 19.89,
+    "keys": 12,
+    "key_ms": 12.3
+  },
+  "window": {
+    "rss_kib": 39128,
+    "bytes": 463184,
+    "cold1_ms": 283,
+    "warm1_ms": 269,
+    "cold2_ms": 256,
+    "warm2_ms": 275,
+    "frames": 152,
+    "render_ms": 1.415,
+    "gaps": 141,
+    "late": 1,
+    "median_gap_ms": 16.64,
+    "keys": 12,
+    "key_ms": 12.12
+  },
+  "edje": {
+    "rss_kib": 39120,
+    "bytes": 478176,
+    "cold1_ms": 261,
+    "warm1_ms": 284,
+    "cold2_ms": 272,
+    "warm2_ms": 276,
+    "frames": 198,
+    "render_ms": 1.142,
+    "gaps": 184,
+    "late": 1,
+    "median_gap_ms": 16.45,
+    "keys": 12,
+    "key_ms": 11.49
+  },
+  "layout": {
+    "rss_kib": 39148,
+    "bytes": 478176,
+    "cold1_ms": 306,
+    "warm1_ms": 271,
+    "cold2_ms": 348,
+    "warm2_ms": 335,
+    "frames": 195,
+    "render_ms": 1.161,
+    "gaps": 180,
+    "late": 2,
+    "median_gap_ms": 16.47,
+    "keys": 12,
+    "key_ms": 14.61
+  },
+  "ui": {
+    "rss_kib": 39232,
+    "bytes": 480880,
+    "cold1_ms": 273,
+    "warm1_ms": 279,
+    "cold2_ms": 299,
+    "warm2_ms": 417,
+    "frames": 197,
+    "render_ms": 1.147,
+    "gaps": 183,
+    "late": 2,
+    "median_gap_ms": 16.52,
+    "keys": 12,
+    "key_ms": 16.41
+  },
+  "core": {
+    "rss_kib": 40352,
+    "bytes": 30232,
+    "rendered_key_ms": 12.34,
+    "rendered_starts_ms": [
+      169.633,
+      160.752,
+      164.104,
+      156.33
+    ],
+    "presented_key_ms": 21.26,
+    "presented_starts_ms": [
+      218.779,
+      198.279,
+      243.288,
+      215.734
+    ]
+  },
+  "toolkit": {
+    "rss_kib": 43284,
+    "bytes": 25992,
+    "rendered_key_ms": 14.33,
+    "rendered_starts_ms": [
+      194.113,
+      190.483,
+      185.763,
+      373.957
+    ],
+    "presented_key_ms": 29.93,
+    "presented_starts_ms": [
+      244.943,
+      235.954,
+      229.081,
+      447.627
+    ]
+  },
+  "nui": {
+    "rss_kib": 49956,
+    "bytes": 9216,
+    "rendered_key_ms": 16.87,
+    "rendered_starts_ms": [
+      466.477,
+      460.835,
+      449.926,
+      465.299
+    ],
+    "presented_key_ms": 29.66,
+    "presented_starts_ms": [
+      515.975,
+      516.602,
+      510.359,
+      546.104
+    ]
+  },
+  "js": {
+    "rss_kib": 103996,
+    "bytes": 2317,
+    "mode": "js",
+    "starts_ms": [
+      139.5,
+      98.1,
+      73,
+      123.4
+    ],
+    "key_ms": 16.57,
+    "gaps": 208,
+    "late": 0,
+    "median_gap_ms": 16.5
+  },
+  "wasm": {
+    "rss_kib": 108308,
+    "bytes": 3166,
+    "mode": "wasm",
+    "starts_ms": [
+      113.7,
+      98.6,
+      108.2,
+      95.2
+    ],
+    "key_ms": 19.17,
+    "gaps": 204,
+    "late": 3,
+    "median_gap_ms": 16.6
+  },
+  "gl-js": {
+    "rss_kib": 100492,
+    "bytes": 4195,
+    "mode": "gl-js",
+    "starts_ms": [
+      338.8,
+      408.3,
+      130.7,
+      284.4
+    ],
+    "key_ms": 10.99,
+    "gaps": 215,
+    "late": 0,
+    "median_gap_ms": 18.7
+  },
+  "gl-wasm": {
+    "rss_kib": 103528,
+    "bytes": 5071,
+    "mode": "gl-wasm",
+    "starts_ms": [
+      285.1,
+      263.6,
+      272.7,
+      257.7
+    ],
+    "key_ms": 12.58,
+    "gaps": 204,
+    "late": 0,
+    "median_gap_ms": 19.7
+  },
+  "gap-core": {
+    "rss_kib": 40304,
+    "bytes": 30240,
+    "gaps": 177,
+    "late": 0,
+    "median_gap_ms": 16.66,
+    "rendered_key_ms": 8.15,
+    "rendered_starts_ms": [],
+    "presented_key_ms": 17.46,
+    "presented_starts_ms": []
+  },
+  "gap-toolkit": {
+    "rss_kib": 43300,
+    "bytes": 25996,
+    "gaps": 174,
+    "late": 5,
+    "median_gap_ms": 16.64,
+    "rendered_key_ms": 8.35,
+    "rendered_starts_ms": [],
+    "presented_key_ms": 16.27,
+    "presented_starts_ms": []
+  },
+  "gap-nui": {
+    "rss_kib": 49936,
+    "bytes": 9728,
+    "gaps": 174,
+    "late": 0,
+    "median_gap_ms": 16.66,
+    "rendered_key_ms": 11.5,
+    "rendered_starts_ms": [],
+    "presented_key_ms": 22.49,
+    "presented_starts_ms": []
+  }
+}

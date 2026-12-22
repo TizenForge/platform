@@ -1,0 +1,22 @@
+[package]
+name = "tizenforge-efl"
+description = "Native EFL windows and retained graphics for Samsung Tizen TVs"
+categories = ["gui"]
+keywords = ["tizen", "samsung", "tv", "efl"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+tizenforge-app.workspace = true
+tizenforge-sys = { workspace = true, features = ["ecore", "ecore-input", "ecore-evas", "evas", "edje", "elementary", "efl", "eo", "tizen-5.5"] }
+
+[[example]]
+name = "efl_scene"
+crate-type = ["cdylib"]

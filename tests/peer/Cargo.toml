@@ -1,0 +1,26 @@
+[package]
+name = "peer"
+version = "0.1.0"
+publish = false
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.100"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-media = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-system = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+log = "0.4"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# The repository workspace does not include the app.
+[workspace]

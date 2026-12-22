@@ -1,0 +1,18 @@
+[package]
+name = "tizenforge-jpeg2000"
+description = "The JPEG 2000 decoder hayro-jpeg2000 with a change that decodes the code blocks on all processor cores"
+categories = ["multimedia::images"]
+keywords = ["tizen", "jpeg2000", "jp2", "decoder"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "Apache-2.0 OR MIT"
+repository.workspace = true
+
+# The source stays close to the original, so the lints of this workspace do not apply. The original has more features.
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(feature, values("image", "simd"))'] }
+
+[lints.clippy]
+all = "allow"

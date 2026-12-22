@@ -1,0 +1,30 @@
+[alias]
+# The dev shell sets the TV as the build target, and xtask runs on the host.
+xtask = "run --release --package xtask --quiet --target host-tuple --"
+tv-check = "check --target armv5te-unknown-linux-gnueabi"
+tv-build = "build --target armv5te-unknown-linux-gnueabi"
+tv-clippy = "clippy --target armv5te-unknown-linux-gnueabi"
+
+# The float ABI of the TV, see "TV target and float ABI" in docs/testing.md. The dev shell of loader sets the same flags and the linker.
+[target.armv5te-unknown-linux-gnueabi]
+rustflags = ["-C", "target-cpu=cortex-a15", "-C", "target-feature=-soft-float"]
+
+# The apps in templates and tests take the crates of this repository and not the tagged versions.
+[patch."https://github.com/TizenForge/platform.git"]
+tizenforge-app = { path = "crates/tizenforge-app" }
+tizenforge-packages = { path = "crates/tizenforge-packages" }
+tizenforge-gamepad = { path = "crates/tizenforge-gamepad" }
+tizenforge-http = { path = "crates/tizenforge-http" }
+tizenforge-media = { path = "crates/tizenforge-media" }
+tizenforge-speech = { path = "crates/tizenforge-speech" }
+tizenforge-system = { path = "crates/tizenforge-system" }
+tizenforge-sys = { path = "crates/tizenforge-sys" }
+tizenforge-window = { path = "crates/tizenforge-window" }
+tizenforge-efl = { path = "crates/tizenforge-efl" }
+tizenforge-dali = { path = "crates/tizenforge-dali" }
+tizenforge-slint = { path = "crates/tizenforge-slint" }
+tizenforge-graphics = { path = "crates/tizenforge-graphics" }
+tizenforge-dav1d = { path = "crates/tizenforge-dav1d" }
+tizenforge-image = { path = "crates/tizenforge-image" }
+tizenforge-jpeg2000 = { path = "crates/tizenforge-jpeg2000" }
+tizenforge-webview = { path = "crates/tizenforge-webview" }

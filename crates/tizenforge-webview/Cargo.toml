@@ -1,0 +1,19 @@
+[package]
+name = "tizenforge-webview"
+description = "Web views on the Chromium engine of Samsung Tizen TVs"
+categories = ["gui", "web-programming"]
+keywords = ["tizen", "samsung", "tv", "webview", "chromium"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+libc.workspace = true
+tizenforge-app.workspace = true
+tizenforge-sys = { workspace = true, features = ["chromium-efl", "ecore", "eina", "elementary", "evas", "tizen-7.0"] }

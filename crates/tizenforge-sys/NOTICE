@@ -1,0 +1,27 @@
+tizenforge-sys is licensed under the GNU General Public License, version 3
+only (GPL-3.0-only). See LICENSE.
+
+The declarations in src are generated from the public C headers of the Tizen
+platform, which Samsung Electronics Co., Ltd. and the other Tizen contributors
+publish. The first line of each generated file names its library and the Tizen
+versions of its headers.
+
+The headers have these licences, from their comments and the License tag of
+their RPM packages:
+
+- Apache-2.0: the Tizen C API (capi-*, appfw, aul, bundle, vconf, notification,
+  message-port, stt, tts, esplusplayer, the others of Samsung).
+  LICENSE-APACHE has the text.
+- LGPL-2.1-or-later: glib, gio, eina, elementary, efl and pulseaudio.
+- LGPL-2.1 or BSD-2-Clause: chromium-efl (EWebKit.h).
+- BSD-2-Clause and MIT: ecore and edje.
+- MIT: dlog.
+- curl licence: curl.
+
+All of them allow the distribution of these declarations under GPL-3.0-only.
+The headers in xtask/headers of the repository are not from Samsung. They
+declare functions of TV libraries without a public header, from the exports
+and the P/Invoke tables of the TV.
+
+Tizen is a registered trademark of The Linux Foundation. This project is not
+affiliated with The Linux Foundation or Samsung.

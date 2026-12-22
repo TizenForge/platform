@@ -1,0 +1,6 @@
+target/
+/result*
+/.idea/
+*.tpk
+!/tests/checks/archive.tpk
+__pycache__/

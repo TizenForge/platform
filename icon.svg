@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>TizenForge · platform</title>
+  <rect rx="12" width="64" height="64" fill="#16181C"/>
+  <g fill="#FF591A">
+    <path fill-rule="evenodd" d="M8 20L30 10Q32 9 34 10L56 20Q58 21 56 22L34 32Q32 33 30 32L8 22Q6 21 8 20Z M8 31L14 28.3L30 35.6Q32 36.6 34 35.6L50 28.3L56 31Q58 32 56 33L34 43Q32 44 30 43L8 33Q6 32 8 31Z M8 42L14 39.3L30 46.6Q32 47.6 34 46.6L50 39.3L56 42Q58 43 56 44L34 54Q32 55 30 54L8 44Q6 43 8 42Z"/>
+  </g>
+</svg>

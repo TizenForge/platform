@@ -1,0 +1,25 @@
+[package]
+name = "tizenforge-dialog"
+description = "The bar with a question that TizenForge apps show above another app"
+categories = ["gui"]
+keywords = ["tizen", "samsung", "tv", "slint", "dialog"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+image = { workspace = true, features = ["png", "jpeg", "webp"] }
+log.workspace = true
+slint = { workspace = true, features = ["std", "compat-1-2", "renderer-femtovg"] }
+tizenforge-app.workspace = true
+tizenforge-slint.workspace = true
+tizenforge-system.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

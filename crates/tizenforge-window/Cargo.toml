@@ -1,0 +1,40 @@
+[package]
+name = "tizenforge-window"
+description = "Wayland window, EGL context and remote keys for native apps on Samsung Tizen TVs"
+categories = ["gui", "os"]
+keywords = ["tizen", "samsung", "tv", "wayland", "egl"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[package.metadata.cargo-machete]
+# The code that `wayland-scanner` generates uses `wayland_backend`.
+ignored = ["wayland-backend"]
+
+[lints]
+workspace = true
+
+[dependencies]
+glow.workspace = true
+khronos-egl = { workspace = true, features = ["1_5", "dynamic"] }
+libloading.workspace = true
+log.workspace = true
+tizenforge-app.workspace = true
+tizenforge-sys.workspace = true
+wayland-backend = { workspace = true, features = ["client_system", "dlopen"] }
+wayland-client.workspace = true
+wayland-egl.workspace = true
+wayland-scanner.workspace = true
+wayland-sys = { workspace = true, features = ["client", "dlopen"] }
+tizenforge-graphics = { workspace = true, optional = true }
+
+[features]
+tbm = ["dep:tizenforge-graphics"]

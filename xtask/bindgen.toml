@@ -1,0 +1,1419 @@
+base = "https://download.tizen.org/snapshots/TIZEN"
+versions = ["4.0", "5.0", "5.5", "6.0", "6.5", "7.0", "8.0", "9.0", "10.0"]
+
+[[library]]
+name = "capi-base-common"
+soname = ["libcapi-base-common.so.0"]
+devel = "capi-base-common-devel"
+headers = ["tizen.h", "tizen_error.h", "tizen_type.h"]
+packages = [
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "bundle"
+soname = ["libbundle.so.0"]
+devel = "bundle-devel"
+headers = ["SLP_bundle_PG.h", "bundle.h"]
+internal = ["bundle_internal.h"]
+depends = ["capi-base-common"]
+block = ["bundle_add_byte_array"]
+packages = [
+    "bundle-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "dlog"
+soname = ["libdlog.so.0"]
+devel = "libdlog-devel"
+headers = ["dlog/dlog.h"]
+internal = ["dlog/dlog-internal.h"]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "glibc-devel",
+    "libdlog-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "glib"
+soname = ["libglib-2.0.so.0"]
+devel = "glib2-devel"
+headers = ["glib-2.0/glib.h"]
+allow = ["glib-2\\.0/glib\\.h", "glib-2\\.0/glib/.*", "glib-2\\.0/include/glibconfig\\.h"]
+# The version constants and the enum ends describe one version of the headers and are wrong on other TVs.
+block = ["GLIB_(MAJOR|MINOR|MICRO)_VERSION"]
+packages = [
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "zlib-devel",
+]
+
+[[library]]
+name = "gobject"
+soname = ["libgobject-2.0.so.0"]
+devel = "glib2-devel"
+headers = ["glib-2.0/glib-object.h"]
+allow = ["glib-2\\.0/glib-object\\.h", "glib-2\\.0/gobject/.*"]
+depends = ["glib"]
+packages = [
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "zlib-devel",
+]
+
+[[library.accepted]]
+item = "struct _GObjectClass"
+forms = ["1ea7ccde", "af96717b"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GParamSpecClass"
+forms = ["a508be72", "6db75669"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library]]
+name = "gio"
+soname = ["libgio-2.0.so.0"]
+devel = "glib2-devel"
+headers = ["glib-2.0/gio/gio.h"]
+allow = ["glib-2\\.0/gio/.*"]
+depends = ["gobject"]
+packages = [
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "zlib-devel",
+]
+
+[[library.accepted]]
+item = "struct _GAppInfoIface"
+forms = ["06eb1035", "c7e5f50b"]
+reason = "The interface grows at the end: an implementation must not set the new fields on older versions."
+
+[[library.accepted]]
+item = "struct _GAppLaunchContextClass"
+forms = ["d590b92d", "d6d84807"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GApplicationClass"
+forms = ["f2e66813", "9dae571f"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GApplicationCommandLineClass"
+forms = ["b600311c", "29ce1d2e"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GDtlsConnectionInterface"
+forms = ["097deabc", "e3284cd6", "3c5b30ea"]
+reason = "The interface grows at the end: an implementation must not set the new fields on older versions."
+
+[[library.accepted]]
+item = "struct _GFileIface"
+forms = ["50c62d25", "be058cf2"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GNativeSocketAddress"
+forms = ["f2ec4b39", "be60b5f2"]
+reason = "The struct is opaque in older headers: do not read its fields there."
+
+[[library.accepted]]
+item = "struct _GOutputStreamClass"
+forms = ["a9bff067", "48d01b57"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GPollableOutputStreamInterface"
+forms = ["2fc24df0", "524cbdb3"]
+reason = "The interface grows at the end: an implementation must not set the new fields on older versions."
+
+[[library.accepted]]
+item = "struct _GResolverClass"
+forms = ["b0a3f028", "5d3354f6"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GSocketListenerClass"
+forms = ["4bcf8bad", "05a46cd4"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GTlsConnectionClass"
+forms = ["4f241147", "c3c02b8b"]
+reason = "The class struct keeps its size: the new virtual functions use the padding."
+
+[[library.accepted]]
+item = "struct _GUnixCredentialsMessage"
+forms = ["3cb7e7ad", "006707ea"]
+reason = "The struct is opaque in older headers: do not read its fields there."
+
+[[library.accepted]]
+item = "struct _GUnixFDList"
+forms = ["f331495c", "7488a72f"]
+reason = "The struct is opaque in older headers: do not read its fields there."
+
+[[library]]
+name = "sec-video-capture"
+soname = ["libsec-video-capture.so.0"]
+own = ["sec_video_capture.h"]
+
+[[library]]
+name = "sec-video-drm-helper"
+soname = ["libsec-video-drm-helper.so.0"]
+own = ["sec_video_drm_helper.h"]
+
+[[library]]
+name = "vconf"
+soname = ["libvconf.so.0"]
+devel = "vconf-compat-devel"
+headers = ["vconf/vconf-keys.h", "vconf/vconf.h"]
+depends = ["glib"]
+packages = [
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "vconf-compat-devel",
+    "vconf-internal-keys-devel",
+    "zlib-devel",
+]
+
+[[library]]
+name = "aul"
+soname = ["libaul.so.0"]
+devel = "aul-devel"
+include = ["aul/api"]
+headers = ["aul/aul.h", "aul/aul_svc.h"]
+internal = [
+    "aul/api/aul_app_context.h",
+    "aul/api/aul_app_event.h",
+    "aul/api/aul_app_lifecycle.h",
+    "aul/api/aul_app_manager.h",
+    "aul/api/aul_component_port.h",
+    "aul/aul_app_com.h",
+    "aul/aul_app_group.h",
+    "aul/aul_comp_context.h",
+    "aul/aul_comp_info.h",
+    "aul/aul_comp_status.h",
+    "aul/aul_comp_types.h",
+    "aul/aul_complication.h",
+    "aul/aul_debug_info.h",
+    "aul/aul_error.h",
+    "aul/aul_job_scheduler.h",
+    "aul/aul_key.h",
+    "aul/aul_launcher_service.h",
+    "aul/aul_proc.h",
+    "aul/aul_proc_group.h",
+    "aul/aul_rpc_port.h",
+    "aul/aul_rsc_mgr.h",
+    "aul/aul_running_context.h",
+    "aul/aul_screen_connector.h",
+    "aul/aul_svc_internal.h",
+    "aul/aul_watch_control.h",
+    "aul/aul_watchdog.h",
+    "aul/aul_widget.h",
+    "aul/aul_window.h",
+]
+depends = ["bundle", "glib"]
+block = ["aul_rpc_port_create_socket_pair"]
+packages = [
+    "aul-devel",
+    "bundle-devel",
+    "capi-base-common-devel",
+    "capi-system-resource-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libdlog-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "vconf-compat-devel",
+    "vconf-internal-keys-devel",
+    "xdgmime-devel",
+    "zlib-devel",
+]
+
+[[library.accepted]]
+item = "const aul_screen_type_e::AUL_SCREEN_TYPE_ALL"
+forms = ["de193d05", "b84620d1"]
+reason = "The mask of all screen types grows with the types that 6.5 adds."
+
+[[library]]
+name = "capi-appfw-app-control"
+soname = ["libcapi-appfw-app-control.so.0"]
+devel = "capi-appfw-app-control-devel"
+headers = ["appfw/app_control.h", "appfw/app_control_uri.h"]
+internal = ["appfw/app_control_internal.h"]
+depends = ["bundle"]
+packages = [
+    "capi-appfw-app-control-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library.accepted]]
+item = "fn app_control_create_event"
+forms = ["aa6f00e9", "915fc909"]
+reason = "Only the name of the bundle type differs: 4.0 and 5.0 declare it again in app_control.h."
+
+[[library.accepted]]
+item = "fn app_control_create_request"
+forms = ["cb27cbf9", "85d01097"]
+reason = "Only the name of the bundle type differs: 4.0 and 5.0 declare it again in app_control.h."
+
+[[library.accepted]]
+item = "fn app_control_export_as_bundle"
+forms = ["d34b4c55", "e3fdcd7e"]
+reason = "Only the name of the bundle type differs: 4.0 and 5.0 declare it again in app_control.h."
+
+[[library.accepted]]
+item = "fn app_control_import_from_bundle"
+forms = ["9a31d9c3", "2a877012"]
+reason = "Only the name of the bundle type differs: 4.0 and 5.0 declare it again in app_control.h."
+
+[[library.accepted]]
+item = "fn app_control_to_bundle"
+forms = ["99a2ef2b", "1026e33d"]
+reason = "Only the name of the bundle type differs: 4.0 and 5.0 declare it again in app_control.h."
+
+[[library]]
+name = "capi-appfw-alarm"
+soname = ["libcapi-appfw-alarm.so.0"]
+devel = "capi-appfw-alarm-devel"
+headers = ["appfw/app_alarm.h", "appfw/app_alarm_extension.h"]
+internal = ["appfw/app_alarm_internal.h"]
+depends = ["capi-appfw-app-control"]
+packages = [
+    "bundle-devel",
+    "capi-appfw-alarm-devel",
+    "capi-appfw-app-control-devel",
+    "capi-base-common-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "notification-devel",
+    "pcre2-devel",
+    "zlib-devel",
+]
+
+[[library]]
+name = "notification"
+soname = ["libnotification.so.0"]
+devel = "notification-devel"
+headers = ["notification/notification.h"]
+internal = ["notification/notification_internal.h"]
+depends = ["capi-appfw-app-control"]
+packages = [
+    "bundle-devel",
+    "capi-appfw-app-control-devel",
+    "capi-base-common-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "notification-devel",
+    "pcre2-devel",
+    "zlib-devel",
+]
+
+[[library]]
+name = "capi-appfw-app-manager"
+soname = ["libcapi-appfw-app-manager.so.0"]
+devel = "capi-appfw-app-manager-devel"
+headers = ["appfw/app_context.h", "appfw/app_info.h", "appfw/app_manager.h", "appfw/app_manager_extension.h"]
+depends = ["capi-appfw-app-control"]
+packages = [
+    "capi-appfw-app-manager-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-appfw-event"
+soname = ["libcapi-appfw-event.so.0"]
+devel = "capi-appfw-event-devel"
+headers = ["appfw/app_event.h"]
+depends = ["bundle"]
+packages = [
+    "capi-appfw-event-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-appfw-package-manager"
+soname = ["libcapi-appfw-package-manager.so.0"]
+devel = "capi-appfw-package-manager-devel"
+headers = ["appfw/package_archive_info.h", "appfw/package_info.h", "appfw/package_manager.h", "appfw/package_manager_extension.h"]
+depends = ["capi-base-common"]
+# appfw/package_archive_info.h of 4.0 uses size_t and does not include stddef.h.
+clang_args = ["-include", "stddef.h"]
+packages = [
+    "capi-appfw-package-manager-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-appfw-preference"
+soname = ["libcapi-appfw-preference.so.0"]
+devel = "capi-appfw-preference-devel"
+headers = ["appfw/app_preference.h"]
+depends = ["capi-base-common"]
+packages = [
+    "capi-appfw-preference-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-media-sound-manager"
+soname = ["libcapi-media-sound-manager.so.0"]
+devel = "capi-media-sound-manager-devel"
+headers = ["media/sound_manager.h"]
+internal = ["media/sound_manager_internal.h"]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-sound-manager-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-media-audio-io"
+soname = ["libcapi-media-audio-io.so.0"]
+devel = "capi-media-audio-io-devel"
+headers = ["media/audio_io.h"]
+depends = ["capi-media-sound-manager"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-audio-io-devel",
+    "capi-media-sound-manager-devel",
+    "glibc-devel",
+    "libaudio-effect-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-media-sound-pool"
+soname = ["libcapi-media-sound-pool.so.0"]
+devel = "capi-media-sound-pool-devel"
+headers = ["media/sound_pool.h"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-sound-pool-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+# The Tizen sound manager gives the rate of USB devices only. The rate of the output comes from the PulseAudio server.
+[[library]]
+name = "pulse"
+soname = ["libpulse.so.0"]
+devel = "libpulse-devel"
+headers = ["pulse/pulseaudio.h"]
+allow = ["pulse/.*"]
+items = [
+    "pa_mainloop_new",
+    "pa_mainloop_get_api",
+    "pa_mainloop_iterate",
+    "pa_mainloop_free",
+    "pa_context_new",
+    "pa_context_connect",
+    "pa_context_get_state",
+    "pa_context_disconnect",
+    "pa_context_unref",
+    "pa_context_get_sink_info_by_name",
+    "pa_operation_get_state",
+    "pa_operation_unref",
+    "pa_strerror",
+    "pa_context_errno",
+]
+# The enum end describes one version of the headers and is wrong on other TVs.
+block = ["PA_ENCODING_MAX"]
+packages = [
+    "glibc-devel",
+    "libpulse-devel",
+    "linux-glibc-devel",
+]
+
+[[library.accepted]]
+item = "struct pa_sink_port_info"
+forms = ["d14a7a1a", "60763158"]
+reason = "PulseAudio 15 adds fields at the end. The library allocates the struct, and pa_sink_info points to it."
+
+[[library]]
+name = "capi-media-metadata-extractor"
+soname = ["libcapi-media-metadata-extractor.so", "libcapi-media-metadata-extractor.so.0"]
+devel = "capi-media-metadata-extractor-devel"
+headers = ["media/metadata_extractor.h"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-metadata-extractor-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-media-controller"
+soname = ["libcapi-media-controller.so.0"]
+devel = "capi-media-controller-devel"
+headers = [
+    "media/media_controller_client.h",
+    "media/media_controller_metadata.h",
+    "media/media_controller_playlist.h",
+    "media/media_controller_server.h",
+    "media/media_controller_type.h",
+]
+depends = ["bundle"]
+packages = [
+    "bundle-devel",
+    "capi-base-common-devel",
+    "capi-media-controller-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-media-thumbnail-util"
+soname = ["libcapi-media-thumbnail-util.so"]
+devel = "capi-media-thumbnail-util-devel"
+headers = ["media/thumbnail_util.h", "media/thumbnail_util_type.h"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-thumbnail-util-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-media-player"
+soname = ["libcapi-media-player.so.0"]
+devel = "capi-media-player-devel"
+headers = ["media/player.h", "tv/media/player.h"]
+internal = ["media/player_internal.h"]
+own = ["player_tv.h"]
+depends = ["capi-media-sound-manager"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-player-devel",
+    "capi-media-sound-manager-devel",
+    "capi-media-tool-devel",
+    "glibc-devel",
+    "libtbm-devel",
+    "linux-glibc-devel",
+]
+
+[[library.accepted]]
+item = "const player_codec_type_e::PLAYER_CODEC_TYPE_HW"
+forms = ["004a833f", "d4091491"]
+reason = "The internal enum of 4.0 and 5.0 starts with a DEFAULT value. The public enum of 5.5 drops it, and the bindings follow 5.5."
+
+[[library.accepted]]
+item = "const player_codec_type_e::PLAYER_CODEC_TYPE_SW"
+forms = ["e462dcd3", "5347ad52"]
+reason = "The internal enum of 4.0 and 5.0 starts with a DEFAULT value. The public enum of 5.5 drops it, and the bindings follow 5.5."
+
+[[library]]
+name = "capi-network-connection"
+soname = ["libcapi-network-connection.so.1"]
+devel = "capi-network-connection-devel"
+headers = ["network/connection_extension.h", "network/connection_profile.h", "network/net_connection.h", "tv/network/connection_profile.h", "tv/network/net_connection.h"]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "capi-network-connection-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-network-wifi-manager"
+soname = ["libcapi-network-wifi-manager.so.1"]
+devel = "capi-network-wifi-manager-devel"
+headers = ["network/wifi-manager.h"]
+items = [
+    "wifi_manager_initialize",
+    "wifi_manager_deinitialize",
+    "wifi_manager_scan",
+    "wifi_manager_is_activated",
+    "wifi_manager_connect",
+    "wifi_manager_connect_hidden_ap",
+    "wifi_manager_foreach_found_ap",
+    "wifi_manager_get_connected_ap",
+    "wifi_manager_forget_ap",
+    "wifi_manager_set_connection_state_changed_cb",
+    "wifi_manager_unset_connection_state_changed_cb",
+    "wifi_manager_ap_clone",
+    "wifi_manager_ap_destroy",
+    "wifi_manager_ap_get_essid",
+    "wifi_manager_ap_get_bssid",
+    "wifi_manager_ap_get_rssi_level",
+    "wifi_manager_ap_get_frequency",
+    "wifi_manager_ap_get_security_type",
+    "wifi_manager_ap_get_connection_state",
+    "wifi_manager_ap_is_favorite",
+    "wifi_manager_ap_is_passphrase_required",
+    "wifi_manager_ap_set_passphrase",
+]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "capi-network-wifi-manager-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-network-bluetooth"
+soname = ["libcapi-network-bluetooth.so.0"]
+devel = "capi-network-bluetooth-devel"
+headers = ["network/bluetooth.h"]
+items = [
+    "bt_initialize",
+    "bt_deinitialize",
+    "bt_adapter_foreach_bonded_device",
+    "bt_adapter_get_state",
+    "bt_adapter_is_discovering",
+    "bt_adapter_start_device_discovery",
+    "bt_adapter_stop_device_discovery",
+    "bt_adapter_set_device_discovery_state_changed_cb",
+    "bt_adapter_unset_device_discovery_state_changed_cb",
+    "bt_device_create_bond",
+    "bt_device_cancel_bonding",
+    "bt_device_destroy_bond",
+    "bt_device_set_bond_created_cb",
+    "bt_device_set_bond_destroyed_cb",
+    "bt_device_set_connection_state_changed_cb",
+    "bt_device_unset_bond_created_cb",
+    "bt_device_unset_bond_destroyed_cb",
+    "bt_device_unset_connection_state_changed_cb",
+    "bt_audio_initialize",
+    "bt_audio_deinitialize",
+    "bt_audio_connect",
+    "bt_audio_disconnect",
+    "bt_audio_set_connection_state_changed_cb",
+    "bt_audio_unset_connection_state_changed_cb",
+    "bt_hid_host_initialize",
+    "bt_hid_host_deinitialize",
+    "bt_hid_host_connect",
+    "bt_hid_host_disconnect",
+]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "capi-network-bluetooth-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-system-device"
+soname = ["libcapi-system-device.so.0"]
+devel = "capi-system-device-devel"
+headers = ["device/battery.h", "device/callback.h", "device/device-error.h", "device/display-enum.h", "device/display.h", "device/haptic.h", "device/ir.h", "device/led.h", "device/power.h", "device/temperature.h", "device/usb-gadget.h", "system/device-error.h", "system/device.h"]
+internal = [
+    "device/battery-internal.h",
+    "device/board-internal.h",
+    "device/input-internal.h",
+    "device/led-internal.h",
+    "device/pmqos-internal.h",
+]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "capi-system-device-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-system-info"
+soname = ["libcapi-system-info.so.0"]
+devel = "capi-system-info-devel"
+headers = ["plugin/system_info_intf.h", "system/system_info.h", "system/system_info_generated.h", "system/system_info_type.h"]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "capi-system-info-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "capi-system-system-settings"
+soname = ["libcapi-system-system-settings.so.0"]
+devel = "capi-system-system-settings-devel"
+headers = ["system/system_settings.h"]
+depends = ["capi-base-common"]
+# The version constants and the enum ends describe one version of the headers and are wrong on other TVs.
+block = ["SYSTEM_SETTINGS_KEY_MAX"]
+packages = [
+    "capi-base-common-devel",
+    "capi-system-system-settings-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "message-port"
+soname = ["libmessage-port.so.1"]
+devel = "message-port-devel"
+headers = ["appfw/message_port.h"]
+depends = ["bundle"]
+packages = [
+    "bundle-devel",
+    "capi-base-common-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+    "message-port-devel",
+]
+
+[[library]]
+name = "storage"
+soname = ["libstorage.so.0.1"]
+devel = "libstorage-devel"
+headers = ["storage/storage-expand.h", "storage/storage.h"]
+internal = ["storage/storage-internal.h"]
+depends = ["capi-base-common"]
+packages = [
+    "capi-base-common-devel",
+    "glibc-devel",
+    "libstorage-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
+name = "stt"
+soname = ["libstt.so"]
+devel = "stt-devel"
+headers = ["stt.h"]
+internal = ["stt_internal.h"]
+depends = ["capi-base-common"]
+block = ["stt_start_file"]
+packages = [
+    "dbus-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "stt-devel",
+    "zlib-devel",
+]
+
+[[library.accepted]]
+item = "fn stt_set_speech_status_cb"
+forms = ["43c73d78", "1c279a94"]
+reason = "Only the signedness of the enum parameter of the callback changes, not its size."
+
+[[library.accepted]]
+item = "type stt_speech_status_cb"
+forms = ["93c89b64", "75fd2450"]
+reason = "Only the signedness of the enum parameter changes, not its size."
+
+[[library]]
+name = "tts"
+soname = ["libtts.so"]
+devel = "tts-devel"
+headers = ["tts.h"]
+internal = ["tts_internal.h"]
+depends = ["capi-base-common"]
+packages = [
+    "dbus-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "libblkid-devel",
+    "libffi-devel",
+    "libmount-devel",
+    "libxcrypt-devel",
+    "linux-glibc-devel",
+    "pcre2-devel",
+    "tts-devel",
+    "zlib-devel",
+]
+
+[[library.accepted]]
+item = "fn tts_get_service_state"
+forms = ["3aed142f", "acca9fc7"]
+reason = "tts_service_state_e became signed in 8.0, when TTS_SERVICE_STATE_NONE = -1 was added."
+
+[[library.accepted]]
+item = "fn tts_set_service_state_changed_cb"
+forms = ["4e0ec947", "5d14797c"]
+reason = "tts_service_state_e became signed in 8.0, when TTS_SERVICE_STATE_NONE = -1 was added."
+
+[[library.accepted]]
+item = "struct tts_service_state_e"
+forms = ["046897bf", "f9c66de1"]
+reason = "tts_service_state_e became signed in 8.0, when TTS_SERVICE_STATE_NONE = -1 was added."
+
+[[library.accepted]]
+item = "type tts_service_state_changed_cb"
+forms = ["31b19be4", "38bb1fb2"]
+reason = "tts_service_state_e became signed in 8.0, when TTS_SERVICE_STATE_NONE = -1 was added."
+
+[[library]]
+name = "curl"
+soname = ["libcurl.so.4"]
+devel = "libcurl-devel"
+headers = ["curl/curl.h"]
+allow = ["curl/.*"]
+# The version constants and the enum ends describe one version of the headers and are wrong on other TVs.
+block = ["LIBCURL_.*", ".*_LAST", ".*_LASTENTRY", "CURLINFO_LASTONE"]
+packages = [
+    "glibc-devel",
+    "libcurl-devel",
+    "linux-glibc-devel",
+]
+
+[[library.accepted]]
+item = "const CURL_MAX_READ_SIZE"
+forms = ["2463896e", "47a9cf38"]
+reason = "CURL_MAX_READ_SIZE grew in 9.0: older versions refuse a larger CURLOPT_BUFFERSIZE."
+
+[[library.accepted]]
+item = "const CURLcode::CURLE_PEER_FAILED_VERIFICATION"
+forms = ["3e4bbd72", "5666cd6a"]
+reason = "The value is 51 before 5.5 and 60 after: on older versions 60 is CURLE_SSL_CACERT."
+
+[[library.accepted]]
+item = "struct curl_version_info_data"
+forms = ["f403c768", "ceef1be8", "44062b0d", "97e9493a", "4b58a58e", "4b535b4f", "09683097"]
+reason = "The struct grows at the end: read only the fields that the age field allows."
+
+[[library.accepted]]
+item = "struct curl_ws_frame"
+forms = ["e189cf19", "6b113be4"]
+reason = "The len field is new in 9.0: do not read it on older versions."
+
+[[library]]
+name = "ecore"
+soname = ["libecore.so.1"]
+devel = "ecore-core-devel"
+headers = ["ecore-1/Ecore.h"]
+include = ["eina-1/eina"]
+allow = ["ecore-1/.*"]
+# The version constants and the enum ends describe one version of the headers and are wrong on other TVs.
+block = ["ECORE_VERSION_(MAJOR|MINOR)"]
+packages = [
+    "capi-base-common-devel",
+    "dbus-devel",
+    "ecore-audio-devel",
+    "ecore-buffer-devel",
+    "ecore-con-devel",
+    "ecore-core-devel",
+    "ecore-devel",
+    "ecore-evas-devel",
+    "ecore-file-devel",
+    "ecore-imf-devel",
+    "ecore-imf-evas-devel",
+    "ecore-input-devel",
+    "ecore-input-evas-devel",
+    "ecore-ipc-devel",
+    "ecore-wayland-devel",
+    "ecore-wl2-devel",
+    "ector-devel",
+    "edje-devel",
+    "eet-devel",
+    "eeze-devel",
+    "efl-devel",
+    "efreet-devel",
+    "eina-devel",
+    "eio-devel",
+    "eldbus-devel",
+    "elementary-devel",
+    "embryo-devel",
+    "emile-devel",
+    "emotion-devel",
+    "eo-devel",
+    "ethumb-devel",
+    "evas-devel",
+    "fontconfig-devel",
+    "freetype2-devel",
+    "fribidi-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "harfbuzz-devel",
+    "libblkid-devel",
+    "libdlog-devel",
+    "libffi-devel",
+    "libicu-devel",
+    "libjpeg-devel",
+    "libmount-devel",
+    "libogg-devel",
+    "libpng-devel",
+    "libsndfile-devel",
+    "libstdc++-devel",
+    "libtbm-devel",
+    "libtdm-client-devel",
+    "libtdm-devel",
+    "libuuid-devel",
+    "libvorbis-devel",
+    "libwayland-egl-tizen-devel",
+    "libwayland-tbm-devel",
+    "libxcrypt-devel",
+    "libxkbcommon-devel",
+    "linux-glibc-devel",
+    "lottie-player-devel",
+    "lua-devel",
+    "opus-devel",
+    "pcre2-devel",
+    "systemd-devel",
+    "thorvg-devel",
+    "ttrace-devel",
+    "wayland-devel",
+    "wayland-extension-client-devel",
+    "zlib-devel",
+]
+
+[[library.accepted]]
+item = "fn ecore_animator_pos_map"
+forms = ["4aea9e4a", "6e0335b2"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_animator_pos_map_n"
+forms = ["bb939d1c", "31727856"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_animator_source_get"
+forms = ["01e77ae4", "4eef0e7d"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_animator_source_set"
+forms = ["69131a60", "3c7a009a"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_device_class_get"
+forms = ["42cf6bce", "d28a11ef"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_device_class_set"
+forms = ["eb1a4e3e", "3a0b49ad"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_device_subclass_get"
+forms = ["3f3ff622", "bf92b701"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_device_subclass_set"
+forms = ["308a476c", "d41ef6e3"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_exe_event_data_get"
+forms = ["8c96978a", "1d1c9190"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_exe_flags_get"
+forms = ["ce682bd3", "61edfa2a"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_exe_pipe_run"
+forms = ["f06655e8", "dde0294f"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_poller_add"
+forms = ["393f0d4f", "40dfbab9"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_poller_poll_interval_get"
+forms = ["ae180f2a", "53d44221"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library.accepted]]
+item = "fn ecore_poller_poll_interval_set"
+forms = ["e050dc72", "a284c455"]
+reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
+
+[[library]]
+name = "esplusplayer"
+soname = ["libesplusplayer.so"]
+devel = "esplusplayer-devel"
+headers = ["esplusplayer_capi/esplusplayer_capi.h"]
+internal = ["esplusplayer_capi/esplusplayer_internal.h"]
+own = ["esplusplayer_tv.h"]
+allow = ["esplusplayer_capi/.*"]
+# esplusplayer_capi/drm.h of 6.5 uses bool and does not include stdbool.h.
+clang_args = ["-include", "stdbool.h"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-sound-manager-devel",
+    "esplusplayer-devel",
+    "glibc-devel",
+    "linux-glibc-devel",
+]
+
+[[library.accepted]]
+item = "const esplusplayer_low_latency_mode::ESPLUSPLAYER_LOW_LATENCY_MODE_ENABLE_GAME_MODE"
+forms = ["2b70a4d9", "141a889d"]
+reason = "The value is 0x2000 in 6.5 and AUDIO | VIDEO | 0x2000 from 7.0: on 6.5 it also sets the other two bits."
+
+[[library]]
+name = "capi-appfw-app-operation-tv"
+soname = ["libcapi-appfw-app-operation-tv.so.0"]
+own = ["app_operation_tv.h"]
+
+[[library]]
+name = "menu-util"
+soname = ["libmenu-util.so.0"]
+own = ["menu_util.h"]
+
+[[library]]
+name = "capi-media-sound-manager-tv"
+soname = ["libcapi-media-sound-manager-tv.so.0"]
+own = ["sound_manager_tv.h"]
+
+[[library]]
+name = "feedback"
+soname = ["libfeedback.so.0"]
+devel = "libfeedback-devel"
+headers = ["feedback/feedback.h"]
+internal = ["feedback/feedback-internal.h"]
+packages = [
+    "capi-base-common-devel",
+    "glibc-devel",
+    "libfeedback-devel",
+    "linux-glibc-devel",
+]
+items = [
+    "feedback_initialize",
+    "feedback_deinitialize",
+    "feedback_play_type_by_name",
+]
+
+[[library]]
+name = "pkgmgr-info"
+soname = ["libpkgmgr-info.so.0"]
+devel = "pkgmgr-info-devel"
+headers = ["pkgmgr-info.h"]
+allow = ["pkgmgr-info\\.h", "pkgmgrinfo_type\\.h"]
+# The end of these enums is different in each version.
+block = ["PMINFO_(APP|PKG)INFO_GET_ALL"]
+packages = [
+    "glibc-devel",
+    "linux-glibc-devel",
+    "pkgmgr-info-devel",
+]
+
+[[library]]
+name = "app-context-manager-common"
+soname = ["libapp-context-manager-common.so"]
+own = ["app_context_manager_common.h"]
+
+[[library]]
+name = "tv-resource-information"
+soname = ["libtv-resource-information.so.1"]
+own = ["tv_resource_information.h"]
+
+[[library]]
+name = "avutil-common"
+soname = ["libavutil_common.so.52"]
+own = ["avutil_common.h"]
+
+[[library]]
+name = "avcodec-common"
+soname = ["libavcodec_common.so.55"]
+own = ["avcodec_common.h"]
+depends = ["avutil-common"]
+
+[[library]]
+name = "drmdecrypt"
+soname = ["libdrmdecrypt.so.0"]
+own = ["drmdecrypt.h"]
+
+[[library]]
+name = "evas"
+soname = ["libevas.so.1"]
+devel = "evas-devel"
+headers = ["evas-1/Evas.h"]
+include = ["eina-1/eina"]
+allow = ["evas-1/.*"]
+packages_from = "ecore"
+items = [
+    "evas_object_evas_get",
+    "evas_object_rectangle_add",
+    "evas_object_text_add",
+    "evas_object_image_filled_add",
+    "evas_object_text_font_set",
+    "evas_object_text_text_set",
+    "evas_object_image_file_set",
+    "evas_object_image_load_error_get",
+    "evas_object_image_preload",
+    "evas_object_event_callback_add",
+    "evas_object_move",
+    "evas_object_resize",
+    "evas_object_show",
+    "evas_object_hide",
+    "evas_object_del",
+    "evas_object_color_set",
+    "evas_object_focus_set",
+    "evas_object_image_size_get",
+    "evas_object_image_stride_get",
+    "evas_object_image_data_get",
+    "evas_object_smart_callback_add",
+    "evas_object_smart_callback_del_full",
+    "evas_event_feed_key_down_with_keycode",
+    "evas_event_feed_key_up_with_keycode",
+]
+
+[[library.accepted]]
+item = "fn evas_object_image_load_error_get"
+forms = ["bab313c8", "b97da68f"]
+reason = "The 4.0 enum and the unsigned return type from 5.5 both use 32 bits. The image is an opaque pointer."
+
+[[library]]
+name = "ecore-evas"
+soname = ["libecore_evas.so.1"]
+devel = "ecore-evas-devel"
+headers = ["ecore-evas-1/Ecore_Evas.h"]
+include = ["eina-1/eina"]
+depends = ["evas"]
+packages_from = "ecore"
+items = [
+    "ecore_evas_init",
+    "ecore_evas_shutdown",
+    "ecore_evas_new",
+    "ecore_evas_get",
+    "ecore_evas_free",
+    "ecore_evas_title_set",
+    "ecore_evas_show",
+    "ecore_evas_activate",
+]
+
+[[library]]
+name = "ecore-input"
+soname = ["libecore_input.so.1"]
+devel = "ecore-input-devel"
+headers = ["ecore-input-1/Ecore_Input.h"]
+include = ["eina-1/eina"]
+packages_from = "ecore"
+items = ["ECORE_EVENT_KEY_DOWN", "Ecore_Event_Key"]
+
+[[library.accepted]]
+item = "struct _Ecore_Event_Key"
+forms = ["3943931f", "34e617d0"]
+reason = "5.5 appends event_flags. On older TVs only read the common prefix through a raw pointer, never copy the event."
+
+[[library]]
+name = "eo"
+soname = ["libeo.so.1"]
+devel = "eo-devel"
+headers = ["eo-1/Eo.h"]
+include = ["eina-1/eina"]
+packages_from = "ecore"
+items = ["_efl_add_internal_start", "_efl_add_end"]
+
+[[library]]
+name = "efl"
+soname = ["libefl.so.1"]
+devel = "efl-devel"
+headers = ["efl-1/Efl.h"]
+include = ["eina-1/eina"]
+packages_from = "ecore"
+items = ["efl_file_simple_load", "efl_part", "efl_text_set"]
+
+[[library]]
+name = "edje"
+soname = ["libedje.so.1"]
+devel = "edje-devel"
+headers = ["edje-1/Edje.h"]
+include = ["eina-1/eina"]
+packages_from = "ecore"
+depends = ["evas"]
+items = ["edje_init", "edje_shutdown", "edje_object_add", "edje_object_file_set",
+    "edje_object_part_text_set", "edje_object_signal_emit", "edje_object_load_error_get",
+    "efl_layout_signal_emit"]
+
+[[library.accepted]]
+item = "fn edje_object_file_set"
+forms = ["6f32853b", "e8bfde52"]
+reason = "Edje_Object becomes Evas_Object in 5.0. Both are opaque pointers and const qualification does not change the ABI."
+
+[[library.accepted]]
+item = "fn edje_object_load_error_get"
+forms = ["4771ba1f", "dc6516ec"]
+reason = "Edje_Object becomes Evas_Object in 5.0. Both are opaque pointers and const qualification does not change the ABI."
+
+[[library.accepted]]
+item = "fn edje_object_part_text_set"
+forms = ["f334b5f0", "2dfe1df4"]
+reason = "Edje_Object becomes Evas_Object in 5.0. Both are opaque pointers and const qualification does not change the ABI."
+
+[[library.accepted]]
+item = "fn edje_object_signal_emit"
+forms = ["42e51c4f", "ca198c94"]
+reason = "Edje_Object becomes Evas_Object in 5.0. Both are opaque pointers and const qualification does not change the ABI."
+
+[[library]]
+name = "elementary"
+soname = ["libelementary.so.1", "libelementary.so"]
+devel = "elementary-devel"
+headers = ["elementary-1/Elementary.h", "elementary-1/efl_ui_layout.eo.h"]
+include = ["eina-1/eina"]
+packages_from = "ecore"
+depends = ["evas"]
+items = ["elm_init", "elm_shutdown", "elm_win_util_standard_add", "elm_win_activate", "elm_win_add", "elm_win_lower",
+    "elm_label_add", "elm_button_add", "elm_object_part_text_set", "elm_layout_add",
+    "elm_layout_file_set", "elm_layout_text_set", "elm_layout_signal_emit", "efl_ui_layout_class_get"]
+
+[[library.accepted]]
+item = "fn elm_layout_signal_emit"
+forms = ["0cb84eff", "d81d1259"]
+reason = "The opaque Elm_Layout pointer becomes an Evas_Object pointer."
+
+[[library.accepted]]
+item = "fn elm_layout_text_set"
+forms = ["c9f411d0", "7d645400"]
+reason = "The opaque Elm_Layout pointer becomes an Evas_Object pointer."
+
+[[library.accepted]]
+item = "fn elm_win_add"
+forms = ["26ca2a01", "cb6f111b", "26ca2a01"]
+reason = "5.0 names the window type enum Efl_Ui_Win_Type. Each version numbers the types from UNKNOWN = 0, in 32 bits."
+
+[[library.accepted]]
+item = "fn elm_win_lower"
+forms = ["5b921bb8", "814c239e"]
+reason = "Elm_Win and Evas_Object are opaque window pointers here."
+
+[[library.accepted]]
+item = "fn elm_win_activate"
+forms = ["59af9d9d", "2ec849a5"]
+reason = "Elm_Win, Efl_Ui_Win and Evas_Object are opaque window pointers here."
+
+[[library]]
+name = "eina"
+soname = ["libeina.so.1"]
+devel = "eina-devel"
+headers = ["eina-1/Eina.h"]
+include = ["eina-1/eina"]
+packages_from = "ecore"
+items = ["eina_main_loop_define", "eina_hash_add", "eina_hash_free", "eina_hash_string_superfast_new"]
+
+[[library]]
+name = "chromium-efl"
+soname = ["libchromium-ewk.so"]
+devel = "chromium-efl-devel"
+headers = ["chromium-ewk/EWebKit.h"]
+internal = ["chromium-ewk/EWebKit_internal.h", "chromium-ewk/EWebKit_product.h"]
+include = ["eina-1/eina"]
+allow = ["chromium-ewk/.*"]
+depends = ["evas"]
+packages = [
+    "capi-base-common-devel",
+    "chromium-efl-devel",
+    "dbus-devel",
+    "ecore-audio-devel",
+    "ecore-buffer-devel",
+    "ecore-con-devel",
+    "ecore-core-devel",
+    "ecore-devel",
+    "ecore-evas-devel",
+    "ecore-file-devel",
+    "ecore-imf-devel",
+    "ecore-imf-evas-devel",
+    "ecore-input-devel",
+    "ecore-input-evas-devel",
+    "ecore-ipc-devel",
+    "ecore-wayland-devel",
+    "ecore-wl2-devel",
+    "ector-devel",
+    "edje-devel",
+    "eet-devel",
+    "eeze-devel",
+    "efl-devel",
+    "efreet-devel",
+    "eina-devel",
+    "eio-devel",
+    "eldbus-devel",
+    "elementary-devel",
+    "embryo-devel",
+    "emile-devel",
+    "emotion-devel",
+    "eo-devel",
+    "ethumb-devel",
+    "evas-devel",
+    "fontconfig-devel",
+    "freetype2-devel",
+    "fribidi-devel",
+    "glib2-devel",
+    "glibc-devel",
+    "harfbuzz-devel",
+    "libblkid-devel",
+    "libdlog-devel",
+    "libffi-devel",
+    "libicu-devel",
+    "libjpeg-devel",
+    "libmount-devel",
+    "libogg-devel",
+    "libpng-devel",
+    "libsndfile-devel",
+    "libstdc++-devel",
+    "libtbm-devel",
+    "libtdm-client-devel",
+    "libtdm-devel",
+    "libuuid-devel",
+    "libvorbis-devel",
+    "libwayland-egl-tizen-devel",
+    "libwayland-tbm-devel",
+    "libxcrypt-devel",
+    "libxkbcommon-devel",
+    "linux-glibc-devel",
+    "lottie-player-devel",
+    "lua-devel",
+    "opus-devel",
+    "pcre2-devel",
+    "systemd-devel",
+    "thorvg-devel",
+    "ttrace-devel",
+    "wayland-devel",
+    "wayland-extension-client-devel",
+    "zlib-devel",
+]
+items = [
+    "ewk_init",
+    "ewk_shutdown",
+    "ewk_set_arguments",
+    "ewk_context_default_get",
+    "ewk_context_proxy_uri_set",
+    "ewk_context_intercept_request_callback_set",
+    "ewk_intercept_request_url_get",
+    "ewk_intercept_request_http_method_get",
+    "ewk_intercept_request_view_get",
+    "ewk_intercept_request_ignore",
+    "ewk_intercept_request_response_status_set",
+    "ewk_intercept_request_response_header_add",
+    "ewk_intercept_request_response_body_set",
+    "ewk_view_add",
+    "ewk_view_url_get",
+    "ewk_view_url_set",
+    "ewk_view_html_string_load",
+    "ewk_view_contents_set",
+    "ewk_view_script_execute",
+    "ewk_view_javascript_message_handler_add",
+    "ewk_view_javascript_prompt_callback_set",
+    "ewk_view_javascript_prompt_reply",
+    "ewk_view_screenshot_contents_get",
+    "ewk_view_visibility_set",
+    "ewk_view_focus_set",
+    "ewk_view_offscreen_rendering_enabled_set",
+    "ewk_error_code_get",
+    "ewk_error_description_get",
+    "ewk_error_url_get",
+    "ewk_error_cancellation_get",
+    "ewk_policy_decision_url_get",
+    "ewk_policy_decision_http_method_get",
+    "ewk_policy_decision_is_main_frame",
+    "ewk_policy_decision_navigation_type_get",
+    "ewk_policy_decision_use",
+    "ewk_policy_decision_ignore",
+    "ewk_view_back",
+    "ewk_view_forward",
+    "ewk_view_back_possible",
+    "ewk_view_forward_possible",
+    "ewk_view_reload",
+    "ewk_view_stop",
+    "ewk_view_title_get",
+    "ewk_view_user_agent_set",
+    "ewk_view_user_agent_get",
+    "ewk_view_settings_get",
+    "ewk_settings_javascript_enabled_set",
+    "ewk_view_page_zoom_set",
+    "ewk_context_cookie_manager_get",
+    "ewk_cookie_manager_accept_policy_set",
+    "ewk_view_text_find",
+    "ewk_view_text_find_highlight_clear",
+    "ewk_view_back_forward_list_get",
+    "ewk_back_forward_list_count",
+    "ewk_back_forward_list_item_at_index_get",
+    "ewk_back_forward_list_item_url_get",
+    "ewk_back_forward_list_item_original_url_get",
+    "ewk_back_forward_list_item_title_get",
+    "ewk_view_url_request_set",
+    "ewk_context_did_start_download_callback_set",
+    "ewk_cookie_manager_cookies_clear",
+    "ewk_cookie_manager_persistent_storage_set",
+    "ewk_context_cache_clear",
+    "ewk_context_form_candidate_data_delete_all",
+    "ewk_view_back_forward_list_clear",
+    "ewk_view_suspend",
+    "ewk_view_resume",
+]
+
+# S90C native NUI binder and optional direct C++ actor comparison.
+[[library]]
+name = "dali-core"
+soname = ["libdali2-core.so.2"]
+own = ["dali_core.h"]
+
+[[library]]
+name = "dali-toolkit"
+soname = ["libdali2-toolkit.so.2"]
+own = ["dali_toolkit.h"]
+
+[[library]]
+name = "dali-binder"
+soname = ["libdali2-csharp-binder.so.2"]
+own = ["dali_binder.h"]

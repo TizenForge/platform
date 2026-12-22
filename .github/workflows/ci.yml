@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Test on the host
+        run: cargo test --workspace --exclude xtask --all-features
+      - name: Clippy on the host
+        run: cargo clippy --workspace --exclude xtask --all-features --all-targets -- -D warnings
+      - name: Documentation
+        run: cargo doc --workspace --exclude xtask --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  tv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the C compiler of the TV target
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-linux-gnueabi
+      - name: Clippy for the TV target
+        run: cargo tv-clippy --workspace --exclude xtask --all-features --all-targets -- -D warnings
+
+  features:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-hack
+      # bindings.yml checks each feature of tizenforge-sys.
+      - name: Each feature of the other crates alone
+        run: cargo hack check --each-feature --workspace --exclude xtask --exclude tizenforge-sys
+
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the published crates
+        run: cargo publish --dry-run --workspace --exclude xtask

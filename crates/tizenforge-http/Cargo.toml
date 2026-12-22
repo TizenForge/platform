@@ -1,0 +1,22 @@
+[package]
+name = "tizenforge-http"
+description = "HTTP requests through the libcurl of Samsung Tizen TVs"
+categories = ["api-bindings", "os"]
+keywords = ["tizen", "samsung", "tv"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tizenforge-app.workspace = true
+tizenforge-sys = { workspace = true, features = ["curl", "tizen-5.0"] }

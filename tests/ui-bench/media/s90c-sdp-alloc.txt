@@ -1,0 +1,7 @@
+start=1014716675 setup_us=213845
+phase=0 begin=1017943746 end=1020956275 cpu_us=58505 rss=32436 peak=32572 tick50=0 tick95=0 tick99=0
+phase=1 begin=1020957011 end=1038921070 cpu_us=8869141 rss=33320 peak=36324 tick50=17304 tick95=40100 tick99=77673 decodes=181 native=76 direct=181 stats={"Size { width: 1280, height: 720 } tbm_bo_alloc": 40, "Size { width: 240, height: 360 } tbm_bo_alloc": 68}
+phase=2 begin=1038921362 end=1056970264 cpu_us=9280697 rss=33344 peak=36364 tick50=17293 tick95=40857 tick99=75854 decodes=180 native=93 direct=180 stats={"Size { width: 1280, height: 720 } tbm_bo_alloc": 80, "Size { width: 240, height: 360 } tbm_bo_alloc": 115}
+phase=3 begin=1056970554 end=1075081083 cpu_us=9479777 rss=33520 peak=36432 tick50=17179 tick95=41608 tick99=56072 decodes=180 native=84 direct=180 stats={"Size { width: 1280, height: 720 } tbm_bo_alloc": 120, "Size { width: 240, height: 360 } tbm_bo_alloc": 171}
+phase=4 begin=1075081395 end=1092942544 cpu_us=8863630 rss=33388 peak=36432 tick50=17241 tick95=39985 tick99=88580 decodes=180 native=85 direct=180 stats={"Size { width: 1280, height: 720 } tbm_bo_alloc": 160, "Size { width: 240, height: 360 } tbm_bo_alloc": 226}
+phase=5 begin=1092943758 end=1110855122 cpu_us=8927498 rss=33388 peak=36432 tick50=17264 tick95=40943 tick99=85028 decodes=180 native=93 direct=180 stats={"Size { width: 1280, height: 720 } tbm_bo_alloc": 200, "Size { width: 240, height: 360 } tbm_bo_alloc": 273}

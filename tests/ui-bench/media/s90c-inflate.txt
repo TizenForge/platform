@@ -1,0 +1,72 @@
+inflate-run
+zlib               logo     n=40   median_us=5960    p95_us=8955    mpix_s=41.6
+fdeflate           logo     n=40   median_us=4135    p95_us=4448    mpix_s=60.0
+libpng             logo     n=40   median_us=7404    p95_us=10802   mpix_s=33.5
+png_crate          logo     n=40   median_us=4114    p95_us=5977    mpix_s=60.3
+zlib               poster   n=40   median_us=3008    p95_us=3405    mpix_s=28.7
+fdeflate           poster   n=40   median_us=5150    p95_us=5743    mpix_s=16.8
+libpng             poster   n=40   median_us=6015    p95_us=6473    mpix_s=14.4
+png_crate          poster   n=40   median_us=8047    p95_us=11579   mpix_s=10.7
+zlib               indexed  n=40   median_us=1393    p95_us=1858    mpix_s=93.0
+fdeflate           indexed  n=40   median_us=2497    p95_us=3197    mpix_s=51.9
+libpng             indexed  n=40   median_us=3097    p95_us=4275    mpix_s=41.8
+png_crate          indexed  n=40   median_us=6009    p95_us=9046    mpix_s=21.6
+zlib               backdrop n=40   median_us=28760   p95_us=30508   mpix_s=32.0
+fdeflate           backdrop n=40   median_us=46848   p95_us=48681   mpix_s=19.7
+libpng             backdrop n=40   median_us=50030   p95_us=52815   mpix_s=18.4
+png_crate          backdrop n=40   median_us=63023   p95_us=64796   mpix_s=14.6
+done
+inflate-repeat
+zlib               logo     n=40   median_us=6000    p95_us=8540    mpix_s=41.3
+fdeflate           logo     n=40   median_us=4172    p95_us=5508    mpix_s=59.4
+libpng             logo     n=40   median_us=7421    p95_us=8050    mpix_s=33.4
+png_crate          logo     n=40   median_us=4113    p95_us=4656    mpix_s=60.3
+zlib               poster   n=40   median_us=3034    p95_us=3997    mpix_s=28.5
+fdeflate           poster   n=40   median_us=5275    p95_us=5981    mpix_s=16.4
+libpng             poster   n=40   median_us=6030    p95_us=6990    mpix_s=14.3
+png_crate          poster   n=40   median_us=8055    p95_us=9197    mpix_s=10.7
+zlib               indexed  n=40   median_us=1383    p95_us=1524    mpix_s=93.7
+fdeflate           indexed  n=40   median_us=2456    p95_us=2706    mpix_s=52.8
+libpng             indexed  n=40   median_us=3070    p95_us=3357    mpix_s=42.2
+png_crate          indexed  n=40   median_us=5715    p95_us=7709    mpix_s=22.7
+zlib               backdrop n=40   median_us=28768   p95_us=33418   mpix_s=32.0
+fdeflate           backdrop n=40   median_us=47591   p95_us=60939   mpix_s=19.4
+libpng             backdrop n=40   median_us=50205   p95_us=56621   mpix_s=18.4
+png_crate          backdrop n=40   median_us=63160   p95_us=76758   mpix_s=14.6
+done
+inflate-stored
+zlib               logo     n=40   median_us=2730    p95_us=5679    mpix_s=90.8
+fdeflate           logo     n=40   median_us=3614    p95_us=7415    mpix_s=68.6
+libpng             logo     n=40   median_us=6184    p95_us=12488   mpix_s=40.1
+png_crate          logo     n=40   median_us=5139    p95_us=10283   mpix_s=48.3
+zlib               poster   n=40   median_us=520     p95_us=783     mpix_s=166.2
+fdeflate           poster   n=40   median_us=948     p95_us=1401    mpix_s=91.1
+libpng             poster   n=40   median_us=3107    p95_us=5134    mpix_s=27.8
+png_crate          poster   n=40   median_us=3763    p95_us=6126    mpix_s=23.0
+zlib               indexed  n=40   median_us=186     p95_us=218     mpix_s=696.8
+fdeflate           indexed  n=40   median_us=312     p95_us=356     mpix_s=415.4
+libpng             indexed  n=40   median_us=1408    p95_us=1567    mpix_s=92.0
+png_crate          indexed  n=40   median_us=3850    p95_us=4020    mpix_s=33.7
+zlib               backdrop n=40   median_us=6964    p95_us=7894    mpix_s=132.3
+fdeflate           backdrop n=40   median_us=9446    p95_us=11092   mpix_s=97.6
+libpng             backdrop n=40   median_us=27758   p95_us=29876   mpix_s=33.2
+png_crate          backdrop n=40   median_us=25945   p95_us=37527   mpix_s=35.5
+done
+stored-repeat
+zlib               logo     n=40   median_us=2665    p95_us=2895    mpix_s=93.1
+fdeflate           logo     n=40   median_us=3538    p95_us=3796    mpix_s=70.1
+libpng             logo     n=40   median_us=5816    p95_us=7385    mpix_s=42.6
+png_crate          logo     n=40   median_us=5010    p95_us=6437    mpix_s=49.5
+zlib               poster   n=40   median_us=493     p95_us=547     mpix_s=175.3
+fdeflate           poster   n=40   median_us=921     p95_us=1165    mpix_s=93.8
+libpng             poster   n=40   median_us=3068    p95_us=3255    mpix_s=28.2
+png_crate          poster   n=40   median_us=3762    p95_us=3940    mpix_s=23.0
+zlib               indexed  n=40   median_us=183     p95_us=206     mpix_s=708.2
+fdeflate           indexed  n=40   median_us=320     p95_us=369     mpix_s=405.0
+libpng             indexed  n=40   median_us=1402    p95_us=1761    mpix_s=92.4
+png_crate          indexed  n=40   median_us=3850    p95_us=4274    mpix_s=33.7
+zlib               backdrop n=40   median_us=7108    p95_us=8546    mpix_s=129.7
+fdeflate           backdrop n=40   median_us=9602    p95_us=10743   mpix_s=96.0
+libpng             backdrop n=40   median_us=27580   p95_us=31506   mpix_s=33.4
+png_crate          backdrop n=40   median_us=26215   p95_us=32459   mpix_s=35.2
+done

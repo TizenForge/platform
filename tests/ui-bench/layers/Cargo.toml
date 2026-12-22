@@ -1,0 +1,39 @@
+[package]
+name = "home-layers"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[package.metadata.cargo-machete]
+# The crate only turns on `fontconfig-dlopen` of the fontique that Slint uses.
+ignored = ["fontique"]
+
+[workspace]
+
+[lib]
+path = "bench.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+fontique = { version = "0.12", optional = true, default-features = false, features = ["fontconfig-dlopen"] }
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+libc = "0.2"
+log = "0.4"
+femtovg = { version = "=0.28.0", optional = true, features = ["swash"], default-features = false }
+slint = { version = "=1.19.1", optional = true, features = ["std", "compat-1-2"], default-features = false }
+
+[features]
+gles = []
+direct = ["tizenforge-window/tbm"]
+femto = ["dep:femtovg"]
+slint-gl = ["dep:fontique", "dep:slint", "slint/renderer-femtovg"]
+slint-tbm = ["dep:fontique", "dep:slint", "slint/renderer-software", "tizenforge-window/tbm"]
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"

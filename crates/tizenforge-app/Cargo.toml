@@ -1,0 +1,24 @@
+[package]
+name = "tizenforge-app"
+description = "Safe Rust API for native apps on Samsung Tizen TVs"
+categories = ["api-bindings", "os"]
+keywords = ["tizen", "samsung", "tv"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[lints]
+workspace = true
+
+[dependencies]
+libc.workspace = true
+log = { workspace = true, features = ["std"] }
+tizenforge-sys = { workspace = true, features = ["aul", "bundle", "capi-appfw-alarm", "capi-appfw-app-control", "capi-appfw-event", "capi-appfw-preference", "dlog", "ecore", "glib", "message-port", "notification", "tizen-5.5"] }
+

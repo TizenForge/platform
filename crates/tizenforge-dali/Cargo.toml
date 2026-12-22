@@ -1,0 +1,30 @@
+[package]
+name = "tizenforge-dali"
+description = "Native DALi windows and retained graphics for Samsung Tizen TVs"
+categories = ["gui"]
+keywords = ["tizen", "samsung", "tv", "dali"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+tizenforge-app.workspace = true
+tizenforge-sys = { workspace = true, features = ["dali-binder"] }
+
+[[example]]
+name = "dali_scene"
+crate-type = ["cdylib"]
+
+[features]
+s90c = ["tizenforge-sys/dali-core", "tizenforge-sys/dali-toolkit"]
+
+[[example]]
+name = "dali_abi"
+required-features = ["s90c"]
+crate-type = ["cdylib"]

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Read from the interface tables of libtizen-extension-tv-client.so.0 (package libwayland-extension-tv-client) of Tizen 7.0.
+     The firmware has no XML file, so the file name and the argument names are guesses. The file has only the interfaces that the crate uses. -->
+<protocol name="tizen_extension_tv">
+  <interface name="tizen_tv_screensaver" version="1">
+    <request name="activate">
+      <arg name="value" type="uint"/>
+    </request>
+    <request name="deactivate">
+      <arg name="value" type="uint"/>
+    </request>
+    <request name="set_appid">
+      <arg name="appid" type="string"/>
+    </request>
+    <request name="set_timeout">
+      <arg name="timeout" type="uint"/>
+    </request>
+    <request name="reset_timeout"/>
+    <request name="reset"/>
+    <request name="always_on">
+      <arg name="value" type="uint"/>
+    </request>
+    <request name="state_change_register">
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+    <request name="state_change_deregister">
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+    <request name="override_reset">
+      <arg name="value" type="uint"/>
+    </request>
+    <event name="state_change">
+      <arg name="state" type="uint"/>
+    </event>
+  </interface>
+</protocol>

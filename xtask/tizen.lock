@@ -1,0 +1,5461 @@
+[snapshots]
+"10.0-base" = "tizen-10.0-base_20261118.210907"
+"10.0-unified" = "tizen-10.0-unified_20261208.050828"
+"4.0-base" = "tizen-4.0-base_20250305.234407"
+"4.0-unified" = "tizen-4.0-unified_20261215.020210"
+"5.0-base" = "tizen-5.0-base_20250305.234611"
+"5.0-unified" = "tizen-5.0-unified_20261215.020236"
+"5.5-base" = "tizen-5.5-base_20250403.103825"
+"5.5-unified" = "tizen-5.5-unified_20261215.020251"
+"6.0-base" = "tizen-6.0-base_20250219.050947"
+"6.0-unified" = "tizen-6.0-unified_20261215.020730"
+"6.5-base" = "tizen-6.5-base_20251111.025820"
+"6.5-unified" = "tizen-6.5-unified_20261215.020658"
+"7.0-base" = "tizen-7.0-base_20260227.011659"
+"7.0-unified" = "tizen-7.0-unified_20261215.020640"
+"8.0-base" = "tizen-8.0-base_20261019.081115"
+"8.0-unified" = "tizen-8.0-unified_20261130.114457"
+"9.0-base" = "tizen-9.0-base_20261019.081230"
+"9.0-unified" = "tizen-9.0-unified_20261130.114347"
+
+[[package]]
+version = "4.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.9.4-1.armv7l.rpm"
+sha256 = "2efb8f62ae0a9add377b8556c3e5a9d96b408b8db6632caef1c66fc8f3ab7085"
+
+[[package]]
+version = "4.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.2.3-0.armv7l.rpm"
+sha256 = "048634332fe6c8332f1f65ad1a3dcc385b8ac7875a9aa89963491260657bff04"
+
+[[package]]
+version = "4.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.1.5-0.armv7l.rpm"
+sha256 = "9d87760f4e0838f02979815348aed52be1b5d8ad54ada885c2995c2fe026d99c"
+
+[[package]]
+version = "4.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.7.6-0.armv7l.rpm"
+sha256 = "6fdbee44674175653fceca4e4441e992ab754e2d6456851470be771cb88fafab"
+
+[[package]]
+version = "4.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.6.4-1.armv7l.rpm"
+sha256 = "45f633eeac7cf367e252fbc70e2f1c6e0a78f6c42ea8272a8fe7ed52cb750294"
+
+[[package]]
+version = "4.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.5.14-0.armv7l.rpm"
+sha256 = "f838e06f610e9ba27b3a6e198cf1d979e63108cbd45c90286a44d732fd5564bd"
+
+[[package]]
+version = "4.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.5.5-1.armv7l.rpm"
+sha256 = "d608c218c2bfd31c2aa43faa889ffe1bd41af4e694eb9d886b83039b39e5c9f4"
+
+[[package]]
+version = "4.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.5.19-0.armv7l.rpm"
+sha256 = "b7a7c743d8dc7b699868213689b0fc69b3a934cab99f69b64af2ad097ebd95e0"
+
+[[package]]
+version = "4.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.20-1.armv7l.rpm"
+sha256 = "bb5c1d90d3104e1d239af3925b4573add4e9c4605520fdc062b7acc54f4e81fb"
+
+[[package]]
+version = "4.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.4.10-0.armv7l.rpm"
+sha256 = "5c600af0f4d305a7fbccbe5386c3d232af2241258e5a61f5cf9de48a39ddc611"
+
+[[package]]
+version = "4.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.1.62-1.armv7l.rpm"
+sha256 = "9c1aa8fbd048a5d9bc2c0339d06ef997dc9765032469d7017dcac1cb500324e5"
+
+[[package]]
+version = "4.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.10-1.armv7l.rpm"
+sha256 = "d3fee4621d6a3688ad52f9c6debb7299f72f335b5d6cb3655cac659a8cbfadf0"
+
+[[package]]
+version = "4.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.86-0.armv7l.rpm"
+sha256 = "281959d20bd491cf8c60f09e7403d480a53fd966917d99943633c53b38cb6c7d"
+
+[[package]]
+version = "4.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.4.27-0.armv7l.rpm"
+sha256 = "0a3e5ddf86efe621c7a331a897c6f4d0dcd07588ccc8efdecb4cc6efba528845"
+
+[[package]]
+version = "4.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.15-0.armv7l.rpm"
+sha256 = "dd737c66a4106ab1f725274848cc672962939674105c0a8b7fecbd8fba156c46"
+
+[[package]]
+version = "4.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.1.12-1.armv7l.rpm"
+sha256 = "6034dcea192150847d785d33d99b5ade8670c9028841965d3500b60f4f1f6f84"
+
+[[package]]
+version = "4.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.10-0.armv7l.rpm"
+sha256 = "3253ad45d7922cc3e35b0728ebb72691239583c28163cf76a34ccde44feb20ba"
+
+[[package]]
+version = "4.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.3.4-1.armv7l.rpm"
+sha256 = "2e19285c8473cb24fe87ed00db05df0a611a353acb8c53b98de7c9323352eab6"
+
+[[package]]
+version = "4.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.110-1.armv7l.rpm"
+sha256 = "a2b09ee189575f19e3d5fd04af35d2bab373cffac2e8c45774d85faff4e61002"
+
+[[package]]
+version = "4.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.0.30-1.armv7l.rpm"
+sha256 = "e1a28809bfafc95d1cbc78b56ca7c153de3d9f5c018ca9c28492636b6d0d35e3"
+
+[[package]]
+version = "4.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "8f7c055aec637dab972e2df1c1fc2cfc9ff3444c50e3eab4121c2e0a86a4b6cb"
+
+[[package]]
+version = "4.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.2.1-2.armv7l.rpm"
+sha256 = "141f32bcdde9650991084fc408f249d9816c8378d46e78ff7a1ca28bb5096246"
+
+[[package]]
+version = "4.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.3-3.armv7l.rpm"
+sha256 = "26ee6a4789e74e417a44d2edeaf0d35410e94998b77d88b23004085fa8dfd363"
+
+[[package]]
+version = "4.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-56.2924.0.9-1.armv7l.rpm"
+sha256 = "474995ca31eb19c2f56a439684dfe7700b7ca04b888f2852651c44e05f942029"
+
+[[package]]
+version = "4.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.10.6-3.armv7l.rpm"
+sha256 = "83680a0e0d6be5b166419ab43a56d4727d4200d178bfc99feadfc72e16e5d733"
+
+[[package]]
+version = "4.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.16.0-0.armv7l.rpm"
+sha256 = "6cacf85122d0bf997cafa816e9545b83ee355cc9b65645ea845423d54cc50b62"
+
+[[package]]
+version = "4.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.16.0-0.armv7l.rpm"
+sha256 = "0936a83c5867422497640557cfb96312bf2471b2a1ae0f213ec850e45a03b5b8"
+
+[[package]]
+version = "4.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.16.0-0.armv7l.rpm"
+sha256 = "8119971a4111c98069200a2508668e9a1177b94e587cf1a9c7f1f11af9548436"
+
+[[package]]
+version = "4.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.16.0-0.armv7l.rpm"
+sha256 = "045575d2cedf05e5b38244b1019dd6a8b7785c3af2892a67c6b95a001a5c245f"
+
+[[package]]
+version = "4.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.16.0-0.armv7l.rpm"
+sha256 = "7ebb997e4dce7903812140c142919053dc6cdb84051a415ed44bc1e21bd4e25b"
+
+[[package]]
+version = "4.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.16.0-0.armv7l.rpm"
+sha256 = "9146503742569f36f4f553f96485a24e411a960ecaba91e7f6ee4a6cef14e84e"
+
+[[package]]
+version = "4.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.16.0-0.armv7l.rpm"
+sha256 = "5e124c6e32e8a7d686822bcbeaf629866c8f773a161f58bf615f411df2c2b0a3"
+
+[[package]]
+version = "4.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.16.0-0.armv7l.rpm"
+sha256 = "fc47ce52d3b4669b1ab131d605cb0ecff8d4c4d99154dd8aa7d2abbbc95be90e"
+
+[[package]]
+version = "4.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.16.0-0.armv7l.rpm"
+sha256 = "e69c7f849dd81182ca1ce280ac6cb2629549ccf588901f6a0bced4b2a7911d8e"
+
+[[package]]
+version = "4.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.16.0-0.armv7l.rpm"
+sha256 = "12114817ba49ed599ee6b7028f9d186c8a9ceea66d6d74d501c8ffdb4519f00f"
+
+[[package]]
+version = "4.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.16.0-0.armv7l.rpm"
+sha256 = "c66adc6e579117ae1cc0e7c7ada6fe0b170de84c91ed00b0b066d9e6b9f6d7f0"
+
+[[package]]
+version = "4.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.16.0-0.armv7l.rpm"
+sha256 = "464558501e478ceb6785ea8169666d0f99c18c0f2339353b485da8d6c97cc46d"
+
+[[package]]
+version = "4.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.16.0-0.armv7l.rpm"
+sha256 = "154a028749ff31c8f8486c31d8d130256d0a6dfeca9de9559a0d8f1fb8f8cf47"
+
+[[package]]
+version = "4.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.16.0-0.armv7l.rpm"
+sha256 = "507d956b7693525895d60852f73c67dad0282d8488890c3698a6511c07193fb3"
+
+[[package]]
+version = "4.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.16.0-0.armv7l.rpm"
+sha256 = "2414f676dc67925caf6e89d601e75b2a93c184bb3c7f08e372e876ff8c4094f6"
+
+[[package]]
+version = "4.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.16.0-0.armv7l.rpm"
+sha256 = "555534ef9d8409f938e0f9ffaac663e58aa7d1bec760ba31b82f5a9d76859e41"
+
+[[package]]
+version = "4.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.16.0-0.armv7l.rpm"
+sha256 = "79460674bf3a0cdc0ec06c84bef7ebaf36a8277cb188ddfd1f447e9d9a411aae"
+
+[[package]]
+version = "4.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.16.0-0.armv7l.rpm"
+sha256 = "95f795626e33f1a701e44ba80310ef04c3d93bca12f86fb77c990050fc39ee4e"
+
+[[package]]
+version = "4.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.16.0-0.armv7l.rpm"
+sha256 = "5e38f755003f8c87b12d3e60bfbcee0a144340441e3a2370bcd74f8addbd4b5b"
+
+[[package]]
+version = "4.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.16.0-0.armv7l.rpm"
+sha256 = "1566ec3e62b131ace6d593e456e469f0311537a85c9852a21cc0df0b97c8882d"
+
+[[package]]
+version = "4.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.16.0-0.armv7l.rpm"
+sha256 = "23f496444847d2950e022bdafa89c8d0d2ecaabc5357ebe08ff78bcca93dd591"
+
+[[package]]
+version = "4.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.16.0-0.armv7l.rpm"
+sha256 = "b5c57d1778727e1bbbaab1c1e89bb966310763f59f2e7ea6169008d0e26ee071"
+
+[[package]]
+version = "4.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.16.0-0.armv7l.rpm"
+sha256 = "8a5615d800b54eaa5c0aa63276cebef07980d7095bdbe80b0a3cbc34ac86ea93"
+
+[[package]]
+version = "4.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.16.0-0.armv7l.rpm"
+sha256 = "bb9d7974ada491aed323bd3cdfc40e02a7db075bba983f3dc30151186252348c"
+
+[[package]]
+version = "4.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.16.0-0.armv7l.rpm"
+sha256 = "aa91a7b17f704f8ce712e9c60ad3167a5521d187002b28ef48e6e55cc7cee08e"
+
+[[package]]
+version = "4.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.16.0-0.armv7l.rpm"
+sha256 = "c9b1b627bc14e61a8432144bcd5309a1ba0bf2f648eb4524bf461a42473a1096"
+
+[[package]]
+version = "4.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.16.0-0.armv7l.rpm"
+sha256 = "f136d6f8f0144e77b1d882178e4803cb2ae907b0e1d726b5ec927386a2d4a332"
+
+[[package]]
+version = "4.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.16.0-0.armv7l.rpm"
+sha256 = "d5e3a7b7b5145a679346abcc4151fd1a592203d3efe28c7d6cac512da4554f07"
+
+[[package]]
+version = "4.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.16.0-0.armv7l.rpm"
+sha256 = "cecb2e216d14f23e722e8ba8b403ca5540fe181d6e37c1e9d7fabb046ab55245"
+
+[[package]]
+version = "4.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.12.1-1.armv7l.rpm"
+sha256 = "a1a5969c903b5dca45d5884ea1ee4758d42947b527bbd1159a15fbb24665b888"
+
+[[package]]
+version = "4.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.8-1.armv7l.rpm"
+sha256 = "c9d14d6c64c368fc777d04e95a9aae580dbbcc25be73f1e76b8a60e4e8dcf323"
+
+[[package]]
+version = "4.0"
+name = "fribidi-devel"
+path = "Unified/armv7l/fribidi-devel-0.19.7-1.armv7l.rpm"
+sha256 = "17955ff52ad275fa44977bb8aa3abdb4d5e4d2588f27c601b80c78e8f2059d8c"
+
+[[package]]
+version = "4.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.52.2-0.armv7l.rpm"
+sha256 = "55c7c322803fc25f1964ac3e651c5816dd08112323a950a4b1e5fb8b7a4f7885"
+
+[[package]]
+version = "4.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.24-1.12.armv7l.rpm"
+sha256 = "fca3c818f3e53dd38173368bee9c1bb650bdaef433fd830ff6107c8bb3d36e25"
+
+[[package]]
+version = "4.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-1.4.6-0.armv7l.rpm"
+sha256 = "dc6151b5f60444074c07895aea61c490c329ab50e0dc472ecfcce3f43f583b95"
+
+[[package]]
+version = "4.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.30-1.1.armv7l.rpm"
+sha256 = "a3dea112df98ce4e95186ebdff19b0e65ad484596b7b9c2d70c9ecebb39c280a"
+
+[[package]]
+version = "4.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.53.1-4.2.armv7l.rpm"
+sha256 = "a30ecfd41b8cbca63cff6c44c43fcfb8490d10db1468c351139ac477c6f3cdd1"
+
+[[package]]
+version = "4.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-5.0.2-1.armv7l.rpm"
+sha256 = "052e8517a53045d74868921ab5d502958d17c2100fcbcc739301d786f02c0b92"
+
+[[package]]
+version = "4.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "ab1ca412154cbf524a17b83fea102cad56518671b1316751639ad58d24746f2e"
+
+[[package]]
+version = "4.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.1-1.1.armv7l.rpm"
+sha256 = "fc5c27e75bfac35d60f7d1dbb9bc72b80095db6e022b82d34ea72ad0a420251e"
+
+[[package]]
+version = "4.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-58.2-1.1.armv7l.rpm"
+sha256 = "c72a4b46b2cc67fe538a1f71224b825129f9dda3a431b8fdf604850c7d1883f7"
+
+[[package]]
+version = "4.0"
+name = "libjpeg-devel"
+path = "Unified/armv7l/libjpeg-devel-8.0.2-0.armv7l.rpm"
+sha256 = "108f7ebab0e020ed08859b8af567c012677532aae90837dd76e476b59c7bd885"
+
+[[package]]
+version = "4.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.30-1.1.armv7l.rpm"
+sha256 = "a6b1bb453d9f497c66e18960320515aac2d1751b49d8716634c194b1a38c59df"
+
+[[package]]
+version = "4.0"
+name = "libogg-devel"
+path = "Unified/armv7l/libogg-devel-1.3.2-0.armv7l.rpm"
+sha256 = "0bc8d6eb48389272d994306b09502195cff88f02ef5773e453b361291936ebe6"
+
+[[package]]
+version = "4.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.21-1.armv7l.rpm"
+sha256 = "a611dc1e8f69efef5b9fd980cd177a790e731bd0b4d6cca463502671c2650270"
+
+[[package]]
+version = "4.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-5.0-129.armv7l.rpm"
+sha256 = "bebc731c3a470a36413f7334ce89e503fe182640a72fdbbb0551ce1bb50cfc01"
+
+[[package]]
+version = "4.0"
+name = "libsndfile-devel"
+path = "Unified/armv7l/libsndfile-devel-1.0.28-2.armv7l.rpm"
+sha256 = "105b18b7cc3dce1c6ada9b1fefaa754ea88691a62b9136352eaf4e16d1ce41e1"
+
+[[package]]
+version = "4.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "c560791a162733e33ec956f32825eaccbf3a929f292c5db27e31ed8e1837f75e"
+
+[[package]]
+version = "4.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-2.1.14-1.armv7l.rpm"
+sha256 = "21b39c25b1af6f2e07330ffd3fcc221dca7ccfea54ee2697e78d31b0b28b5a40"
+
+[[package]]
+version = "4.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-1.8.12-0.armv7l.rpm"
+sha256 = "95c7c1c669acb8badddc0c13bfd09fa5c60e7f99dc0fc12fe5b51adcb7516f88"
+
+[[package]]
+version = "4.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-1.8.12-0.armv7l.rpm"
+sha256 = "18a38fa4ea1842653ed25c5647f3875f37f3988100ac3087a98e3b63435091cb"
+
+[[package]]
+version = "4.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.30-1.1.armv7l.rpm"
+sha256 = "8de9a9234a42a24f0f50566adf2e92a74a13fc6f20d598956579528889700838"
+
+[[package]]
+version = "4.0"
+name = "libvorbis-devel"
+path = "Unified/armv7l/libvorbis-devel-1.3.4-0.armv7l.rpm"
+sha256 = "6a21d5661d6ebedd5f032a1200fd1e2c19933592b346f741023382335e66b83d"
+
+[[package]]
+version = "4.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.2.2-0.armv7l.rpm"
+sha256 = "496aff73b56b6cb34e6b3073702eabb58431ecccdb2375590fd0eed0bcc61719"
+
+[[package]]
+version = "4.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-0.4.3-0.armv7l.rpm"
+sha256 = "78aa4a9d6ec130d7f8bbac34fa252d7ac0828bb7ad010f6cbc70902e0e889344"
+
+[[package]]
+version = "4.0"
+name = "linux-glibc-devel"
+path = "Base/noarch/linux-glibc-devel-3.10-1.11.noarch.rpm"
+sha256 = "8c56339fd6cc8bef3cf9d4085809b7722a1849c50d902ec09735d7c7d1810caf"
+
+[[package]]
+version = "4.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.10.armv7l.rpm"
+sha256 = "312a3ae0968a1e3a01155a6f9b25713614d76ef04e87e643be4022032412cf9e"
+
+[[package]]
+version = "4.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.3.21-0.armv7l.rpm"
+sha256 = "145082b4671f624842ee3f9787ea2e117349dcc8abd75b70674bef9d4bb9fd12"
+
+[[package]]
+version = "4.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.3.54-1.armv7l.rpm"
+sha256 = "769c25e03e421fa5ea10a1b48cd096ab884c4b81e57fdd238d41282faeb68e7a"
+
+[[package]]
+version = "4.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.12.16-1.armv7l.rpm"
+sha256 = "6791a7c7dffb5fd96019fc28691e67c2f7b38826733f55971e3cbf27df3f891a"
+
+[[package]]
+version = "4.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-0.2.56-1.armv7l.rpm"
+sha256 = "8c994ce259a81ec220f501d4547751dbc015028d98475166d6f759f65db51776"
+
+[[package]]
+version = "4.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-231-0.armv7l.rpm"
+sha256 = "ab641d2dacdb0a6b72b42a78cdd62de0170a78c25adaf683ba6f6759c60545e4"
+
+[[package]]
+version = "4.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.0.3-1.armv7l.rpm"
+sha256 = "7dfed973ce9d007c653014042830ee177e71a419c1760ef81ab63b7a3a32148a"
+
+[[package]]
+version = "4.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-0.2.44-1.armv7l.rpm"
+sha256 = "789b44c47c8177102e671a4b41438842a24d086a1b080edd90785dc4dbcb28db"
+
+[[package]]
+version = "4.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.3.9-0.armv7l.rpm"
+sha256 = "9edb53266017d719e785e523f03facfb9a95ad6749f3d23ee9c7b30355520b2a"
+
+[[package]]
+version = "4.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.159-0.armv7l.rpm"
+sha256 = "d875dbb862ff4c511960965132b119997dc5d43a28605c7dffcde1f2ea754ca4"
+
+[[package]]
+version = "4.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.13.0-0.armv7l.rpm"
+sha256 = "939922c3975ca96b9019ba9c71af8218f96b4eb23c3fcb15cf36c20de059815c"
+
+[[package]]
+version = "4.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.1.27-0.armv7l.rpm"
+sha256 = "b55f9fd1e0aa6ba930efb1038b6d2dcf3510390c6e9ccc87f622f57fd53c6ae0"
+
+[[package]]
+version = "4.0"
+name = "xdgmime-devel"
+path = "Unified/armv7l/xdgmime-devel-0.0.13-0.armv7l.rpm"
+sha256 = "802d9f30f33e0af99bbf746f2a29d276f8425ec9d0236a10125c3f9dfe87f873"
+
+[[package]]
+version = "4.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.2.11-1.11.armv7l.rpm"
+sha256 = "4ed8afb6d97bc783c27fa7bc3bc136c6e06e8ee58792592aa955dd71a18b47cb"
+
+[[package]]
+version = "5.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.10.19-1.armv7l.rpm"
+sha256 = "c6b280eeadfee6b7fee5959271b1362ef4a8d90b5078101682a16cea6e00ec60"
+
+[[package]]
+version = "5.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.2.6-0.armv7l.rpm"
+sha256 = "37e55d942f981f554f98c76442d070c11c523e177ac7301c0e3c2274404a4b39"
+
+[[package]]
+version = "5.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.1.5-0.armv7l.rpm"
+sha256 = "7de4e4ea0e63ae0beb4d6dcb411330aeaadd32a7a76dbe995612a24a82de3090"
+
+[[package]]
+version = "5.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.8.6-0.armv7l.rpm"
+sha256 = "690e9d4112f5939bda87037d6f24b8fe41e2e5da21cddad6b180d1c09ede5a98"
+
+[[package]]
+version = "5.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.7.1-1.armv7l.rpm"
+sha256 = "3dcd1ac9782a24daa4a86b8ea496559fe40adc7d7048e21d11fe41d9e760dd98"
+
+[[package]]
+version = "5.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.5.13-0.armv7l.rpm"
+sha256 = "bb6b72fb905ae67d97eca45351cf65f40d73f172b6bd242f46a8d5f0ec7b02ad"
+
+[[package]]
+version = "5.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.6.9-1.armv7l.rpm"
+sha256 = "f3715500b378ada235f09c3b1b4504ea1b6e34185a4edf24a9c2355a20aed8f8"
+
+[[package]]
+version = "5.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.5.21-0.armv7l.rpm"
+sha256 = "10fd890eb38c922536f5d282242a74518d5a912c4c0c6ecdc49883aa6b378028"
+
+[[package]]
+version = "5.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.33-1.armv7l.rpm"
+sha256 = "57f0a43e319e47ff1a03c57f39be450938d41acbda0305ec05a1d54da0d8fe6d"
+
+[[package]]
+version = "5.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.5.14-0.armv7l.rpm"
+sha256 = "eb6bf3dbea3662307638bba2ce92a9816f282581e52ae9cb677111237e9ae64f"
+
+[[package]]
+version = "5.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.1.84-1.armv7l.rpm"
+sha256 = "5583e088bc769c20bf7328431401b1a63081093bcfc644621e494bc5ea1d66a5"
+
+[[package]]
+version = "5.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.11-1.armv7l.rpm"
+sha256 = "3e0d84ff0f8c4426a2d3999ad95c45eecad8b5a2a43d9699b33ca1aabb630ce8"
+
+[[package]]
+version = "5.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.105-0.armv7l.rpm"
+sha256 = "afc690005185366f54b000b59293579a337f59f1590d5d20777f78e4aabd2dad"
+
+[[package]]
+version = "5.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.5.18-0.armv7l.rpm"
+sha256 = "7175acf49501c3f9a6fedd6b80fb8c247749772be6769fb0195af37465628c70"
+
+[[package]]
+version = "5.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.17-0.armv7l.rpm"
+sha256 = "662ea77fa5d67c22463c33bf334202512a3ea47b837fed67bf0b5258c2c80e74"
+
+[[package]]
+version = "5.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.1.18-1.armv7l.rpm"
+sha256 = "47ebcee4405c5e645971d48a05f35567c1a3724c2cb46a8b09a36c45c0bfe89a"
+
+[[package]]
+version = "5.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.9-0.armv7l.rpm"
+sha256 = "a3964e0126e763d09314ec760dc4f6abebd47b1029a662101890cd6e173cc450"
+
+[[package]]
+version = "5.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.5.3-1.armv7l.rpm"
+sha256 = "a5274e02d7e9cda25072be5c283c5ce47bf7e947e193af7d2fae05e2657c7166"
+
+[[package]]
+version = "5.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.112-1.armv7l.rpm"
+sha256 = "fbc34b852f7828a72bd3b23ce49c7fa8c875f585c287ec7625548bad0960d5db"
+
+[[package]]
+version = "5.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.0.39-1.armv7l.rpm"
+sha256 = "d654f50b6564fd7934ddcf44991913fc8538604eefe36ddfd3c67172af3c9600"
+
+[[package]]
+version = "5.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "97e959c2efe687f4baf829ff02f9f9adfdda062289f4f0562e5efe2f05e625a3"
+
+[[package]]
+version = "5.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.1-1.armv7l.rpm"
+sha256 = "133df7b0a05bf9272ee532af388c83bae6ff66b466ab8498da1ccd868349309d"
+
+[[package]]
+version = "5.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.4-5.armv7l.rpm"
+sha256 = "929fc43a66163e16324c0e6a91941e6f5df96a9f4e77b54bb725f95dd0bd8a77"
+
+[[package]]
+version = "5.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-63.3239.0.1-1.armv7l.rpm"
+sha256 = "f6e36f5ba069e6e68acf4549430ea0fbe830ed6701abe3dd28bb55dada35634b"
+
+[[package]]
+version = "5.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.10.6-3.armv7l.rpm"
+sha256 = "3aabda6d56bf0b582e3fa8bb832acd085d4d9b20b62d863794d45ff204439f31"
+
+[[package]]
+version = "5.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.21.0-0.armv7l.rpm"
+sha256 = "0748d6168d3ca921291021ed749a5a129711c149326caf43c78233f9150de1e9"
+
+[[package]]
+version = "5.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.21.0-0.armv7l.rpm"
+sha256 = "5d84b4e3d90de0522fd6439d25e52b1cd07745f030ec3bcb636e9a65d56f5e01"
+
+[[package]]
+version = "5.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.21.0-0.armv7l.rpm"
+sha256 = "12cd8d81593909525ec65115843bbd7d65240b1472a4b4cb8db9105364b393f0"
+
+[[package]]
+version = "5.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.21.0-0.armv7l.rpm"
+sha256 = "bf69500a1eb204abcffded7340ada46f28ef9e0db90f862b1f53f86957ea7f6c"
+
+[[package]]
+version = "5.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.21.0-0.armv7l.rpm"
+sha256 = "47b452ef71addf23b9aba0f739defc847a8aee3be727bf80baf1bf30c22edf49"
+
+[[package]]
+version = "5.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.21.0-0.armv7l.rpm"
+sha256 = "49d419dcec7c976f18bfee08f10e46ee606634f1bcbe308d5727c534cfa532fb"
+
+[[package]]
+version = "5.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.21.0-0.armv7l.rpm"
+sha256 = "7152292e800dcfb58af94d524adb4c0d73ec7f5440ffa3c3a2697038b6646c43"
+
+[[package]]
+version = "5.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.21.0-0.armv7l.rpm"
+sha256 = "1fa36f11fbdcc2366a4ffaf30e3b3c5f4dfce852a30cad300a08b1007bc7abef"
+
+[[package]]
+version = "5.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.21.0-0.armv7l.rpm"
+sha256 = "f11be7b0e589cb0cf85902a4cef09987ad6e5f7e269a6b76093a0683ad2e439d"
+
+[[package]]
+version = "5.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.21.0-0.armv7l.rpm"
+sha256 = "cf60992223da0538fae5bc036489daab49d64ee1a4b1d168177379cb7f56fa53"
+
+[[package]]
+version = "5.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.21.0-0.armv7l.rpm"
+sha256 = "cb6bbebf22eb12047d1206741c46ab4f918d6f44a71f4ba9b18f83bda24d8ce3"
+
+[[package]]
+version = "5.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.21.0-0.armv7l.rpm"
+sha256 = "cdfb1303cabda135e5ac582f21fcf0647126cf29dff189ca613f2be3e1806dee"
+
+[[package]]
+version = "5.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.21.0-0.armv7l.rpm"
+sha256 = "ff9d04771f1227ca93bddddd90bd122edfd3498770d51409ca9f1037be1b1820"
+
+[[package]]
+version = "5.0"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.21.0-0.armv7l.rpm"
+sha256 = "241a0daeaeb3bc1fa27a2da4b1bfdc69cb47bdecdd9798471e7a222056503d98"
+
+[[package]]
+version = "5.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.21.0-0.armv7l.rpm"
+sha256 = "c25f1f20d43eabaf0143938741eaecf98ae8fb510f58025155222402c1135171"
+
+[[package]]
+version = "5.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.21.0-0.armv7l.rpm"
+sha256 = "27aa0d2a886c316c71dd674a7b35bf6d79c99587a8499fb8fea415b07385dd21"
+
+[[package]]
+version = "5.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.21.0-0.armv7l.rpm"
+sha256 = "c3e7c527763e76ebe977dff96bcd4d215d8aef272c92b77d51f897df1d0a8013"
+
+[[package]]
+version = "5.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.21.0-0.armv7l.rpm"
+sha256 = "033ce2e739b2ae760f70618dd0cee34604477295fe0861609b476870f0a5226b"
+
+[[package]]
+version = "5.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.21.0-0.armv7l.rpm"
+sha256 = "054d3f3c3913673a634e32b517a18b2870af2a296110d3398aed48e2a90cbdcf"
+
+[[package]]
+version = "5.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.21.0-0.armv7l.rpm"
+sha256 = "962fd188d76d8188e21a6cc9f4cca1359b6bcee114724de03d44e6562dedaf19"
+
+[[package]]
+version = "5.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.21.0-0.armv7l.rpm"
+sha256 = "8e2193365536c953f68a38d6f682e8c4468171441429ba964243ca7bafa0b378"
+
+[[package]]
+version = "5.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.21.0-0.armv7l.rpm"
+sha256 = "69594338086cc02bde7faeba780c3d2627f7d1bc0a7bc4dafb73becf57773eb9"
+
+[[package]]
+version = "5.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.21.0-0.armv7l.rpm"
+sha256 = "b71a4a11118284e3258574b29cdbc009871c330f0bb21a13eccbcbbbd66bae16"
+
+[[package]]
+version = "5.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.21.0-0.armv7l.rpm"
+sha256 = "04e8c9633e243f0c55df454304609ee4db2f5e76e6bdaf6dbf523ee381918d07"
+
+[[package]]
+version = "5.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.21.0-0.armv7l.rpm"
+sha256 = "7d8ebdbc6c1c677b477b7a2bc43dcb339a310bbf1aef57132e42ff9c8489b0e7"
+
+[[package]]
+version = "5.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.21.0-0.armv7l.rpm"
+sha256 = "b7f12c4087535152453cb6e37dfcb78738b3dba1375b96282f22a26fd7ad348c"
+
+[[package]]
+version = "5.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.21.0-0.armv7l.rpm"
+sha256 = "c0ee26aad25ea025ba91053e84cf0d3762701517ca72fca4949a1a6f669592c9"
+
+[[package]]
+version = "5.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.21.0-0.armv7l.rpm"
+sha256 = "353e97548f490038ad72817a1c87204b6cec5643ca87ae40f324e1128223aa84"
+
+[[package]]
+version = "5.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.21.0-0.armv7l.rpm"
+sha256 = "f4b5c83a5cc75ec15f6f9eb194ddf9c1676e0e090685ea87c260ba597292ae54"
+
+[[package]]
+version = "5.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.21.0-0.armv7l.rpm"
+sha256 = "1843c74d3a9eed69d98eeedcc587d38ddc7c7a487f0702c286e0ea567223bc68"
+
+[[package]]
+version = "5.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.13.0-1.armv7l.rpm"
+sha256 = "74c5ce5884fda22b91990a3c00634939a1f67f3a74dd192c94e506f11bced578"
+
+[[package]]
+version = "5.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.9.1-1.armv7l.rpm"
+sha256 = "ac46075c9baec620c542464066b071e1aca404ee42ea33309a04d7176e044bd8"
+
+[[package]]
+version = "5.0"
+name = "fribidi-devel"
+path = "Unified/armv7l/fribidi-devel-1.0.2-1.armv7l.rpm"
+sha256 = "81b9bc2b01304c0baff1b07fdf03972031ac337e22ed653e2b0d29f677f80096"
+
+[[package]]
+version = "5.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.52.2-0.armv7l.rpm"
+sha256 = "188d35111d4d5c39f04fccb1b71550e93b443d03fa77f72b566c965cbd9ce500"
+
+[[package]]
+version = "5.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.24-1.12.armv7l.rpm"
+sha256 = "d8e23dafe057909d9593938cd28ac549fc785eafdba10a451cc8adadb16c5ee3"
+
+[[package]]
+version = "5.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-1.8.1-0.armv7l.rpm"
+sha256 = "c6185d1cc5e0c87c1bb7b50fc1bc54d33926a4935c34594658ebb066431e7795"
+
+[[package]]
+version = "5.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.30-1.1.armv7l.rpm"
+sha256 = "52884f939a76ad9512532d22a16dd087e325eb345082a5327d8bb773a13105af"
+
+[[package]]
+version = "5.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.59.0-6.2.armv7l.rpm"
+sha256 = "831c561060e188e40359c3334f7d8daa9ffe80a4ff86873539643e021c0321c4"
+
+[[package]]
+version = "5.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-5.0.6-1.armv7l.rpm"
+sha256 = "5583e841f542cb774aff90eabd3df4991ab045b880068cd95c5d7185664be40b"
+
+[[package]]
+version = "5.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "61f8b9fd0b20ec32baacb4b0c1441c77f6edd279c939423b0e3903f0b26aa3e3"
+
+[[package]]
+version = "5.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.1-1.1.armv7l.rpm"
+sha256 = "ecd686a0760d5e20123a9a019190d5639049221bef8c1efd7f68ceaec3c3e973"
+
+[[package]]
+version = "5.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-60.2-5.1.armv7l.rpm"
+sha256 = "23476ab19a1e810dd13ff490e2afd4454475a82521c21a9b35ae70ebe8d89654"
+
+[[package]]
+version = "5.0"
+name = "libjpeg-devel"
+path = "Unified/armv7l/libjpeg-devel-8.1.2-0.armv7l.rpm"
+sha256 = "9fc77d47b89cb377ae56a86e4b70ee7eb92098551d57a0cda90d32bd4a7561ff"
+
+[[package]]
+version = "5.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.30-1.1.armv7l.rpm"
+sha256 = "0e4853f2b731e34bb22d83e08576af8dcc953db9ed6885d6d164fc5c26f8e3a9"
+
+[[package]]
+version = "5.0"
+name = "libogg-devel"
+path = "Unified/armv7l/libogg-devel-1.3.2-0.armv7l.rpm"
+sha256 = "b2114b9e5864deeba3121a1e5fba50704986a5b91a11a7950ab6099fbdaaff27"
+
+[[package]]
+version = "5.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.21-1.armv7l.rpm"
+sha256 = "ae57fbd2694ec438d11f5ae2e34d4496a7c527ee8f49b3a22a3be064cf388d47"
+
+[[package]]
+version = "5.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-11.1-55.armv7l.rpm"
+sha256 = "22a120a5d8e81da862711e03c2584c30c57def1316159c8b81c5819c58005e77"
+
+[[package]]
+version = "5.0"
+name = "libsndfile-devel"
+path = "Unified/armv7l/libsndfile-devel-1.0.28-2.armv7l.rpm"
+sha256 = "d808adb82987e218a8195c339bba48689306cb740968068119a6c542c9f1224f"
+
+[[package]]
+version = "5.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "e6c1cdcaef072e4fdbe571b5265d6a1765be766059066250d7e08cb40a1c935f"
+
+[[package]]
+version = "5.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-3.0.12-1.armv7l.rpm"
+sha256 = "32f8aa1e283b1e6c871de27a491a624d99862efb8396e9773ff229f7a903ee0b"
+
+[[package]]
+version = "5.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-2.7.1-0.armv7l.rpm"
+sha256 = "f47789eecb3c9d83c4c730b5122ffc9c1f63a1d44f7bccb0f61654edfa9caff7"
+
+[[package]]
+version = "5.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-2.7.1-0.armv7l.rpm"
+sha256 = "c39732abbf6e5469e24f47b86e50008aa7b5a50b81b0090f4d9771d7ddaab40a"
+
+[[package]]
+version = "5.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.30-1.1.armv7l.rpm"
+sha256 = "7f52257f335414ecfeadc686e37e67bb464e0b21d9b659981afdde8805cf4a02"
+
+[[package]]
+version = "5.0"
+name = "libvorbis-devel"
+path = "Unified/armv7l/libvorbis-devel-1.3.4-0.armv7l.rpm"
+sha256 = "9eef3d9ba66e84ecfb0a93992cb65f162c3ecd2347e2a38b45d78aec8b841194"
+
+[[package]]
+version = "5.0"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.0-0.armv7l.rpm"
+sha256 = "2394a1246c1c2b3339d583c0ddfcd21f27c0035ceb08347b3faad64e65cc82f1"
+
+[[package]]
+version = "5.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.4.10-0.armv7l.rpm"
+sha256 = "3923474501167e6e645446443ab51d4bd69e24cf007aee278dceca7872745ebf"
+
+[[package]]
+version = "5.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-0.7.2-0.armv7l.rpm"
+sha256 = "b92d200a3636c6ef1088a768011e4c7b591709e4a06a24112ad95e8810530dfa"
+
+[[package]]
+version = "5.0"
+name = "linux-glibc-devel"
+path = "Base/noarch/linux-glibc-devel-3.10-1.14.noarch.rpm"
+sha256 = "8757ebd4bc4d903096c725ba7e1b46aed5774dbc797922fe26dcddded031e376"
+
+[[package]]
+version = "5.0"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.0.1-1.armv7l.rpm"
+sha256 = "a2203366131d262e8371b4019bbf2e329d141c24cd45032527e427a1f80e298b"
+
+[[package]]
+version = "5.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.10.armv7l.rpm"
+sha256 = "ba0355768508eed26fc455afd444ead3d16365dd3e981356b59ef20649366e90"
+
+[[package]]
+version = "5.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.3.20-0.armv7l.rpm"
+sha256 = "f524d275ae8ba464fd2e8a86d90f90877c9d759c2d4aafc9ac675d1a854bd476"
+
+[[package]]
+version = "5.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.4.17-1.armv7l.rpm"
+sha256 = "f74883b83a2a15cfd39b5f53192ba039ca862f4fe254dff6edc2def11eb7241f"
+
+[[package]]
+version = "5.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.13.9-1.armv7l.rpm"
+sha256 = "ff311fb745f9af337118a875c1d4a11f782b8f072877d84b91ad573705352e58"
+
+[[package]]
+version = "5.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-0.2.56-1.armv7l.rpm"
+sha256 = "ef2cff2997ef29edae93db33089a8a3ad45adc902b64a568c0a149970cbb3d9d"
+
+[[package]]
+version = "5.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-231-0.armv7l.rpm"
+sha256 = "ae25af4a616c927263bf73330628271719b0d2897d87514dacec50fc5c46adce"
+
+[[package]]
+version = "5.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.0.3-1.armv7l.rpm"
+sha256 = "8f1e5df088830886e0b5af537cd5ec0f4d4349f9374b0f75d032db7cff2e6b4c"
+
+[[package]]
+version = "5.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-0.2.44-1.armv7l.rpm"
+sha256 = "7a24e4fce36dcee3db0312e7e4ea4e6c37a7d488581589cecd08bd1e56da7e65"
+
+[[package]]
+version = "5.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.4.2-0.armv7l.rpm"
+sha256 = "281637d4d94fd05e4a9d414d1c8f182d157761e81eb635dc907d5f2cd6a0faa6"
+
+[[package]]
+version = "5.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.159-0.armv7l.rpm"
+sha256 = "2d50bc5621b359dd770c2a56f377022f5ee0559aa2ec8975be133777dc5b25e7"
+
+[[package]]
+version = "5.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.15.0-0.armv7l.rpm"
+sha256 = "41ff9b154a633f8411c37c7bf475a54039c5c216ed335819b1704df30e1b993e"
+
+[[package]]
+version = "5.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.2.5-0.armv7l.rpm"
+sha256 = "429e98dc67304ebc8127a93b72bd2cdf12c2d6193d7e7d61cb5f8cd1e33928dd"
+
+[[package]]
+version = "5.0"
+name = "xdgmime-devel"
+path = "Unified/armv7l/xdgmime-devel-0.0.13-0.armv7l.rpm"
+sha256 = "da32fae4e5acacb419920f1f29406270da814db5bc1d4aed30fc241671add034"
+
+[[package]]
+version = "5.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.2.11-1.13.armv7l.rpm"
+sha256 = "5cbde363f987a4ff9dc32c8046a7e38220a353bf3bd590ac6d3deaf90f452a22"
+
+[[package]]
+version = "5.5"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.23.7-1.armv7l.rpm"
+sha256 = "b75d9d0f72ba0527eb11957ac627e4393bb87abd546c22edcc2cd2f8ee93a5ad"
+
+[[package]]
+version = "5.5"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.4.7-0.armv7l.rpm"
+sha256 = "bed68f22797aa86d73480070946d077776c999e6422b4c6e70be0025f0edf00a"
+
+[[package]]
+version = "5.5"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.2.0-0.armv7l.rpm"
+sha256 = "43ec3057f89d8fd47c6eb8f2645ac89be51a0bf9d6884de644aab4d9baf6024e"
+
+[[package]]
+version = "5.5"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.12.0-0.armv7l.rpm"
+sha256 = "5904491597627c6dda82591be7771436e9533a2f36e9315f94669fee242e90da"
+
+[[package]]
+version = "5.5"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.8.2-1.armv7l.rpm"
+sha256 = "f80da8098c70d79a8ae58ab3ea812eb8a2e22c3285cbe811e823c2c2c41fd49d"
+
+[[package]]
+version = "5.5"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.5.17-0.armv7l.rpm"
+sha256 = "1b4b445e9c26b9a60e8e4fa0ddc33a692169ce8e868d2fa43d9dcfd3c766d713"
+
+[[package]]
+version = "5.5"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.8.5-1.armv7l.rpm"
+sha256 = "aa9d83a011e2d7df91b37d25f882bcc0cd8f3362554ae9f5dd66ed3b80228367"
+
+[[package]]
+version = "5.5"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.5.26-0.armv7l.rpm"
+sha256 = "c46c529ee7d8f6cf568048dac9378f8b75963fd4b7d355383389f369b9044a74"
+
+[[package]]
+version = "5.5"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.54-1.armv7l.rpm"
+sha256 = "225613811d832dcb1f92e2d04d28d431fda099ee3c4db33ed765c570f348345e"
+
+[[package]]
+version = "5.5"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.5.24-0.armv7l.rpm"
+sha256 = "2eda42c1bb82ce69e40db1ae4c6b539b631faa5cbfdcaa9943ab36f48649a4e9"
+
+[[package]]
+version = "5.5"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.2.16-1.armv7l.rpm"
+sha256 = "8447365a0c888280a49cf4372a295783f9badb7d934a1e6ee84f0b9c32aad185"
+
+[[package]]
+version = "5.5"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.14-1.armv7l.rpm"
+sha256 = "0edf45c14370dae56b85ee4de7c3e0c57e8c7bf1d133016229cdf73dab8ee4ad"
+
+[[package]]
+version = "5.5"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.128-0.armv7l.rpm"
+sha256 = "0ae71e9b3fb5e4cbf7c52b4e244f80d356ffc4d1e08066cc17134053f59cfcb2"
+
+[[package]]
+version = "5.5"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.6.3-0.armv7l.rpm"
+sha256 = "e70c38e1394780e77e9de0f038387a4c61f24a78d8fa4085346f7aa5b6061244"
+
+[[package]]
+version = "5.5"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.20-0.armv7l.rpm"
+sha256 = "d0bff83c90d90fcf11b498ac7c3a20b1d099bdb8f066a3984b65fca32d151be1"
+
+[[package]]
+version = "5.5"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.1.20-1.armv7l.rpm"
+sha256 = "2a77c4ff8ee247bc43fe464392ef09cb095b70a68e6ab1bc76f222414c3d0fd6"
+
+[[package]]
+version = "5.5"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.14-0.armv7l.rpm"
+sha256 = "f8f2b1ee0b2b279b5cb9ea6c934158dc78cf133b52ab6faa9c895a70a032ada4"
+
+[[package]]
+version = "5.5"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.5.3-1.armv7l.rpm"
+sha256 = "d9d1971827240709dc92ec3bc763004e2f17e839c694ccdfe477c326fd2c9729"
+
+[[package]]
+version = "5.5"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.117-1.armv7l.rpm"
+sha256 = "9a106574f4a5f2320adb793143bb21d024bdb33c42dfb7420ad4f07ce3c9c9d7"
+
+[[package]]
+version = "5.5"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.0.48-1.armv7l.rpm"
+sha256 = "63206d9d9910518088781a74e3e909c179b34feb529ab7025218a4eb1a6b1080"
+
+[[package]]
+version = "5.5"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "9086cf5a33241cb6263b682d1d6feab5e39cfd4e2b5024dcf5f789ad7657a169"
+
+[[package]]
+version = "5.5"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.1-1.armv7l.rpm"
+sha256 = "86ef1947e8cd40a88a574abf348fb757b77326ca0e2a909866d9814379283ff9"
+
+[[package]]
+version = "5.5"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.4-5.armv7l.rpm"
+sha256 = "2525b77568a82de0aa5a330673264917d9f899e942ba38f99441eea1957bd7f7"
+
+[[package]]
+version = "5.5"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-69.0.3497.106-1.armv7l.rpm"
+sha256 = "417c25dd358e1a2e97edc1946fdecb68f2a22209db5f6023a19320ac644948b2"
+
+[[package]]
+version = "5.5"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.10.6-3.armv7l.rpm"
+sha256 = "e8a45697ad174ede3e9c3304ef0cb93541fc682ad74c31d153390f0463eee2d1"
+
+[[package]]
+version = "5.5"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.23.0-0.armv7l.rpm"
+sha256 = "047639f94ea1f88e4cd759466fd2186fddd76d8ace094afa3c279b677a01bdd1"
+
+[[package]]
+version = "5.5"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.23.0-0.armv7l.rpm"
+sha256 = "f3c8906a666f26af932d9f17d52cd11bd08dd0b0bc3a6fe2e467bd2c9694ac64"
+
+[[package]]
+version = "5.5"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.23.0-0.armv7l.rpm"
+sha256 = "b17f190e6a20582cbae705374296cad7d3e42ea1e197eaec1397fb309d3029f9"
+
+[[package]]
+version = "5.5"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.23.0-0.armv7l.rpm"
+sha256 = "f03c829e75a58bc447dda98acc9f2f2c4747485074f5739ba5720a29310bab52"
+
+[[package]]
+version = "5.5"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.23.0-0.armv7l.rpm"
+sha256 = "7531fce8159ad62e6cee67e2f4b7f68453091ee1832305f49504dd783f01dc52"
+
+[[package]]
+version = "5.5"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.23.0-0.armv7l.rpm"
+sha256 = "da3087a57303ce561c2b0595fbf379a951cc29f6febbaf1b9feb0e7a2a5e8507"
+
+[[package]]
+version = "5.5"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.23.0-0.armv7l.rpm"
+sha256 = "207ea66f33f9ec4313b412363676ace008179f2ff9dd434171e41232a219bd76"
+
+[[package]]
+version = "5.5"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.23.0-0.armv7l.rpm"
+sha256 = "777ebc664d07d7f2b77f331a75719cfc35e11ad18d197acb6de2d5e4cc008d43"
+
+[[package]]
+version = "5.5"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.23.0-0.armv7l.rpm"
+sha256 = "3d5597758163d901c663455630dba01cfc08a535ab728db79bf55b701f12fc80"
+
+[[package]]
+version = "5.5"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.23.0-0.armv7l.rpm"
+sha256 = "50c23beaff6b0d4d33700e76c18d13ac0e9dd77983ea33ad41938a2491c8e6bf"
+
+[[package]]
+version = "5.5"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.23.0-0.armv7l.rpm"
+sha256 = "b1f4f91235325eb1b03fe262e626fc676b0d67c23d18b18a0862ac8501de483e"
+
+[[package]]
+version = "5.5"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.23.0-0.armv7l.rpm"
+sha256 = "1ac5f37045a181e923aa5360a3df5cec98f4acb20798daf21c22c9bf18ac0e59"
+
+[[package]]
+version = "5.5"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.23.0-0.armv7l.rpm"
+sha256 = "09b2a98a2daf4163502dbccc2f3c4cd6d0116569e6642280e8179bb1249810fc"
+
+[[package]]
+version = "5.5"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.23.0-0.armv7l.rpm"
+sha256 = "15b6b1e39e2cb35e9cf6ec8c638c5462313dd4fba427ca84ac603e0c3d6c79fe"
+
+[[package]]
+version = "5.5"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.23.0-0.armv7l.rpm"
+sha256 = "0a689ebbf3567c5b55698178ac0c52f288549025b06bbc81cc64eae2b7c7ae87"
+
+[[package]]
+version = "5.5"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.23.0-0.armv7l.rpm"
+sha256 = "8b9db8715e963adf3e554fea64e4ad00bfd5b18e8df3be9b730492bf20daa360"
+
+[[package]]
+version = "5.5"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.23.0-0.armv7l.rpm"
+sha256 = "6016601184beb87410f55d907949e875c490c377b3115c65606f14f80d6b6978"
+
+[[package]]
+version = "5.5"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.23.0-0.armv7l.rpm"
+sha256 = "a5b8581e640c90344e0fd137b757332f163d2439d6c0ed96c68f427c16ab572d"
+
+[[package]]
+version = "5.5"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.23.0-0.armv7l.rpm"
+sha256 = "f9b28f43250a9d957ed327e3e4fca49c942fbe55c7612459cdb155639fa520e8"
+
+[[package]]
+version = "5.5"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.23.0-0.armv7l.rpm"
+sha256 = "feecae0fc32fd622a24d5cf28ac3efcea67156879296d09db833bdc8458f04ab"
+
+[[package]]
+version = "5.5"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.23.0-0.armv7l.rpm"
+sha256 = "4ef0b17225513d81d1310cf38644dac63964496a69fdd55de824ce177c959253"
+
+[[package]]
+version = "5.5"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.23.0-0.armv7l.rpm"
+sha256 = "b1c21c23e3b7f77694ddf8796609a8b6ec92fff044c4c8f5e187012840573699"
+
+[[package]]
+version = "5.5"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.23.0-0.armv7l.rpm"
+sha256 = "66e816d91be82327c12e496c331c737dc9c5e960a55cb35b6409ff26423114bc"
+
+[[package]]
+version = "5.5"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.23.0-0.armv7l.rpm"
+sha256 = "29cd2cd94ada2a7e28a9d1a66649de8e267820af47e4ba9967e06a129ab82576"
+
+[[package]]
+version = "5.5"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.23.0-0.armv7l.rpm"
+sha256 = "b98344905dd43052d73da00a7415f4972cd0449e9fb7565d4260947e18054481"
+
+[[package]]
+version = "5.5"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.23.0-0.armv7l.rpm"
+sha256 = "36389835c884e7266b5aa42f40107b28d3c384398f8690eb60208f512db3cfe2"
+
+[[package]]
+version = "5.5"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.23.0-0.armv7l.rpm"
+sha256 = "717c29f06a50acc6054775c4af542811f3d9db5299dcffa56d637ecd5f53bac1"
+
+[[package]]
+version = "5.5"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.23.0-0.armv7l.rpm"
+sha256 = "21557787465133ef583b40080737befd85ac2761223982c18ce7380ea3e993ca"
+
+[[package]]
+version = "5.5"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.23.0-0.armv7l.rpm"
+sha256 = "f11934d78de66e72fb0a97bbd660ed7255410729a406d5cd200b64f319dc7d51"
+
+[[package]]
+version = "5.5"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.23.0-0.armv7l.rpm"
+sha256 = "9569104137d31d7db6cd4f751f81b94436dceaaec9b5b9fb9142cd6d43c50c51"
+
+[[package]]
+version = "5.5"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.13.1-1.armv7l.rpm"
+sha256 = "621510a864d7e5a26502abd5b6f46833d2ee7ce924fca47b26376d12e1e3975b"
+
+[[package]]
+version = "5.5"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.9.1-1.armv7l.rpm"
+sha256 = "067ceec049a4f4127f340b775e33dba37e628c8464bfd941b318008ec7250cfb"
+
+[[package]]
+version = "5.5"
+name = "fribidi-devel"
+path = "Unified/armv7l/fribidi-devel-1.0.5-1.armv7l.rpm"
+sha256 = "fbb6ae3d910624589bc39bd8d49e39b321a8e1fe1728c460bd1449d8ca0c8c46"
+
+[[package]]
+version = "5.5"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.52.2-0.armv7l.rpm"
+sha256 = "63d6c7e71119b6c4003bd4bfbf85400069e196e3e63590b42d4abc481eb04dae"
+
+[[package]]
+version = "5.5"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.24-1.11.armv7l.rpm"
+sha256 = "991d313c9910ace2936cdf3bac4c8c74df8e4493de9d1956c07bf3f51cfc0cc7"
+
+[[package]]
+version = "5.5"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-2.4.0-0.armv7l.rpm"
+sha256 = "f87aa29507e55d67b7a4b404374c94ab07ed33456be93c79ac2da4b06d0fce43"
+
+[[package]]
+version = "5.5"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.30-1.2.armv7l.rpm"
+sha256 = "d3a007a7292e5231db73203af56dbe0d70c3dc99f446bd14594bc404ac1bd0c2"
+
+[[package]]
+version = "5.5"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.62.0-6.1.armv7l.rpm"
+sha256 = "338fd659577157c8ce2c738e98147a62fe75fce5f31b390a22a62c085ce23bf2"
+
+[[package]]
+version = "5.5"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-5.5.8-1.armv7l.rpm"
+sha256 = "0e3c8667474429f3a6b7a8cc3339845f01c7e7c556ef8a42a51103391019a510"
+
+[[package]]
+version = "5.5"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "d071aebed72fadaaf3ad9b102737e41f940a9bee12e586a50906e9911cc52913"
+
+[[package]]
+version = "5.5"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.1-1.1.armv7l.rpm"
+sha256 = "7cc8bf8516536e0657bb45a1239a1cbbccbe0025279f389a8753c6abcfff830a"
+
+[[package]]
+version = "5.5"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-63.2-2.1.armv7l.rpm"
+sha256 = "d3fa811c55ca415880b228db3db7a7a15c277c7707a434ccaa5630aa5b9b654c"
+
+[[package]]
+version = "5.5"
+name = "libjpeg-devel"
+path = "Unified/armv7l/libjpeg-devel-8.1.2-0.armv7l.rpm"
+sha256 = "6684b3de5f3a073240ee43926d7f6e4fe9ed2a5b7b1fddf430639ed09eeec3c1"
+
+[[package]]
+version = "5.5"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.30-1.2.armv7l.rpm"
+sha256 = "e2d29212bbfb75115e9cb0b3fd4e0d2423d25d8c5cf02d9cc36650813901d588"
+
+[[package]]
+version = "5.5"
+name = "libogg-devel"
+path = "Unified/armv7l/libogg-devel-1.3.2-0.armv7l.rpm"
+sha256 = "bb3edb70ec3c6e01ae3ac46a63dc936d6df42d0b975e5f96d21934517b2acf75"
+
+[[package]]
+version = "5.5"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.36-1.armv7l.rpm"
+sha256 = "4c2bb9f35be41efbd8fbd4471a3db7f5bd8c906e9a0feb837496fdeb21168ea0"
+
+[[package]]
+version = "5.5"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-11.1-81.armv7l.rpm"
+sha256 = "fa2c294c515c9ce0d94347e752def65220e008006bd12b46e9c156df239ce605"
+
+[[package]]
+version = "5.5"
+name = "libsndfile-devel"
+path = "Unified/armv7l/libsndfile-devel-1.0.28-2.armv7l.rpm"
+sha256 = "e50e6246df42b0b903fea75980b7474fe4ff98bd9c18eaa347dccb965a5e7ab6"
+
+[[package]]
+version = "5.5"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "8d224cdd0a679c3372b4c7e91f4d416973c8b32a70c1c6cb532b210483dc3f4a"
+
+[[package]]
+version = "5.5"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-3.2.10-1.armv7l.rpm"
+sha256 = "df3d56138cd25b724841c47feed046502dd172e40a776e12e4b4f7398b654a38"
+
+[[package]]
+version = "5.5"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-2.9.10-0.armv7l.rpm"
+sha256 = "585de22aee3f07ba2e5e930d74443eb0e33880ac4969243654d2b9f058665a3a"
+
+[[package]]
+version = "5.5"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-2.9.10-0.armv7l.rpm"
+sha256 = "092c630e40d26181ea78127f7bf31114719defce1c262e456684574dd05ffba2"
+
+[[package]]
+version = "5.5"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.30-1.2.armv7l.rpm"
+sha256 = "044be38ead712b098d68b35c42bbce985f3c39ec68a8e896221bceb7edda8057"
+
+[[package]]
+version = "5.5"
+name = "libvorbis-devel"
+path = "Unified/armv7l/libvorbis-devel-1.3.4-0.armv7l.rpm"
+sha256 = "f9afad1a380f1763f951598604abce2a1d49f13c51e2651317d7339195e84d20"
+
+[[package]]
+version = "5.5"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.0-0.armv7l.rpm"
+sha256 = "16d84debb8d56c69c85b62637f9df95f472d1603ea48d86e0fe0e5aaebaced80"
+
+[[package]]
+version = "5.5"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.7.5-0.armv7l.rpm"
+sha256 = "540077222e5760cb8d92edcef1b5fa98db3343108f3391906be8a9fb956298f6"
+
+[[package]]
+version = "5.5"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-0.7.2-0.armv7l.rpm"
+sha256 = "e53fe450d1bb22b8681cfcaf8b1b76573716c23712dd7491fc297d5ffe459f95"
+
+[[package]]
+version = "5.5"
+name = "linux-glibc-devel"
+path = "Base/noarch/linux-glibc-devel-3.10-1.11.noarch.rpm"
+sha256 = "2df662a902d035a10e387d5bb57e3038e4414e12cc154804936cbd69f269058e"
+
+[[package]]
+version = "5.5"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.0.1-1.armv7l.rpm"
+sha256 = "446330c24a72e62a6c4d758cc8cd51b23f8ed64525b487a8c6cc73b5abe51c79"
+
+[[package]]
+version = "5.5"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.9.armv7l.rpm"
+sha256 = "b2d1b8c6d70e063c84f2f418e5eb8e0877b33d3f986de2960ebcb4fb9fa7cd8a"
+
+[[package]]
+version = "5.5"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.5-0.armv7l.rpm"
+sha256 = "c1eea8d3e99d7512938f02e1d6c6c106fbe9a52773d8ee076a9582f51cbf4acc"
+
+[[package]]
+version = "5.5"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.5.77-1.armv7l.rpm"
+sha256 = "7cb41ea99921a8ad0028ffab6683d0b490fa53fd346dd553e75ba3f38adc25e6"
+
+[[package]]
+version = "5.5"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.17.8-1.armv7l.rpm"
+sha256 = "fb402f8a116129b987e0d552e0f00f212280dcc4f085e00a6c24a16a2085ceed"
+
+[[package]]
+version = "5.5"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.55.0-1.armv7l.rpm"
+sha256 = "5557345b5417477025b87bb34d71c45d278068cb49a7ce5fd78f4a4b99deb881"
+
+[[package]]
+version = "5.5"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-231-0.armv7l.rpm"
+sha256 = "86d669052327d38a413a7ddf55f6d8fb53585fa2f329f543e6d3ce0205d8a894"
+
+[[package]]
+version = "5.5"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.0.3-1.armv7l.rpm"
+sha256 = "b133567dc919718c4d9fa25dfa34b00931759ca62d2cf614c4c5e4394692f9c1"
+
+[[package]]
+version = "5.5"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-0.2.44-1.armv7l.rpm"
+sha256 = "f371037280fb51e60673cdc09ff6fdf01973cec0ef876cf960e69a15d4179b61"
+
+[[package]]
+version = "5.5"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.5.12-0.armv7l.rpm"
+sha256 = "979c3ef75fe03772d2fffd03d0f7b1d3839dd76285914838b7181c235416c02e"
+
+[[package]]
+version = "5.5"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.172-0.armv7l.rpm"
+sha256 = "fd7ab6496244abd2ded3d4d184eece834443e81af7564b211af2940e05c71728"
+
+[[package]]
+version = "5.5"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.17.0-0.armv7l.rpm"
+sha256 = "879db298e8a5a57f435bae05ba3a7662e87b2a8b793cbce25ead9e263d8219ff"
+
+[[package]]
+version = "5.5"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.5-0.armv7l.rpm"
+sha256 = "39b16f16c0d8fa55f9b482256ac47d883e27b89e5e63096de5a104172e870c0e"
+
+[[package]]
+version = "5.5"
+name = "xdgmime-devel"
+path = "Unified/armv7l/xdgmime-devel-0.0.13-0.armv7l.rpm"
+sha256 = "ba7e59b496b2c9a864c691b85baad8d4e85faf84d6821eaaf625528d4cd924c5"
+
+[[package]]
+version = "5.5"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.2.11-1.11.armv7l.rpm"
+sha256 = "c0bf1cc6638df13f1be3d50b136c7f7f86e6120afac6a7cb3a0b0cb0602b3fdd"
+
+[[package]]
+version = "6.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.28.11-1.armv7l.rpm"
+sha256 = "a8988506f43c2051e882de5e90ed4945c9c253b487db97f75e2735ee707a1510"
+
+[[package]]
+version = "6.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.5.5-0.armv7l.rpm"
+sha256 = "c158dcd4840911a6fb3f8ba3356aa8136f17c9990d71a36ad69135981777d476"
+
+[[package]]
+version = "6.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.3.1-0.armv7l.rpm"
+sha256 = "06530d04ff95a5fec6524d6c21cbee6fcab68f03f9e4bf9024dacabcb875e9a2"
+
+[[package]]
+version = "6.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.14.1-0.armv7l.rpm"
+sha256 = "ac98e35a10c1844061a261e5032dd8f7b8a4930945e0ed89e83aa4b9a68dca45"
+
+[[package]]
+version = "6.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.10.0-1.armv7l.rpm"
+sha256 = "ee78bb676eb48fe6a3ce8be13ae3fbf1751c6ddda565344ef3bde905f66a967c"
+
+[[package]]
+version = "6.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.6.3-0.armv7l.rpm"
+sha256 = "96cfa0b698048bb15bb815bfa7c1eb0cc321bb37d018893b0c878c30a6e6f063"
+
+[[package]]
+version = "6.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.8.10-1.armv7l.rpm"
+sha256 = "c2505a1969dd5cc77f64b93192b3df15fa7dd1532929c1651b3a49eb4095aa91"
+
+[[package]]
+version = "6.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.5.29-0.armv7l.rpm"
+sha256 = "99badda973fc19db001fc25633b5c2b403fc03e09a901e990ad2203879d644a1"
+
+[[package]]
+version = "6.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.59-1.armv7l.rpm"
+sha256 = "5de7cc41b059b9e492d2a62f7ca6b9a19356fbb9a490bef802f198d49d28f140"
+
+[[package]]
+version = "6.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.5.39-0.armv7l.rpm"
+sha256 = "242f96ebe2b03cbc0bcd64c15b36d372ea2b0ebed9384ef29e655bc5fcee9f9d"
+
+[[package]]
+version = "6.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.2.24-1.armv7l.rpm"
+sha256 = "5e6ba01dd8cdb2e3f4f0a58868a93fbd11b704a8b8153f47723962ece3655203"
+
+[[package]]
+version = "6.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.14-1.armv7l.rpm"
+sha256 = "6b2450b974334e69ee274b04ee78f7c00532abcc15edab5981ef043b83faaec8"
+
+[[package]]
+version = "6.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.144-0.armv7l.rpm"
+sha256 = "099e8c2a71164fa253ca2d46d4cb2e5e4d84ceba627caea53681cf4dcc46320d"
+
+[[package]]
+version = "6.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.6.32-0.armv7l.rpm"
+sha256 = "b4931daded9d1f07814f0730f9229204963376ccfbb5a758264cff65315592bc"
+
+[[package]]
+version = "6.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.21-0.armv7l.rpm"
+sha256 = "bedb6838d37fb9913a17b96a1a7efd1bf51f28a2e7527cebfd44868accd5fcd9"
+
+[[package]]
+version = "6.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.1.21-1.armv7l.rpm"
+sha256 = "89d0e904f25789c3bb7ec72e6437870433780de0805a6de3184ef0164b47f7c9"
+
+[[package]]
+version = "6.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.21-0.armv7l.rpm"
+sha256 = "643c6d09b77e02aaa64c24d32f53985848d7b7d977d3b35d25daf031aa29be70"
+
+[[package]]
+version = "6.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.6.0-1.armv7l.rpm"
+sha256 = "b82aef9834d9a885158a9a476dcc23e6ba2994312af19581c4ed33e0fe572cbb"
+
+[[package]]
+version = "6.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.124-1.armv7l.rpm"
+sha256 = "f2d5c26d586b0f71899799437cd4e815edd2be284979af56791b18d74e9915ce"
+
+[[package]]
+version = "6.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.2.15-1.armv7l.rpm"
+sha256 = "9850b88d3cf3b567ca9e7959fb64a80b69d63ef2830e0b6af59f0e0b051e2cee"
+
+[[package]]
+version = "6.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "c0ad70458e1e4c99a4c32acc31ad6a89ce043d35070ab713c3b0bd2590bf09c9"
+
+[[package]]
+version = "6.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.2-1.armv7l.rpm"
+sha256 = "805ac7caad63d1ec66f3a6daead00722f6ecd529962d3bf99c248986534f3c7b"
+
+[[package]]
+version = "6.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.5-0.armv7l.rpm"
+sha256 = "1ad700e1683d7c9996b6b2236c1e133ec9ed9cfabe1d0dbdc23922d264f5dfd7"
+
+[[package]]
+version = "6.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-1.1.76-1.armv7l.rpm"
+sha256 = "6bd2ef90f6f81506136fc9a854ce63bed917c8f9b44b9fe8d76009a8a42b7688"
+
+[[package]]
+version = "6.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.12.20-3.armv7l.rpm"
+sha256 = "33de7485ae6c481e2e77bf55fc620acd957f15340389d7c6c99535f46ce9c9ea"
+
+[[package]]
+version = "6.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.25.0-0.armv7l.rpm"
+sha256 = "6f7f81218af08814e619008c9c9f30a7f052d7599ba616c93563eb1db48b6e36"
+
+[[package]]
+version = "6.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.25.0-0.armv7l.rpm"
+sha256 = "9ce0661e7cfadcec7c9fb97023659e1e0c3dca55245049544275bb5a4a974fbf"
+
+[[package]]
+version = "6.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.25.0-0.armv7l.rpm"
+sha256 = "f53d531fefe2b9e915a2fdec359fb571f13001d64ab800c5c5bfb4c8bd34096f"
+
+[[package]]
+version = "6.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.25.0-0.armv7l.rpm"
+sha256 = "577717bdad302475bc657a4a4b2a115d224cccb0137521a500bf321127998f2d"
+
+[[package]]
+version = "6.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.25.0-0.armv7l.rpm"
+sha256 = "486c4d2df360d38399b7a039d68782d18811f587a4f8f588777111bda04e8d4c"
+
+[[package]]
+version = "6.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.25.0-0.armv7l.rpm"
+sha256 = "d61580451423cec56603e39bcbe371923e84644f8f0358a6aabea1c1112f01d8"
+
+[[package]]
+version = "6.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.25.0-0.armv7l.rpm"
+sha256 = "289b27c99df8329a484e0a85ece147fc742c101ff6c51e2d90e0b0e8c83e70e0"
+
+[[package]]
+version = "6.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.25.0-0.armv7l.rpm"
+sha256 = "2d5dbd06421361be705e2322d398a49ce221f00e04f48e00c98aea26dfbfa02d"
+
+[[package]]
+version = "6.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.25.0-0.armv7l.rpm"
+sha256 = "fe332a479c1faae9522693f1b139f3f88c6f3c2c7ac826cab98487adef2c8a21"
+
+[[package]]
+version = "6.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.25.0-0.armv7l.rpm"
+sha256 = "7476488e4c72d9da0a37dcb57b0df68dc7955ceebbda176866011c699159fdb1"
+
+[[package]]
+version = "6.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.25.0-0.armv7l.rpm"
+sha256 = "7769944d1d842b2c6a35901944ff91e8205182ef3e099dedd0ae02c13df93bd8"
+
+[[package]]
+version = "6.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.25.0-0.armv7l.rpm"
+sha256 = "04615d8797e15541f08c850feab1298f30f6136e92321f21523a43aede9a028b"
+
+[[package]]
+version = "6.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.25.0-0.armv7l.rpm"
+sha256 = "6c5d6b3e026dbf6927d02d7f8b3b2a901f4f950ba8b50ed99ce96fe5b71a47c2"
+
+[[package]]
+version = "6.0"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.25.0-0.armv7l.rpm"
+sha256 = "c20291b434c1183baf320d0897e914d1894fcb60c788e5fd39e7f70efba02ebd"
+
+[[package]]
+version = "6.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.25.0-0.armv7l.rpm"
+sha256 = "22f36ab3e7f88d9c3d8c5bac5fdc849e779e162201b4519e3d05c355774ba958"
+
+[[package]]
+version = "6.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.25.0-0.armv7l.rpm"
+sha256 = "b5d06536343a89502fba4653f7f890dbfe06af26c1141aecb23ae18bb31d208f"
+
+[[package]]
+version = "6.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.25.0-0.armv7l.rpm"
+sha256 = "293387d39f1232f857cefa2053fca0c8e8d91a385cedecb6252ee4eac6b37669"
+
+[[package]]
+version = "6.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.25.0-0.armv7l.rpm"
+sha256 = "268a568fc5594bda268106cd7dbbd91912954fe6c34c7235e130190bed484dd5"
+
+[[package]]
+version = "6.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.25.0-0.armv7l.rpm"
+sha256 = "526866452301e06ee4396f29e7da6440e69f8c3f5adbf306841411dd44763faf"
+
+[[package]]
+version = "6.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.25.0-0.armv7l.rpm"
+sha256 = "d548adf209fcdc08b7f474e590af74e2234c24a25daeb354b5a7bcda3e9005d6"
+
+[[package]]
+version = "6.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.25.0-0.armv7l.rpm"
+sha256 = "63fa33ce31e753424abc047b8ef3579a4cdbf0fb38712dd2f669195a04db97e4"
+
+[[package]]
+version = "6.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.25.0-0.armv7l.rpm"
+sha256 = "636fc1fc33c536911087928eb97da3478fa03d06d0247f9a4496201786eaa84d"
+
+[[package]]
+version = "6.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.25.0-0.armv7l.rpm"
+sha256 = "ed4946431d2c4ea3c5a6f6a233e93cfa0db83d8598ce01e81ee7b1bc55cfc641"
+
+[[package]]
+version = "6.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.25.0-0.armv7l.rpm"
+sha256 = "5f49ac7b3850857861cc05529566c53bc907b7fa21c44920ce513d49f1230017"
+
+[[package]]
+version = "6.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.25.0-0.armv7l.rpm"
+sha256 = "3a0a3d15f6b75e3b36994765e6dca2cf4c941d98c3b856397c5f6503ea0ffc8b"
+
+[[package]]
+version = "6.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.25.0-0.armv7l.rpm"
+sha256 = "001dd4414923a5c289d24d255fbae7bda7f8d5e3abdb9cec718c5665b0bf38a4"
+
+[[package]]
+version = "6.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.25.0-0.armv7l.rpm"
+sha256 = "a65adb8944730b233cbccd114a6ad2a277d85dfd9413438f535bbdb2609b1dbc"
+
+[[package]]
+version = "6.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.25.0-0.armv7l.rpm"
+sha256 = "1753a78ca9aafe03f3524a5bbb7b3826306f4c26a87fbd24b5fa8a8c7aadacf5"
+
+[[package]]
+version = "6.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.25.0-0.armv7l.rpm"
+sha256 = "b5cc70ea1414ca70a9a9d04ee42da1f8aac7c7f12376f64cdf2e7fce358137cf"
+
+[[package]]
+version = "6.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.25.0-0.armv7l.rpm"
+sha256 = "2f09720fd53c8e6ecc59d711c94b95b3fb688fcd812e87ee579b25ce26154506"
+
+[[package]]
+version = "6.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.13.1-1.armv7l.rpm"
+sha256 = "0080e26ac59703035f94f4ef3894823f12b20aeea9f7d5d0a9188c53799380d5"
+
+[[package]]
+version = "6.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.10.1-1.armv7l.rpm"
+sha256 = "9ab08658004fb73ec2ad28cb4e4002bcc4956f82e9ce7e04756195fc06d12c98"
+
+[[package]]
+version = "6.0"
+name = "fribidi-devel"
+path = "Unified/armv7l/fribidi-devel-1.0.8-1.armv7l.rpm"
+sha256 = "09511d33f779cbc48fd852c5adfcb0d00d9e629cd45cf46cfc173666f69dfeb9"
+
+[[package]]
+version = "6.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.62.3-0.armv7l.rpm"
+sha256 = "5f540b5428c71114da3a075f48c5a66e2f71096996a07308033610a4f3a828f0"
+
+[[package]]
+version = "6.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.30-1.15.armv7l.rpm"
+sha256 = "446b6ca3928040d5dcd19255755a9ba66958be2389cfdd82f2286cdeb00a795e"
+
+[[package]]
+version = "6.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-2.6.4-0.armv7l.rpm"
+sha256 = "e4592c99a5f553be797776323f279c3e120a9e046a8a65e1313def4755a131cc"
+
+[[package]]
+version = "6.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.34-1.4.armv7l.rpm"
+sha256 = "25e19799cd1e91710172ffa671a48f8c8fe386c6039701911165fe6b0ccb5a05"
+
+[[package]]
+version = "6.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.68.0-2.1.armv7l.rpm"
+sha256 = "d149d23ac1b457fadc82c765197f0a12503d73e2ca5b93bac9f68cc2bd51dab2"
+
+[[package]]
+version = "6.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-6.0.16-1.armv7l.rpm"
+sha256 = "18426a6a8f8bf1089a52ec4fe822eb4023490cca62ee4f491778673541dfe7cc"
+
+[[package]]
+version = "6.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "4c927b1362d7f149a069b8fd029b84b62e90f5b23fa8bc4b395b72594f5bf1d4"
+
+[[package]]
+version = "6.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.1-1.14.armv7l.rpm"
+sha256 = "68a8caa84e3b4d31e102a3b8970c24a606ebf110b5f96595e373130bbde4f097"
+
+[[package]]
+version = "6.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-65.1-2.4.armv7l.rpm"
+sha256 = "a87bd768410f5471a607aa76e71823e3cac69e219e0353675b1c3129bac6127f"
+
+[[package]]
+version = "6.0"
+name = "libjpeg-devel"
+path = "Unified/armv7l/libjpeg-devel-8.2.2-0.armv7l.rpm"
+sha256 = "6ae9fdbe294a48765d605480a8f34a5f4b3694429d677a478cb6e3f68b5bca14"
+
+[[package]]
+version = "6.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.34-1.4.armv7l.rpm"
+sha256 = "7c0ba133774b5256cbf3fd8fc6618c73f7dddf170e00471bb8dbac8395140df7"
+
+[[package]]
+version = "6.0"
+name = "libogg-devel"
+path = "Unified/armv7l/libogg-devel-1.3.2-0.armv7l.rpm"
+sha256 = "408e0f9cf8d9d7744a59170bb11013e308b573def286c8432cc973a8fe69e2d0"
+
+[[package]]
+version = "6.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.37-1.armv7l.rpm"
+sha256 = "b1ad11854476ebb3bb78af2390feb5c84ea47fc84284162978a2573ddacbf7dd"
+
+[[package]]
+version = "6.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-13.0-30.armv7l.rpm"
+sha256 = "20cd44d5e1fa1b50d526e715e91ab0c801c2865b32b9e1f342dd7303f8c5f112"
+
+[[package]]
+version = "6.0"
+name = "libsndfile-devel"
+path = "Unified/armv7l/libsndfile-devel-1.0.28-2.armv7l.rpm"
+sha256 = "b0cf4cf6dc1a14d12d7e3f2b51cde6b9164ae7335dac665a5bb434696718d513"
+
+[[package]]
+version = "6.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "197dd258df392ea1a71671db35f7a213d1070776a268871dd8d0c5ac8fab8683"
+
+[[package]]
+version = "6.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-3.3.14-1.armv7l.rpm"
+sha256 = "ed2f160b58d060af8fff5f7ea8a8c21064134079b2a7be244cfc15cbf905a493"
+
+[[package]]
+version = "6.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-2.12.0-0.armv7l.rpm"
+sha256 = "6fa9db8c6d6165afbc79e78c544df4138221f1db574e616d220b122bc18dd62f"
+
+[[package]]
+version = "6.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-2.12.0-0.armv7l.rpm"
+sha256 = "877926d67c86cda81a3b2d0a8c700233e801136fcb639327fcee3b6545e40fb1"
+
+[[package]]
+version = "6.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.34-1.4.armv7l.rpm"
+sha256 = "effe1c2fdde316b7e01f37e965af01a8be00cbd8233fc0dd3af6b7da2b418c4b"
+
+[[package]]
+version = "6.0"
+name = "libvorbis-devel"
+path = "Unified/armv7l/libvorbis-devel-1.3.4-0.armv7l.rpm"
+sha256 = "9c28375af641f892cf83bf905037a4b8b13bc34471131aebbac6184a4c1ff566"
+
+[[package]]
+version = "6.0"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.1-0.armv7l.rpm"
+sha256 = "d6986f4a15fab1a7716b02733acc36ea9ba8c971f9173a7a6ba01887fe4591bf"
+
+[[package]]
+version = "6.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.8.4-0.armv7l.rpm"
+sha256 = "822a22ce0b303eeaca26d69f26ee4408f0d9b82d046cb31899057fc5aa4581be"
+
+[[package]]
+version = "6.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-0.10.0-0.armv7l.rpm"
+sha256 = "773e54e89f7cc09e69bee13d8a61c64239c6f5100e03633218e115ab3e247a3a"
+
+[[package]]
+version = "6.0"
+name = "linux-glibc-devel"
+path = "Base/armv7l/linux-glibc-devel-3.10-1.14.armv7l.rpm"
+sha256 = "278973ff5f26a0f89e85cf52dde669ba6ab8090867be9f66ff05300c93b49b61"
+
+[[package]]
+version = "6.0"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.2.0-1.armv7l.rpm"
+sha256 = "1e8dfacd929057b6d9b098cc8ed8ed8211c528e90837b3ed881b9abacc28bf16"
+
+[[package]]
+version = "6.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.12.armv7l.rpm"
+sha256 = "5048dacfa0ca0b4bb9f695f0457f5dcea82acb70783e45a84ac36e76cf0b5580"
+
+[[package]]
+version = "6.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.8-0.armv7l.rpm"
+sha256 = "88d638b7c4324b5d21e425c43251c3952aa8e08d39d5d687955db13b2953b583"
+
+[[package]]
+version = "6.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.5.85-1.armv7l.rpm"
+sha256 = "d0c3d48524aa1fc713da657b2e7795fd1c9a0428848b2472080428d3c77d78d7"
+
+[[package]]
+version = "6.0"
+name = "opus-devel"
+path = "Unified/armv7l/opus-devel-1.3.1-2.armv7l.rpm"
+sha256 = "e6a70cfe1898ec1641452c1fcfd4a33a14404905f8438829a83fff6b25aaf92e"
+
+[[package]]
+version = "6.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.18.7-1.armv7l.rpm"
+sha256 = "002d7f9c19037d52a97532f213abd68079f78453e654dd96e5585f90c7ad4a16"
+
+[[package]]
+version = "6.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.60.3-1.armv7l.rpm"
+sha256 = "9dea1359fd85c439ff187c1b6e35e63170735faefd43105883d89c6289f17f42"
+
+[[package]]
+version = "6.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-244-0.armv7l.rpm"
+sha256 = "95ed00e039a2b6c00a6861796ace838e5e65495b35d982cab6454a88b20e54a3"
+
+[[package]]
+version = "6.0"
+name = "thorvg-devel"
+path = "Unified/armv7l/thorvg-devel-0.0.1-1.armv7l.rpm"
+sha256 = "aac544e6f075fbdc5f9ebf37855537d4052b41f9b0d823d065ef02898bae2906"
+
+[[package]]
+version = "6.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.0.3-1.armv7l.rpm"
+sha256 = "10b03b2575036614e4b04d8456bf589e016140f2c0fb8281e4bf476d39cd0bdb"
+
+[[package]]
+version = "6.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-1.60.16-1.armv7l.rpm"
+sha256 = "0974f939c13862f90f4d7cc0b3df757c7c785cd3f8f0bd5d0841e076724b4dc6"
+
+[[package]]
+version = "6.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.7.3-0.armv7l.rpm"
+sha256 = "e16eb9b9be53b7f9fa40f51f16c7170b9d522052f9703fde129cc9595d1eb857"
+
+[[package]]
+version = "6.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.176-0.armv7l.rpm"
+sha256 = "5d3d13c3667db83346a451fda8493ad3d1428942a6a38244601752033e70b685"
+
+[[package]]
+version = "6.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.18.0-0.armv7l.rpm"
+sha256 = "f898cf1c9203eca80e42fec181f9998cb7068e0e7914b57f75c19a606b974671"
+
+[[package]]
+version = "6.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.15-0.armv7l.rpm"
+sha256 = "03349dd75ecdb875a24b6765ab75ba931dde0b2af1acaa88c34206136b166a61"
+
+[[package]]
+version = "6.0"
+name = "xdgmime-devel"
+path = "Unified/armv7l/xdgmime-devel-0.0.14-0.armv7l.rpm"
+sha256 = "ce6d67424d989d787bc4610c0c2471e24f7812e4651abe5e33a9ab2ee70d6746"
+
+[[package]]
+version = "6.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.2.11-1.14.armv7l.rpm"
+sha256 = "8cdbb7c2feee1b5ca1167f02b76bd470ace937375928753792ea929ad8e0610b"
+
+[[package]]
+version = "6.5"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.43.16-1.armv7l.rpm"
+sha256 = "a54b96ca1cce3bf1e0cddcf3b136cc62a8fe04afa3f03f26b612339c71ef2e08"
+
+[[package]]
+version = "6.5"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.9.7-0.armv7l.rpm"
+sha256 = "da0e682c22b4a48ca748c543520785af09f652d091edf4c9dee7211e21a9e6eb"
+
+[[package]]
+version = "6.5"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.3.2-0.armv7l.rpm"
+sha256 = "6e3d9365fd3363c5465add7d4caca3794d1e49ee0560907b696f0f6e44a90252"
+
+[[package]]
+version = "6.5"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.15.4-0.armv7l.rpm"
+sha256 = "70006b14d117bc95c5003c07ed3c5f2039f605860bf01140cbbeb9339e1f0ac0"
+
+[[package]]
+version = "6.5"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.12.2-1.armv7l.rpm"
+sha256 = "b14922615a07220c84067e418ed3841c3a1f8631b8dab6453e33943af2b08643"
+
+[[package]]
+version = "6.5"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.6.5-0.armv7l.rpm"
+sha256 = "086042a9704392e67046f496c901052c854a40f46be02417faaee32d14173ba3"
+
+[[package]]
+version = "6.5"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.10.3-1.armv7l.rpm"
+sha256 = "c64b4581e8fd896fc6a2106f61f4a18098f9234b21fb49646fc17b6cc908c300"
+
+[[package]]
+version = "6.5"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.6.12-0.armv7l.rpm"
+sha256 = "534e8cd61e747b70337af625a44fae4194032fe04dd2a5bf1e2785cb2d9b5ddc"
+
+[[package]]
+version = "6.5"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.67-1.armv7l.rpm"
+sha256 = "e75ffb09c7bc758f3ac3bd57f01f327640a97744c241451777ac1eb5aaf4cc6b"
+
+[[package]]
+version = "6.5"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.5.44-0.armv7l.rpm"
+sha256 = "dd75e88cef6e2c8c8102ad17ebc42d296dd99d0ebd307f3f8e45ad2ec84880ee"
+
+[[package]]
+version = "6.5"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.2.29-1.armv7l.rpm"
+sha256 = "135ee2206e99d465c307a7e945a9ebbc74f4dc7691cc118ec964ee8c74841a18"
+
+[[package]]
+version = "6.5"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.17-1.armv7l.rpm"
+sha256 = "42b1c06ffef19fcd7f4e4a0e493863f353022eb77cff705f0fb67cd437524537"
+
+[[package]]
+version = "6.5"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.149-0.armv7l.rpm"
+sha256 = "66766d229bc5a19a01317708517e4490105333bebb55ecf66dc2be9f2e75efcf"
+
+[[package]]
+version = "6.5"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.6.41-0.armv7l.rpm"
+sha256 = "e330defa130d55f87842bbf9be9fcdd2ddb3e1e2689ee78a906d6d33dfc4e428"
+
+[[package]]
+version = "6.5"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.22-0.armv7l.rpm"
+sha256 = "7305adb14c3a269b60482d3fb291a59c68cd4f3c3beada32aded0c6146cc7181"
+
+[[package]]
+version = "6.5"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.1.24-1.armv7l.rpm"
+sha256 = "b2e84ccaf6b8479da5e7fc9baa367c6fc5f5094e30fc9692026fd40182514335"
+
+[[package]]
+version = "6.5"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.50-1.armv7l.rpm"
+sha256 = "88a6e93fb2110a5021d9c827d846b107aaf9d296fe23aea380ef6a22711d16d6"
+
+[[package]]
+version = "6.5"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.6.0-1.armv7l.rpm"
+sha256 = "ab3de63c644e6ed7929ec96ea5e8b620119de2611800b4191e823bcf40b7c488"
+
+[[package]]
+version = "6.5"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.125-0.armv7l.rpm"
+sha256 = "067ca4b429cb2c645e08b1b02a6976d5b477ad6ff9cc6acfb975cb3459028a9b"
+
+[[package]]
+version = "6.5"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.3.9-6.armv7l.rpm"
+sha256 = "7dca480f4ebb877f0ea979cbb09093502fd6092feb45a9fbb0039d3b346bbdea"
+
+[[package]]
+version = "6.5"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "dc5004102e4db62ade3bbf57fa8680ec840cbe234e7f6b8adadde537f71dfcba"
+
+[[package]]
+version = "6.5"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.2-1.armv7l.rpm"
+sha256 = "11d97082a0510c9765dc952969d17cdd489ecf3b4372c5b1a29ac4ab8d8d9ee5"
+
+[[package]]
+version = "6.5"
+name = "capi-system-resource-devel"
+path = "Unified/armv7l/capi-system-resource-devel-1.0.0-0.armv7l.rpm"
+sha256 = "e0473be6d7ea24a48a03e375bc635a15a65359e18ec7d7a76f92f34c396f8943"
+
+[[package]]
+version = "6.5"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.5-0.armv7l.rpm"
+sha256 = "c5527ce4097303b0de9790519be38ac7d5f78a9207e6775f0adc3b8858cc415d"
+
+[[package]]
+version = "6.5"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-1.1.85-1.armv7l.rpm"
+sha256 = "c58bd19cb40dd41e8c93969b7f0df8e1c137ed17f23c4e5ef6fb81134581afea"
+
+[[package]]
+version = "6.5"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.12.20-3.armv7l.rpm"
+sha256 = "dc8d0d07ff7c83331fc2b02e9a669be1d9a98e3f5f1bb2dfa7c1d13d9a534545"
+
+[[package]]
+version = "6.5"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5ca0dc2974c15e686395ee1da4120573cda5a40088f12ea2908f26e22d60e033"
+
+[[package]]
+version = "6.5"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.25.1-0.armv7l.rpm"
+sha256 = "c9eee54d939b857d8059e7a15bfc8953d42d8e36d5033e79d5ae8766eee5cce8"
+
+[[package]]
+version = "6.5"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3677af75d8a8467cce1795eefe541f09bbee1d80106d46f026b1458302aada0f"
+
+[[package]]
+version = "6.5"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.25.1-0.armv7l.rpm"
+sha256 = "a1cf0a5b894762e10fd6cde8c0e6c9238aef39c6c3daf6d4525e7351808150d1"
+
+[[package]]
+version = "6.5"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.25.1-0.armv7l.rpm"
+sha256 = "6b5c4ea01c83a29417586f1d9d15bec61d643e1e89ce48d8c52e1a82e29bc3ec"
+
+[[package]]
+version = "6.5"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "04f199e0769d608b0eff8417204199b217fd04e9b41519596441a53fcbb46cfd"
+
+[[package]]
+version = "6.5"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.25.1-0.armv7l.rpm"
+sha256 = "c0544c70affac6515fa563571a182f10189d208448a4fae722c8927e69b02393"
+
+[[package]]
+version = "6.5"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ac6b01054a2f81336a5fbacf314c3f3de2b71c13649aec253545d51212bd49ae"
+
+[[package]]
+version = "6.5"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "2c0ff08d1c7bbd7854a727f67968e7cb9f01d7790d688b811774ae72f8813ef9"
+
+[[package]]
+version = "6.5"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.25.1-0.armv7l.rpm"
+sha256 = "668917d0fec6880a94011d666eca3013d8d965424fbafe3fbae296775e181fdc"
+
+[[package]]
+version = "6.5"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "95a31fcea6c5db74e787c8ad50fff0538ff004a848eff1c2d46c7287369199ad"
+
+[[package]]
+version = "6.5"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.25.1-0.armv7l.rpm"
+sha256 = "c51156da8ae3f91247b4e0f37ec66c48d04add3dfb2f45b077f612614057d37b"
+
+[[package]]
+version = "6.5"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.25.1-0.armv7l.rpm"
+sha256 = "eb1b169c6d352b857ec5eb3ca46c6a202f69e5d915c77173ec73f0fa7102caaf"
+
+[[package]]
+version = "6.5"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.25.1-0.armv7l.rpm"
+sha256 = "1ac981704445f309a33630ecacfdc69999438c2ff3dc164c890cc9e7a2014cda"
+
+[[package]]
+version = "6.5"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b60c712275cdab23780f31b00135a338a30302be83d3b50d92c04506cb984883"
+
+[[package]]
+version = "6.5"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e13690ca46fb134d3ee8450438525d64b783de61f75a0c5b31dd83e44ce8f85d"
+
+[[package]]
+version = "6.5"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "162424d1a4830a5a601495559ea5b545a355a5781fca16ee1af7727d6668f211"
+
+[[package]]
+version = "6.5"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.25.1-0.armv7l.rpm"
+sha256 = "cde1acb28ea66ec3c35c5fac9fc57edfc287ba679ea59cc54512cd348e5f0e30"
+
+[[package]]
+version = "6.5"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.25.1-0.armv7l.rpm"
+sha256 = "59c0a4df90b8e81870c330c65a9558286511a0a9c43bdfa60c747ceaa00350e5"
+
+[[package]]
+version = "6.5"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "712a306020816911f7d6506655072dacf4d7a1fbb154ca65c2efebc98306d378"
+
+[[package]]
+version = "6.5"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.25.1-0.armv7l.rpm"
+sha256 = "057237eeaf93719e8723d4056eb65c6966137ef7134441f91c38241fcc107edb"
+
+[[package]]
+version = "6.5"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3c7633d6bb0f610f7db8bc2da48ba837f8476aa53cb27f4d4d412588fbabfc2c"
+
+[[package]]
+version = "6.5"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.25.1-0.armv7l.rpm"
+sha256 = "6d8c01151dd7388c277bf7bb30e5e66d7d6ce7b1f764a3ad2b74ba760dc1b94b"
+
+[[package]]
+version = "6.5"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5c218fe7cddb11330c0826cc5b07d9c75902ed59a902a185b3df402c62605bcd"
+
+[[package]]
+version = "6.5"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "cdda08e774bab484615c21d2a4649a33472bf1c7fa6304762c31569102d893ff"
+
+[[package]]
+version = "6.5"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.25.1-0.armv7l.rpm"
+sha256 = "8119d349a82f8e80d11a040a9ac498bc0d0eed91f86ffc9e586c064780b2fee1"
+
+[[package]]
+version = "6.5"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.25.1-0.armv7l.rpm"
+sha256 = "4cb8fd65c0c0729ebea3457d7542f8adafdd30009491ef6b9543388e402c0e42"
+
+[[package]]
+version = "6.5"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "6a380b3b96a0f60ca532f3068dedb4964a3bbd2a429ae7bab9f2bc29782904e8"
+
+[[package]]
+version = "6.5"
+name = "esplusplayer-devel"
+path = "Unified/armv7l/esplusplayer-devel-0.0.3-0.armv7l.rpm"
+sha256 = "0a37918e659c48dcc8568bc70c01a10e34f143efce5752e9d92c484288216e49"
+
+[[package]]
+version = "6.5"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.25.1-0.armv7l.rpm"
+sha256 = "7171443cf23ec7223c460ad8079b951a873fb1975b15e15e07680e26dc2a018c"
+
+[[package]]
+version = "6.5"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "35ad66420022473e9297ca5e3de6d1168fec380078d2756e9919292bad0fb3dc"
+
+[[package]]
+version = "6.5"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.13.1-1.armv7l.rpm"
+sha256 = "4d295181693b5c1d7c93792cb0d534e2d91cb83537c1b785809127d9fb0a42dc"
+
+[[package]]
+version = "6.5"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.10.4-1.armv7l.rpm"
+sha256 = "5baf0b10de5821195d652c99aa03f3f9ad0aa533c6a1b58b40d9c83f454f6851"
+
+[[package]]
+version = "6.5"
+name = "fribidi-devel"
+path = "Base/armv7l/fribidi-devel-1.0.10-1.1.armv7l.rpm"
+sha256 = "f55ae557d32c73199e28c71576f4ec95b546b3b06492fb59959a08d1bbb431e0"
+
+[[package]]
+version = "6.5"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.62.3-0.armv7l.rpm"
+sha256 = "670b66e85ee842e98084f501cdfe282999e219a20d455fa534e4d98e4d3e2c64"
+
+[[package]]
+version = "6.5"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.30-1.13.armv7l.rpm"
+sha256 = "cb74f01f94acc43c66f6cb8964dbbdb892351b0d29d556f1f22ca975739bdcee"
+
+[[package]]
+version = "6.5"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-2.6.7-0.armv7l.rpm"
+sha256 = "93d24a353f253688d0a6db17fb3337c8aef612ab53cba80f153149a9bd270efb"
+
+[[package]]
+version = "6.5"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.36-2.3.armv7l.rpm"
+sha256 = "545ff4c7232d71e347101098d56e72c3ef7d87b56a3a843444668333e855a327"
+
+[[package]]
+version = "6.5"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.73.0-2.1.armv7l.rpm"
+sha256 = "047ce11e31ed08734b74444f18b541e1b469bf8b6fe283243820591d058a36c9"
+
+[[package]]
+version = "6.5"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-6.5.11-1.armv7l.rpm"
+sha256 = "6315269d3f614a68b19b978daa1c2eeff38f7f0824eb4eb12933ae633b6d453b"
+
+[[package]]
+version = "6.5"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "1610971c3b51a084ef9b8e9bbf10a81770974db60c62ad169f9426755f061635"
+
+[[package]]
+version = "6.5"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.3-1.12.armv7l.rpm"
+sha256 = "1e9ef48b0104f068ec87c9ca976f2fb4400dee35d11bf62cc74ac3d712f6ffa9"
+
+[[package]]
+version = "6.5"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-67.1-1.5.armv7l.rpm"
+sha256 = "2fae9a0d5792d64ace698e4bc06ef19910e64ef08deda5bf2f11475341179f16"
+
+[[package]]
+version = "6.5"
+name = "libjpeg-devel"
+path = "Base/armv7l/libjpeg-devel-8.2.2-1.4.armv7l.rpm"
+sha256 = "346abe7493e4f22092918ba19c6978ef09cc72db7f566af9feee9d9130bc6b08"
+
+[[package]]
+version = "6.5"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.36-2.3.armv7l.rpm"
+sha256 = "8d865793a6fc22f78c8c8d6a9506ef08061fbd0eac6c2e95edc6d28eb27981d5"
+
+[[package]]
+version = "6.5"
+name = "libogg-devel"
+path = "Base/armv7l/libogg-devel-1.3.2-1.1.armv7l.rpm"
+sha256 = "f6814e0d8c0da99b72b39cef9b6664a09bf9ff2285e42191f89cf47b074051d8"
+
+[[package]]
+version = "6.5"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.37-1.armv7l.rpm"
+sha256 = "5b670b29d1c4b8214345deea241d8f8c6c0f686615101d415d0dc4d3ce4852d5"
+
+[[package]]
+version = "6.5"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-13.0-38.armv7l.rpm"
+sha256 = "80506785868e9bda46aa3917b872e8deee58ed4c0376b1dba2ffc1c3cac4cbb7"
+
+[[package]]
+version = "6.5"
+name = "libsndfile-devel"
+path = "Base/armv7l/libsndfile-devel-1.0.28-2.1.armv7l.rpm"
+sha256 = "ee3be939d04aee3765ef06008c96590d054bbcdd73b80d63fa396691aa126fb2"
+
+[[package]]
+version = "6.5"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "6ad6210a014b4d0cbdb6db2823ba4436958f62257880514feb33d5500a52f5f9"
+
+[[package]]
+version = "6.5"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-4.1.11-1.armv7l.rpm"
+sha256 = "022edd2e89037db1317d44a12de7c7a20a8c9c1a032abb9c7c3ec9f6c7bbeb8e"
+
+[[package]]
+version = "6.5"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-3.0.5-0.armv7l.rpm"
+sha256 = "fd121248887492d3de349aefc8c9e580e050e6bc47dbf56ab23d55ac607d6e65"
+
+[[package]]
+version = "6.5"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-3.0.5-0.armv7l.rpm"
+sha256 = "629511b44e11006454c0446d42802ab67a8232e56867385889913564eee9a22f"
+
+[[package]]
+version = "6.5"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.36-2.3.armv7l.rpm"
+sha256 = "429ff13da44be6ccaf457f8459c4fdafe4953637c5316d45a0cda82eb0bfde2d"
+
+[[package]]
+version = "6.5"
+name = "libvorbis-devel"
+path = "Base/armv7l/libvorbis-devel-1.3.7-1.1.armv7l.rpm"
+sha256 = "2879a856436482c51af6288683ea20893c1adb3821590f4af82ba853be115945"
+
+[[package]]
+version = "6.5"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.1-0.armv7l.rpm"
+sha256 = "8377552aa255c3a13aaad5387662a90f6cb16c5da9a45cdf64be8652d193cbca"
+
+[[package]]
+version = "6.5"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.8.8-0.armv7l.rpm"
+sha256 = "2707db478252386074c19d2b3e8a54c003cc735e6e80cc85c2f13e094b353d77"
+
+[[package]]
+version = "6.5"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-1.0.3-0.armv7l.rpm"
+sha256 = "bed340a37e46eda2ebaa38b758c1c16d6da5cfb771480bd7a0c4b4553716c228"
+
+[[package]]
+version = "6.5"
+name = "linux-glibc-devel"
+path = "Base/armv7l/linux-glibc-devel-3.10-1.13.armv7l.rpm"
+sha256 = "e63569b651635db05299cc6d35005f8116378cdef70afdbf6e25b50ea05112e8"
+
+[[package]]
+version = "6.5"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.2.0-1.armv7l.rpm"
+sha256 = "d9074f79f51d3887fae0632c528f25979f0d92c26b20231237828d148107ccac"
+
+[[package]]
+version = "6.5"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.11.armv7l.rpm"
+sha256 = "e77db5a1dc43ffbcca1290e3b040acf098024eb7ae074ca1370cded27c44fa49"
+
+[[package]]
+version = "6.5"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.12-0.armv7l.rpm"
+sha256 = "a2362241db1b240a74408867bacfdb2326ea8948cef6800a88cba7f21917fc7d"
+
+[[package]]
+version = "6.5"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.5.95-1.armv7l.rpm"
+sha256 = "bb95ce9e4b41695b953b0c9e235e578726839e003a60c9b7466bfb1dff586e02"
+
+[[package]]
+version = "6.5"
+name = "opus-devel"
+path = "Base/armv7l/opus-devel-1.3.1-2.1.armv7l.rpm"
+sha256 = "134c59fa597c17b1d367860576e6694dbfe1e951dbb09480aa2710b6c66e6df5"
+
+[[package]]
+version = "6.5"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.21.21-1.armv7l.rpm"
+sha256 = "ac07600ecb7b273837ffe66273fec679f04c5322b528db12a84792c73da0d8a8"
+
+[[package]]
+version = "6.5"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.65.4-1.armv7l.rpm"
+sha256 = "c5144048ada4163f7478799c61ae6c1bf3570db7cfad1af109836cad52446fd8"
+
+[[package]]
+version = "6.5"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-244-0.armv7l.rpm"
+sha256 = "efaf3052c629b62a3f068deb7aca944c7936bf56b55c2d7abb19e48c3f623032"
+
+[[package]]
+version = "6.5"
+name = "thorvg-devel"
+path = "Unified/armv7l/thorvg-devel-0.6.7-1.armv7l.rpm"
+sha256 = "9ceaa9ce7c47f1c283db425a01c8cfa314499b88fde03371b7130fbbc8245266"
+
+[[package]]
+version = "6.5"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.1.0-1.armv7l.rpm"
+sha256 = "b9d02f960b619e00c00964892fa23bd6ec40a32f7cfab39a603c50570ce9f7ce"
+
+[[package]]
+version = "6.5"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-1.65.20-1.armv7l.rpm"
+sha256 = "01952e2a7b71ffddab181bf0aafc59a47556b8fd27220aa2fe5f36e12674c4ec"
+
+[[package]]
+version = "6.5"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.7.6-0.armv7l.rpm"
+sha256 = "891bacc9124ff7c8f81d11d16815519c7fd28f5daf68ce7474e1f35b95a20add"
+
+[[package]]
+version = "6.5"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.180-0.armv7l.rpm"
+sha256 = "47530814a76b9755abd7bede288379761c1fd84d6e737663f40d416a8a9c20a3"
+
+[[package]]
+version = "6.5"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.18.92-0.armv7l.rpm"
+sha256 = "314c020a99a22facdd4b08b6ca15db29fb44206b7364301bad0a0c611e64ee04"
+
+[[package]]
+version = "6.5"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.25-0.armv7l.rpm"
+sha256 = "b22270f6af163225cc72f39cc36e15d00cd36c810661d03a13931031b45ed650"
+
+[[package]]
+version = "6.5"
+name = "xdgmime-devel"
+path = "Base/armv7l/xdgmime-devel-0.0.16-1.1.armv7l.rpm"
+sha256 = "ce47c4c90f2340a80ef1a57f368b3eef62603328df50617f7e8ca35c5a47e52c"
+
+[[package]]
+version = "6.5"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.2.11-1.12.armv7l.rpm"
+sha256 = "686c8de0558148b18e0328665f83e6287cc86a26e4db1913435ddcbcf18dfe60"
+
+[[package]]
+version = "7.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.53.12-1.armv7l.rpm"
+sha256 = "f634ffc0f608b36610755d78283434a37568f3d7ab9900633dfd78b922ded67a"
+
+[[package]]
+version = "7.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.13.3-0.armv7l.rpm"
+sha256 = "769fcfbf9273dc7a86107154e0ee931b56e18e60f696ecb617448fb7a9c4972e"
+
+[[package]]
+version = "7.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.3.4-0.armv7l.rpm"
+sha256 = "7712c75da8e5682e7bdb960fd11d124307b6f2d60c7d49c611ff8dacb2941339"
+
+[[package]]
+version = "7.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.18.2-0.armv7l.rpm"
+sha256 = "cd728e11adcfe491cc4a20c347fb3d5f8e0cdd4dd3f5941cb84779b5f20e838f"
+
+[[package]]
+version = "7.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.13.3-1.armv7l.rpm"
+sha256 = "d081f1f9b3e69c38ae06e5f2eb1db844b4c444fda089fd76a11cbafdf0c069aa"
+
+[[package]]
+version = "7.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.6.8-0.armv7l.rpm"
+sha256 = "f741b20a4fafa81591e4cd6c97bf007661f392968dd6b271063626bee8ea2787"
+
+[[package]]
+version = "7.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.10.9-1.armv7l.rpm"
+sha256 = "767865941a74afdbb7792f043c58685ad08d85a6b37c2c9a65a2b2086d3d6a9c"
+
+[[package]]
+version = "7.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.6.15-0.armv7l.rpm"
+sha256 = "6227262f07c692090b26125c56d2e6c20ca9c20a0216ef5eb2f19aa4eee53d59"
+
+[[package]]
+version = "7.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.75-1.armv7l.rpm"
+sha256 = "052a36c78c56e918b22fedbc84dbd58a176c28eb2cba0b37f60a9b70686cac6f"
+
+[[package]]
+version = "7.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.5.53-0.armv7l.rpm"
+sha256 = "e01f20bd36b15e9bf0f353319233521938ed6a1965f31f7cc9e24bd1d1027b3f"
+
+[[package]]
+version = "7.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.2.39-1.armv7l.rpm"
+sha256 = "57a7908d92b53f282525dc15a433ef7d295b221c0da85dcd8dccc21d2a0ace91"
+
+[[package]]
+version = "7.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.21-0.armv7l.rpm"
+sha256 = "5bff4def66bd3cb4aa05a052cfd62ef8d248f0fcd17b24d8f1c00bfc551882b0"
+
+[[package]]
+version = "7.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.156-0.armv7l.rpm"
+sha256 = "2e938a7e8a332148c6e08412e3932a9e9b771a82b669e8ddbfdb77fc1f64e1d5"
+
+[[package]]
+version = "7.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.7.1-0.armv7l.rpm"
+sha256 = "525d9f20a15a696afd76815b11e6baa35b082d43b786dcbcb6335c076c224f25"
+
+[[package]]
+version = "7.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.25-0.armv7l.rpm"
+sha256 = "84ad464dd2085c3ed4b2e1b571559af66e0468e87bda9e96734a9555a2223bcc"
+
+[[package]]
+version = "7.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.1.30-0.armv7l.rpm"
+sha256 = "d93fd2f444cae8ce257188f33656fa1cfc3a23c9540e1f4d8c2e2e6592e32f2d"
+
+[[package]]
+version = "7.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.58-0.armv7l.rpm"
+sha256 = "797563a50cf559434e4790a5011c04686d3ffb3fe387c0c2ad2e662e06ab81af"
+
+[[package]]
+version = "7.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.7.0-1.armv7l.rpm"
+sha256 = "bd4b3f8b6bd7239cb84703e6c158d4b5903d606f8da58bb8f04c2da641ba9d90"
+
+[[package]]
+version = "7.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.125-0.armv7l.rpm"
+sha256 = "1f1bfba103bf90503d7b017b558bdbf2d3795131f2097a1b942129a84f14e316"
+
+[[package]]
+version = "7.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.3.23-0.armv7l.rpm"
+sha256 = "456da1b98c373f4bf19c6d41371e4c60674f3b30632887928486acf60139fbbb"
+
+[[package]]
+version = "7.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "008743b0dec0ef41184a016f3f8b03156a4f9f770609ce43a985b53af93252c0"
+
+[[package]]
+version = "7.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.2-1.armv7l.rpm"
+sha256 = "f4697a33746f4a8b36216a4ba05fc278b451b69d288511b98ccf12e379e2f8ea"
+
+[[package]]
+version = "7.0"
+name = "capi-system-resource-devel"
+path = "Unified/armv7l/capi-system-resource-devel-1.0.0-0.armv7l.rpm"
+sha256 = "9dc512e141d4cfae7504097d38e287e0cc23f8e82a390b28c1db887af1b1db67"
+
+[[package]]
+version = "7.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.5-0.armv7l.rpm"
+sha256 = "70b5344915c9b8b4c776e4e39860e11bfbf8da40bd057ec4c801ab3e9302bcad"
+
+[[package]]
+version = "7.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-1.2.94-1.armv7l.rpm"
+sha256 = "87e765c65daa6c4851fa6e2b36aa74460cb7371d0c378cf6a98b463c571d5ea9"
+
+[[package]]
+version = "7.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.12.20-3.armv7l.rpm"
+sha256 = "a472e73c8d69f9d09c45346cb1b8e8154b50e6e7b428e6502b726861348b754c"
+
+[[package]]
+version = "7.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "86e5e6b4d9f4a3d3b39bca34ca0d4bebc56a19ea01f48b76ad5f7a926806051b"
+
+[[package]]
+version = "7.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.25.1-0.armv7l.rpm"
+sha256 = "db40b8b56db1586bf8203366fbc1c216cf6427b3c5932c231f8e65cb997e3432"
+
+[[package]]
+version = "7.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.25.1-0.armv7l.rpm"
+sha256 = "cbb0f31ff4931ef18d09c3d226d8833c80bddc201393f378b6c419d18400d554"
+
+[[package]]
+version = "7.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e3ccfda69e51195c785a4b68cef3472460fb0bf530c0c721c4713d42472d27f9"
+
+[[package]]
+version = "7.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ec3428726e53119b597869dc443abf3ebaf579bc7efb01c601464d74d14d662f"
+
+[[package]]
+version = "7.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b773eb8353a85b1f288af5fc691e40260b972aaf3506c136f7ba35e8082aa89d"
+
+[[package]]
+version = "7.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.25.1-0.armv7l.rpm"
+sha256 = "7db28be25b977504a7f4bab0ae751dead7425d4f733a5b60fefc3a870ae7160b"
+
+[[package]]
+version = "7.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.25.1-0.armv7l.rpm"
+sha256 = "03a947ad3c31bd15838a6042485c89e7ac151939d55e3185915494466162867f"
+
+[[package]]
+version = "7.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "93d923fbaa4fd9e3b7cb43c61bf4fcd9552b101cdd3dbfeea7161a50265582ef"
+
+[[package]]
+version = "7.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.25.1-0.armv7l.rpm"
+sha256 = "1395565ac723d82535be15451b289986340e95dc7f3da8dad27c5302fc2067a0"
+
+[[package]]
+version = "7.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "a634d635539da4598cf2c0e1b0ee2a2230e01e0aab7cb725da9f9a4713e4a604"
+
+[[package]]
+version = "7.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.25.1-0.armv7l.rpm"
+sha256 = "0166af032a4f1c024d2db76ec64366c43278d7008b72a1a4660fe6b2fb7aaa7c"
+
+[[package]]
+version = "7.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.25.1-0.armv7l.rpm"
+sha256 = "fc935c1a5fc9885174c1e5c96229e562b9adbf45eb62a01a2f4fefb28602fb83"
+
+[[package]]
+version = "7.0"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.25.1-0.armv7l.rpm"
+sha256 = "fdc2e0c3c2577df231ded1b92787db9003db52feb45c32bf18fc639f797c6ede"
+
+[[package]]
+version = "7.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3e961deb7ed0ee69c96f4ca8129eb523ba176c607cc7b84554516b9e2ae1d175"
+
+[[package]]
+version = "7.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.25.1-0.armv7l.rpm"
+sha256 = "174a263383784fe1c34965787f6ab8df52c05bc28709fb441e8e0be4a49d3a12"
+
+[[package]]
+version = "7.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "6ebd09223a271b322e858d3fa84a1d33b9531a9cd0e09768dd65f9f083f0befa"
+
+[[package]]
+version = "7.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.25.1-0.armv7l.rpm"
+sha256 = "a081224bf66fd96ba13c63fef1471e2973bbc4a978cd10cecbdb1d7e29fa214a"
+
+[[package]]
+version = "7.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.25.1-0.armv7l.rpm"
+sha256 = "fdaf73989a674ae7ee58e467a2d9cd598f28d79bf0e3134d4dfb0b6dc2d1d910"
+
+[[package]]
+version = "7.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "f1a206f25c169f623b08edae36647c24c5275c420cb3148f05b48c23837ce715"
+
+[[package]]
+version = "7.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5ec2c88f9636c5d4a4868bdf561c20044cad083863e5deab15344427142755b9"
+
+[[package]]
+version = "7.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "692acd5970f04a4e90721307b12dbc84b1aea0dd3dd2ea4b2f1e918d6b642e59"
+
+[[package]]
+version = "7.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ad7926a4f4bd66c9d951e75aca394399d2866782e0e296f2b6e849823f545e19"
+
+[[package]]
+version = "7.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ce9b992008a838c596c8d6199cac4793c372b991d2e37bdbc6364cdeec2986e3"
+
+[[package]]
+version = "7.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "80aa4747657b61cf6c651c6b79c633d6d64e8c752d38cbcd054f39db4bdfaceb"
+
+[[package]]
+version = "7.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.25.1-0.armv7l.rpm"
+sha256 = "738f4dddad15492c4593dd460dd41eb3c1fe120aca3b5ee23b7445f9c7bd519b"
+
+[[package]]
+version = "7.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.25.1-0.armv7l.rpm"
+sha256 = "1586abd006500b3b58b505a48d21f6227cf16e329c0ce7bb8a70f8b02aa9d029"
+
+[[package]]
+version = "7.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "8845bde0ff75d9a89a63dade8fc3ce55367fee37e9bb849334906231de988f14"
+
+[[package]]
+version = "7.0"
+name = "esplusplayer-devel"
+path = "Unified/armv7l/esplusplayer-devel-1.2.1-2.armv7l.rpm"
+sha256 = "c021d4a9267fb5e1fbc28ab3c2a534b20ce2b13ad8d94418b7c6c07e3934157b"
+
+[[package]]
+version = "7.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.25.1-0.armv7l.rpm"
+sha256 = "34cb4d1fa0ef6b9318490d28476c2d64a4dbed8721f3afb40001cd924f206de3"
+
+[[package]]
+version = "7.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "f9ab62b8492ef67610c87549e9432d1a0db46e5af20c81585f9a29b68e92ed17"
+
+[[package]]
+version = "7.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.13.1-1.armv7l.rpm"
+sha256 = "097d96f67b3714b39245e82a1d87437858c68423256ce9ceeb5a4e054a286b98"
+
+[[package]]
+version = "7.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.10.4-1.armv7l.rpm"
+sha256 = "6f81eaa82f8e3399f987abeb4b264b910701ba4f89a7a046c15ec75406c06ec8"
+
+[[package]]
+version = "7.0"
+name = "fribidi-devel"
+path = "Base/armv7l/fribidi-devel-1.0.10-1.1.armv7l.rpm"
+sha256 = "43ac0c37e6cf16e2e3fe01875d5cc7ddd9c043c407fc804f493bc96b10652de6"
+
+[[package]]
+version = "7.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.70.0-0.armv7l.rpm"
+sha256 = "ae83f7c8807bd1c3d6a1294e7f36153cda89f3e4ed76494cf09cd34915a33074"
+
+[[package]]
+version = "7.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.30-2.3.armv7l.rpm"
+sha256 = "eea5e2c200cc83fe177d2ca70df2dfd125c6f07460bc01706add9dc7abb1fa8c"
+
+[[package]]
+version = "7.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-3.4.0-0.armv7l.rpm"
+sha256 = "7b1253aae08bab09380bcf50a6ddc000f0a76535534d5f389941d87db9b0c31d"
+
+[[package]]
+version = "7.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.37.4-2.8.armv7l.rpm"
+sha256 = "ecf45ad46b16f50a14c96478ee6b168165a76ec0d7b8c1d1e165acebf710d21d"
+
+[[package]]
+version = "7.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.81.0-2.3.armv7l.rpm"
+sha256 = "cc37e441e482762efa73d4274b083f8ea659000416728bbf63463a0522180027"
+
+[[package]]
+version = "7.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-7.0.12-1.armv7l.rpm"
+sha256 = "bdb8d8b5a40bd88f406f299a2291d81a577b27e4e50e4d093d99328595a860d9"
+
+[[package]]
+version = "7.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "bd82bb9df263f9d82104d1b51c38382a47269869754e67c82e7af1a365ce0bba"
+
+[[package]]
+version = "7.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.3-1.21.armv7l.rpm"
+sha256 = "22da4783a2b72f610aa081357fe2f9b2571660176649e9c22ebc698f2f8492b5"
+
+[[package]]
+version = "7.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-70.1-1.14.armv7l.rpm"
+sha256 = "dc6c865ea03fdaf4f4406ff00e2195c5f9563916b3e5f3d3e5997a8409b9c3fd"
+
+[[package]]
+version = "7.0"
+name = "libjpeg-devel"
+path = "Base/armv7l/libjpeg-devel-8.2.2-1.11.armv7l.rpm"
+sha256 = "e18c2318dd297ca09a1949cb020d72ef8e2bd55175c2d18db6e5592d89fc2de1"
+
+[[package]]
+version = "7.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.37.4-2.8.armv7l.rpm"
+sha256 = "ae2d18c1719c8d6fa911771fa8e3ddb283e4e14fbc595ea627647914a8ae0054"
+
+[[package]]
+version = "7.0"
+name = "libogg-devel"
+path = "Base/armv7l/libogg-devel-1.3.2-1.1.armv7l.rpm"
+sha256 = "fe72dc65cf5150eebdb9026a1aa5e254518e6e17c67befe277f29af9418b8f10"
+
+[[package]]
+version = "7.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.37-1.armv7l.rpm"
+sha256 = "20d7cbcb9762f079e05bd755afcb3e900d7e9d30da776924474379bce9c35011"
+
+[[package]]
+version = "7.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-15.0-11.armv7l.rpm"
+sha256 = "4f3ae333cab3ebc9a0ea26313e7237a6c3e160e41b106a3374eb55a35b082938"
+
+[[package]]
+version = "7.0"
+name = "libsndfile-devel"
+path = "Base/armv7l/libsndfile-devel-1.0.31-1.1.armv7l.rpm"
+sha256 = "3b87ebea17bcd777a121ebb6ef147cb6ee8623f953993a1f5d738c668103efd2"
+
+[[package]]
+version = "7.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "6c7aa183a159cc034a995d0182308934f432d4d7377d76499fdc900232e4746c"
+
+[[package]]
+version = "7.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-4.1.23-1.armv7l.rpm"
+sha256 = "98f4aca9f623a1eccd54d5590f3eeed1bbb62bb633be315960437a185da26b1d"
+
+[[package]]
+version = "7.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-3.1.5-0.armv7l.rpm"
+sha256 = "a9c8abc8c573d5194fc2c12f46a59d396ca80176e7f6290dfa74dd9d1ecb1e7f"
+
+[[package]]
+version = "7.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-3.1.5-0.armv7l.rpm"
+sha256 = "215453a7d12efe9e065be789ffdc45d00d596465bab36970fbc8ecbaa6dda666"
+
+[[package]]
+version = "7.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.37.4-2.8.armv7l.rpm"
+sha256 = "c2523e02d8dc4e27387fc425e89bc545a20282c13da242e17daf8c8c79f321f9"
+
+[[package]]
+version = "7.0"
+name = "libvorbis-devel"
+path = "Base/armv7l/libvorbis-devel-1.3.7-1.1.armv7l.rpm"
+sha256 = "8969b78a792f5fdbf82062a9f00e6fabad0bf2e9351c5bb61161a7ad2eadb1c4"
+
+[[package]]
+version = "7.0"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.1-0.armv7l.rpm"
+sha256 = "b138df7739d5a22c34d87c045f372a335704590075d7d949454c31d1a497e7ef"
+
+[[package]]
+version = "7.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.8.8-0.armv7l.rpm"
+sha256 = "768ed4fefb5069d9ff2ef82a62d132e97d41bb1c51ef754f2d1da48c353a2111"
+
+[[package]]
+version = "7.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-1.3.1-0.armv7l.rpm"
+sha256 = "656a535452895b9bd3dca5b8e1c6b458fa747ec0e8243a18c88299e0b2539ad2"
+
+[[package]]
+version = "7.0"
+name = "linux-glibc-devel"
+path = "Base/armv7l/linux-glibc-devel-3.10-1.24.armv7l.rpm"
+sha256 = "f4b1ffddb7adda562341ff70c198e8ab41560d3f3f082dc50dc654b97ea92342"
+
+[[package]]
+version = "7.0"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.2.0-1.armv7l.rpm"
+sha256 = "e01818d8282f2fcbfa7edf218c0b555bc157ca30ae65932a720c48541c8e68d3"
+
+[[package]]
+version = "7.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.19.armv7l.rpm"
+sha256 = "9a021397fdefd0425a83031c7515c53c9c783130195ca85aecbce16f2c43c7b8"
+
+[[package]]
+version = "7.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.14-0.armv7l.rpm"
+sha256 = "1ac7c5bf98a7e65047f444d82bf34915987b2bff8f67e34f0cc5f1b4eaef5ae7"
+
+[[package]]
+version = "7.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.5.99-1.armv7l.rpm"
+sha256 = "ed893520e7558fccb24b2536bfe54b8fd95d898d53c1864f66b57b9f7f172e62"
+
+[[package]]
+version = "7.0"
+name = "opus-devel"
+path = "Base/armv7l/opus-devel-1.3.1-2.1.armv7l.rpm"
+sha256 = "b75690ca0ea34edd184bd1f2f03c1679dfcd36b39e11f82fdb664c10759efaf0"
+
+[[package]]
+version = "7.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.23.16-1.armv7l.rpm"
+sha256 = "f6cb2f2e47db9f42abd6755fbdf5c7a51521d8a6ffdd8414c780fb120afa2a2e"
+
+[[package]]
+version = "7.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.70.10-1.armv7l.rpm"
+sha256 = "a3ad4718dde716893324ccbc73755226585f9703deb3d602a85acbf0ecaddddd"
+
+[[package]]
+version = "7.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-244-0.armv7l.rpm"
+sha256 = "1d9d7b43f5c4f1a10aec38e2d7be1e157179f7b3a0a6ab1b24a7363de53dc5ed"
+
+[[package]]
+version = "7.0"
+name = "thorvg-devel"
+path = "Unified/armv7l/thorvg-devel-0.8.14-1.armv7l.rpm"
+sha256 = "0222e57dffcbbf1541e0b0f502842d439a191953593ea405ba3ed6e92aa47f5b"
+
+[[package]]
+version = "7.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.1.0-1.armv7l.rpm"
+sha256 = "dedb65d46e094688a6d1e06b3452b90916e2ae66c8b7dcd486dec5b6e72a982d"
+
+[[package]]
+version = "7.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-1.70.33-1.armv7l.rpm"
+sha256 = "6ef8f1edaa2aa8a8e132a2cd656e220dd7445d7bdcdab948caefa96a468fb058"
+
+[[package]]
+version = "7.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.8.7-0.armv7l.rpm"
+sha256 = "35838de99bbdc989797876efa1a82f168665c70773b32804770957856710888f"
+
+[[package]]
+version = "7.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.188-0.armv7l.rpm"
+sha256 = "a13ef1ae051f3b14efa7a3482c209a473f39311298c466699701961cf178dbe4"
+
+[[package]]
+version = "7.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.20.0-0.armv7l.rpm"
+sha256 = "74ac4bad84570c335d6ca8aa5045c5a131b53477bf64a2b143d8cf874b715abd"
+
+[[package]]
+version = "7.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.40-0.armv7l.rpm"
+sha256 = "3ace1dd920a3912ddea7c087498b37be0c1000a92e309a58ac466edbc25a6130"
+
+[[package]]
+version = "7.0"
+name = "xdgmime-devel"
+path = "Base/armv7l/xdgmime-devel-0.0.16-1.1.armv7l.rpm"
+sha256 = "716873c9c7e777862022666d964c97fe5328497e3323b228b0f73376d00bbaed"
+
+[[package]]
+version = "7.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.3-1.10.armv7l.rpm"
+sha256 = "2af431d99e12a4f9bb13988ca431eb946045e4d04c328ea616b3226f4676198c"
+
+[[package]]
+version = "8.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.61.8-1.armv7l.rpm"
+sha256 = "0e27cd917e2a2101f4a3619339693735dba995f3d4bc18671d1322cd58f74c6a"
+
+[[package]]
+version = "8.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.13.5-0.armv7l.rpm"
+sha256 = "9173c24b46accb94e290879184fed12d31c8dd8d5447d1b7fcd8075e6adfb9c9"
+
+[[package]]
+version = "8.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.3.4-0.armv7l.rpm"
+sha256 = "2bb02546ab5f25bb1e5eef31de18914f652c514be49e52e3dcfc865060cf4d6b"
+
+[[package]]
+version = "8.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.22.2-0.armv7l.rpm"
+sha256 = "599b9ac3ab3dca44dec707e91cfe91ae91ef60f29032fea0624f46e4a0df49a6"
+
+[[package]]
+version = "8.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.13.4-1.armv7l.rpm"
+sha256 = "40a3d36eac3a7a72ff87a6aea8c9d2c33d8bd88e2f1d36cf333577fe870330e2"
+
+[[package]]
+version = "8.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.6.8-0.armv7l.rpm"
+sha256 = "e3575ba6c410fc503ab15e6bfbc19914581e66ec8c6c8b421181f0ae321124ab"
+
+[[package]]
+version = "8.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.11.1-1.armv7l.rpm"
+sha256 = "d3a2404b734d5fcd79793bcb9038ac49f249f35279cb003e2593d9884d9e0b65"
+
+[[package]]
+version = "8.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.6.20-0.armv7l.rpm"
+sha256 = "cdb9979a965be749db49378dcd4e10fe4e95cce140cffa82b50259c7108c870c"
+
+[[package]]
+version = "8.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.79-1.armv7l.rpm"
+sha256 = "50b5e2ae6ef554fa4647352001a21af39e92328c2ea479e8957fd9fbd2f593c0"
+
+[[package]]
+version = "8.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.5.67-0.armv7l.rpm"
+sha256 = "31bcf1b24ecbdc8d094d18cf8f98d941db5690cc88c3ac9c94c2d78f45b9ed0f"
+
+[[package]]
+version = "8.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-0.2.42-1.armv7l.rpm"
+sha256 = "38af81c4a4c7c78ec9fbbfd6a1e6aaba127fd2295a18c1b74a2e21841fb1432d"
+
+[[package]]
+version = "8.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.1.21-0.armv7l.rpm"
+sha256 = "f249ccddfc2382b5b94fd68e3b08662bc4d2469678270dbcf05ef847efb6f7fd"
+
+[[package]]
+version = "8.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-0.3.160-0.armv7l.rpm"
+sha256 = "2b37c3c8f99af88f85362a67e431a7d8bf4c97db838a43a666dc650d4447fd9c"
+
+[[package]]
+version = "8.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.7.10-0.armv7l.rpm"
+sha256 = "491499af4dad1621967fe8fe9d2ab4f49bf9ac86601cb56c09b958b036bcb33d"
+
+[[package]]
+version = "8.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.24-0.armv7l.rpm"
+sha256 = "bb9d6488cb828655e6b4d2a58d3511d823e618f6eb73c7251714fe12b5d2675b"
+
+[[package]]
+version = "8.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.2.0-0.armv7l.rpm"
+sha256 = "95bb28c223381cde5cacbf13ecdc87c01edb3f596dda7b581188d89d83de32ef"
+
+[[package]]
+version = "8.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-0.1.60-0.armv7l.rpm"
+sha256 = "a5d291afb3eb8579dcf316c8dea9f895344b1d0f2c2f29189e039cc71d9f53db"
+
+[[package]]
+version = "8.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.8.0-1.armv7l.rpm"
+sha256 = "eff6501226cf0be1bf0c06fccfaf6defc8c91ef16978c80c62bab05e07c8fafa"
+
+[[package]]
+version = "8.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.126-0.armv7l.rpm"
+sha256 = "9928e1f35f3030d14c5f734f5365ed80e43d494b224b2b8cd3e2324c0274c0ad"
+
+[[package]]
+version = "8.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.3.23-0.armv7l.rpm"
+sha256 = "6a080248dd508238dc9152227bae65341989dc4d2c8387445221b9fb8baca5cf"
+
+[[package]]
+version = "8.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "e1edc389ed5de33f58133e7e67ea2a5a378c34a381a8456194b629ec928467c0"
+
+[[package]]
+version = "8.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.2-1.armv7l.rpm"
+sha256 = "056a00e64238cf3ea6ad52fbf4bfd96bcb3f13b027e81ac035fe59a833b6748e"
+
+[[package]]
+version = "8.0"
+name = "capi-system-resource-devel"
+path = "Unified/armv7l/capi-system-resource-devel-1.0.0-0.armv7l.rpm"
+sha256 = "be506dc66dc1dcf6aadb2ceffdfd3de10e1252588845c5aa00dd661628e46fdb"
+
+[[package]]
+version = "8.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.5-0.armv7l.rpm"
+sha256 = "055870bcbb7403f7d1535a6edf785a20c3f03acfad84c4e91bd3f95cd39c0aba"
+
+[[package]]
+version = "8.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-1.1.108-1.armv7l.rpm"
+sha256 = "d15ee43514c0644a85124c4ba60624eb632a4cc72899efec58d6503101888cfa"
+
+[[package]]
+version = "8.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.12.20-3.armv7l.rpm"
+sha256 = "5c00af880ed24d78f6760d43c5fc8f00d035eaabecf4b34fd14b367f2a594be9"
+
+[[package]]
+version = "8.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "4b1eb02b9c9e21fd286614b4a1c200033c48c43c4e87c1b586cddab24de15be8"
+
+[[package]]
+version = "8.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ed33c59e206e98268dab871f80180cef8f18309235ca9d0269a9889051a7c3f0"
+
+[[package]]
+version = "8.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b1345e23aeca9d7fbb59b8ad3ecbebcc7485725fb271a1cad64fa903d2f92301"
+
+[[package]]
+version = "8.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b93fcaac17424957c6c6336dbc7c8ec63677c2d45c9b08ae6e3bc27f12e17eef"
+
+[[package]]
+version = "8.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b0d981fbc0912cd67c682eef71370c1eaf2f14c509b86c2fd15ee2a698c98f5c"
+
+[[package]]
+version = "8.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "c735d29295667d09a088da8e6cb7cb6b6f09b91a3a4822e7f1498dff2344b835"
+
+[[package]]
+version = "8.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.25.1-0.armv7l.rpm"
+sha256 = "f2552bfbe67f0c841f464b9e8b67219f4be7422509c782e7f567ec863ffd32d5"
+
+[[package]]
+version = "8.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e0fd332a4b9fe78bce69a590d97adcfaa26b0c26b33c0648c83fb6380aaaae80"
+
+[[package]]
+version = "8.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "f95f53e7a2c2165e7bb38c9ee60095a88b4f4a7e915d4c006af5b9b661208729"
+
+[[package]]
+version = "8.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.25.1-0.armv7l.rpm"
+sha256 = "85face4d37f5b43329e3e3701bf05995ca63b8816ab3ad997e30292eb3939197"
+
+[[package]]
+version = "8.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "d91a3acd742b1d5949d0937ba2c9b8a9032b0abbf09a362788892f2d94fc2853"
+
+[[package]]
+version = "8.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.25.1-0.armv7l.rpm"
+sha256 = "916fcb198408fa15eb5359e05d6a1c672b606fd602ff5be222abac9e269953e0"
+
+[[package]]
+version = "8.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b874937e512bcdbcd623ad689548bd5170fd33a9e8e4ced6f3c383ca4c3ecf29"
+
+[[package]]
+version = "8.0"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.25.1-0.armv7l.rpm"
+sha256 = "db02b5779e2ffdef9c7d2154a9ce8f3608a9c35b30bd7c3b7f740df4ce64c1c0"
+
+[[package]]
+version = "8.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3fa782a17ce482b4468e19ae24809fe9d224061bd9522f390a94ec46b87f223a"
+
+[[package]]
+version = "8.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.25.1-0.armv7l.rpm"
+sha256 = "7b7f9135a06e6c45d1bafa19980a9a17f5bdd594a39fbf73dfb5b6e4ce3e0f11"
+
+[[package]]
+version = "8.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5a4ce2c7dac6837096ff937e386186d8ce624b0d8cdae76c3d7432a767ceb306"
+
+[[package]]
+version = "8.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.25.1-0.armv7l.rpm"
+sha256 = "d1593eaeb2058691ff311d5dbfe8019f0402d07e12ba8571a1aa38f37de15d96"
+
+[[package]]
+version = "8.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3836b3fb8f28dfcbd199aa296e9606cb6c28b8494441f1e3c88213b513c520ab"
+
+[[package]]
+version = "8.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "08b09cbc1c4c9852ed987bcaf173f47bb651330e457d328f867e60a990f96eb9"
+
+[[package]]
+version = "8.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.25.1-0.armv7l.rpm"
+sha256 = "05c9556d76fb2f2fb598f01924599bb30e96eea8225369da4556e545cb8823bb"
+
+[[package]]
+version = "8.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "369672cee9a9cc45a889bf8ac3338a88354eede41179cb55123e8e23f4a20e9c"
+
+[[package]]
+version = "8.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.25.1-0.armv7l.rpm"
+sha256 = "00114fd4662de660cb5526ecfe03824e2a3bdbfb29ac6159a12ddaa881ccfe6b"
+
+[[package]]
+version = "8.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.25.1-0.armv7l.rpm"
+sha256 = "50171f34f6e6ce12b403e329b174ea9b690017e11a755acaa4ca7ae4bd697406"
+
+[[package]]
+version = "8.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "4deb1020b582e2c2ca8c283e51861ded75e49ae30519659bba04a88ef17f315d"
+
+[[package]]
+version = "8.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.25.1-0.armv7l.rpm"
+sha256 = "48cf02ffa990ab6530723d51e5f4243cf9c9266e2429bf19fb624d4b787ebebd"
+
+[[package]]
+version = "8.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.25.1-0.armv7l.rpm"
+sha256 = "0d5609beead1edc228cbe3624ccbb126dcd5917920244485ef7ae7452ca146b4"
+
+[[package]]
+version = "8.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "a9d7579de6e790322413c7ceb7f1441300aa2305886b5243949adbecca396ef4"
+
+[[package]]
+version = "8.0"
+name = "esplusplayer-devel"
+path = "Unified/armv7l/esplusplayer-devel-1.2.1-2.armv7l.rpm"
+sha256 = "e29a7c6af40ac69e2377c46f0301c1337736e62b9a20752494d7d892b6f7e81e"
+
+[[package]]
+version = "8.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.25.1-0.armv7l.rpm"
+sha256 = "7ce618175e1a654f78f07f4c57c99a2a06ed11211ac038d8d4d9ba6f2134dfab"
+
+[[package]]
+version = "8.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "d8f5cc302c89854f6ce0644b35c85aada43c1005f3c509cff9c8d8bbb2b2f5fb"
+
+[[package]]
+version = "8.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.13.1-1.armv7l.rpm"
+sha256 = "1f4203e9d21962e23a871c09ff8d6a8cede0bca3deb9df9082cb67efc2dc366a"
+
+[[package]]
+version = "8.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.10.4-1.armv7l.rpm"
+sha256 = "3a2d6d79567dc54a759a5b42b2623fdc703754c6ff66ca91798c36b15b0b8700"
+
+[[package]]
+version = "8.0"
+name = "fribidi-devel"
+path = "Base/armv7l/fribidi-devel-1.0.10-1.1.armv7l.rpm"
+sha256 = "b9281c653f30b23d3304850f0be4e43c14c241114d62f03fc57222d1e5c7242c"
+
+[[package]]
+version = "8.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.70.0-0.armv7l.rpm"
+sha256 = "953bc32acc03801dcbbc5797f47014e6827983177eeab4303b63d96fd6581d3a"
+
+[[package]]
+version = "8.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.30-2.8.armv7l.rpm"
+sha256 = "5d66802b02797b86ca353e6bcaca81888f1ac91676f223667e712d8a06261788"
+
+[[package]]
+version = "8.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-3.4.0-0.armv7l.rpm"
+sha256 = "8b61199754ad590a2f42a5bcc2c58a7cfd4e09e171050be74465c6f875cf8bdc"
+
+[[package]]
+version = "8.0"
+name = "libaudio-effect-devel"
+path = "Unified/armv7l/libaudio-effect-devel-0.0.20-0.armv7l.rpm"
+sha256 = "fc2b7aa5d2836a997b221613adf6feafcd2ae9987c9579a979772bd22285586f"
+
+[[package]]
+version = "8.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.37.4-3.15.armv7l.rpm"
+sha256 = "cc7b52881da98235cee77d38bc62ef645f7cb55626ac7cecfaebd49a6946f2d0"
+
+[[package]]
+version = "8.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-7.86.0-2.3.armv7l.rpm"
+sha256 = "2ec1e2ee42d469ee880b49bf00057ca582eb90aa6610133dedd6cbc655a12c42"
+
+[[package]]
+version = "8.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-8.0.6-1.armv7l.rpm"
+sha256 = "32fe9142544422555b61ad0551b52243bff8e6996e014266e2844612d5eacdff"
+
+[[package]]
+version = "8.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "6d515e13a7ac9976cf622e2d411f1d156043205ebe58793f3948ad0f874f5ded"
+
+[[package]]
+version = "8.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.4.2-1.33.armv7l.rpm"
+sha256 = "b25f119663feeaa60fd4742d760b929ce7a8cd6bb5df3f9828ef3ac2a9bc9b66"
+
+[[package]]
+version = "8.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-70.1-2.10.armv7l.rpm"
+sha256 = "badafbe8b30187063f8d7e252d7dcf8c2e137e96f3e622a6c5b58bc117cb029d"
+
+[[package]]
+version = "8.0"
+name = "libjpeg-devel"
+path = "Base/armv7l/libjpeg-devel-8.2.2-1.17.armv7l.rpm"
+sha256 = "8c2219b32826202198da6704e665da3216e517176ccc08d4f563871460462f20"
+
+[[package]]
+version = "8.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.37.4-3.15.armv7l.rpm"
+sha256 = "e30cb896d8e07b68cd7804dec22f0a5bf1729436bc85891eaf05561c506ac07c"
+
+[[package]]
+version = "8.0"
+name = "libogg-devel"
+path = "Base/armv7l/libogg-devel-1.3.2-1.1.armv7l.rpm"
+sha256 = "9124d53c7ce729a2582facdac6224a9343709ee2315263eb95f535655fff001c"
+
+[[package]]
+version = "8.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.39-0.armv7l.rpm"
+sha256 = "9810e5c95f4bf325c3e1746f3efff3630c21419b6c9a86bbfe9b198725086862"
+
+[[package]]
+version = "8.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-15.0-31.armv7l.rpm"
+sha256 = "0088ef7bb40eeab34cfa3fec4e0abae222bed04151c2d4f088f3d5a399baaa4b"
+
+[[package]]
+version = "8.0"
+name = "libsndfile-devel"
+path = "Base/armv7l/libsndfile-devel-1.2.0-1.1.armv7l.rpm"
+sha256 = "1c83d323d6ea27ab8248882d4b6640bb14b1baae69530d055e73c522492f92ce"
+
+[[package]]
+version = "8.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "c9befe22776707c220fbb70821c315a8d4a9521ccee9ddf9ae757dcf3235d080"
+
+[[package]]
+version = "8.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-4.1.26-1.armv7l.rpm"
+sha256 = "2b64956720785b1d5fffc95e6fb9a3dd98e791d96d1fba74669a8335b6cd5889"
+
+[[package]]
+version = "8.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-3.1.8-0.armv7l.rpm"
+sha256 = "8cd253ca8df07e98961e14526db7f839b5219697231d17820033d0bd34a9bfa2"
+
+[[package]]
+version = "8.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-3.1.8-0.armv7l.rpm"
+sha256 = "536297e841f911b4b6daac9fb75713cb497a446b74ab9ce1ad7e3119e5510022"
+
+[[package]]
+version = "8.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.37.4-3.15.armv7l.rpm"
+sha256 = "7ce9a2b8aaff3557a9ee996729a8e2c42ebcbd3fb4f594a5e3216f2f37d1de14"
+
+[[package]]
+version = "8.0"
+name = "libvorbis-devel"
+path = "Base/armv7l/libvorbis-devel-1.3.7-1.1.armv7l.rpm"
+sha256 = "6196fc0343fc28f3c69d0b66d1956a7559ba9115b91909f7e5ab330bb33c97e9"
+
+[[package]]
+version = "8.0"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.1-0.armv7l.rpm"
+sha256 = "2a128c8dc287b51e031b7691c3f082ae0dcd037445b60d8c83747ea3b159fa14"
+
+[[package]]
+version = "8.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.8.11-0.armv7l.rpm"
+sha256 = "2a27f00f2cedeaee27d647b2d4621ddbe07eaae36d86f1d5bdcdd22d2a514e6b"
+
+[[package]]
+version = "8.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-1.5.0-0.armv7l.rpm"
+sha256 = "a78b643c5dd5feb410fa9717cdaf67b08aa7a08292987c45c4de0e42b61d8e62"
+
+[[package]]
+version = "8.0"
+name = "linux-glibc-devel"
+path = "Base/armv7l/linux-glibc-devel-3.10-2.20.armv7l.rpm"
+sha256 = "540dbb46f05ce6de878c994e86490194dd30be220977b66b554732f0336b39e0"
+
+[[package]]
+version = "8.0"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.2.0-1.armv7l.rpm"
+sha256 = "c0e778bab3454f13845da53631e3221b9ad727440e60701fea112c8d811e7f77"
+
+[[package]]
+version = "8.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.26.armv7l.rpm"
+sha256 = "b28f7f89605faaa1bc1a9bc54c6fbf90402610aeb7f8e37a47f5003d39df43fa"
+
+[[package]]
+version = "8.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.21-0.armv7l.rpm"
+sha256 = "61de36e829a272c261f88a69727648a41ae00038e03d95bdc4c42ad2dd06ce3b"
+
+[[package]]
+version = "8.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.7.13-1.armv7l.rpm"
+sha256 = "701ebac40c4e12f7f6c5d5c50c6f29413fa7b82f991986196d30e26022c0ef55"
+
+[[package]]
+version = "8.0"
+name = "opus-devel"
+path = "Base/armv7l/opus-devel-1.3.1-2.1.armv7l.rpm"
+sha256 = "df0fe876a12add7d2f35a398d5f9df60787c652224330ff7d91bd07a2abb6603"
+
+[[package]]
+version = "8.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.24.30-1.armv7l.rpm"
+sha256 = "486fd32953a258ac220e0f5c4c03e2811436bf4af2c89baf2274fa277fb397e2"
+
+[[package]]
+version = "8.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.80.3-1.armv7l.rpm"
+sha256 = "dc51a924120fbe8beb86072761160ec0b96843a4d547befb45f7567b4189b921"
+
+[[package]]
+version = "8.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-244-0.armv7l.rpm"
+sha256 = "5b191e3fd1dbecbd46c6c6ef45a4f557d61b0e9c834cb815af08b70fdcdd6e60"
+
+[[package]]
+version = "8.0"
+name = "thorvg-devel"
+path = "Unified/armv7l/thorvg-devel-0.8.16-1.armv7l.rpm"
+sha256 = "d34370c8ce2325926487d0bfa1ec342d9080cadb4f28b10b960f5b82d6ae8a48"
+
+[[package]]
+version = "8.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.1.0-1.armv7l.rpm"
+sha256 = "a6c86c2011c4898c9067a79b0dba1c4f18c6d0b449bc804b2835f33cdc7eef27"
+
+[[package]]
+version = "8.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-1.80.21-1.armv7l.rpm"
+sha256 = "a158912ca22d0b4bcb7852579dec8309edc6471b4217e011c74c6eed121d68bf"
+
+[[package]]
+version = "8.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.8.5-0.armv7l.rpm"
+sha256 = "64ef0f05f8dda0cb0a06bdd82b410d1a5bbfd83dfca73ddd59605b8a38b2c504"
+
+[[package]]
+version = "8.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.191-0.armv7l.rpm"
+sha256 = "9ab47b72d6667395ee083d389ef4ca6cfeca1101f5d19d31538cda276c370748"
+
+[[package]]
+version = "8.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.21.0-0.armv7l.rpm"
+sha256 = "584e9e3a08d726b0a495da49d59cc8afc435f3570138e0e69b789081b359ee7e"
+
+[[package]]
+version = "8.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.48-0.armv7l.rpm"
+sha256 = "ca6e5e79aa43a5588c23bb8d4b27c1a4ae0167fd7b7709fb0e8dc825d3f0d41b"
+
+[[package]]
+version = "8.0"
+name = "xdgmime-devel"
+path = "Base/armv7l/xdgmime-devel-0.0.16-1.1.armv7l.rpm"
+sha256 = "e058481ded17b696bf46086442ce3032ef8e18295f0b3d2f28e6dedea83bc496"
+
+[[package]]
+version = "8.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.3.1-1.7.armv7l.rpm"
+sha256 = "cdd7003bc3f79a364799c3790d9ff0edbb2deafb4737d0d32e7d680505a4ff9f"
+
+[[package]]
+version = "9.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.69.4-1.armv7l.rpm"
+sha256 = "41956ae618e110d30c4b171275b163b8f2837e57e149d8b855814a506d79ff6c"
+
+[[package]]
+version = "9.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.17.4-0.armv7l.rpm"
+sha256 = "e733cfe354db5615264ce44be04b49a6eb81b90e57df28e21254bbeda66e0714"
+
+[[package]]
+version = "9.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.3.5-0.armv7l.rpm"
+sha256 = "8765fabe46305a079f76f29b8fce447a413f468ed8dee7d05e4cd805c361d246"
+
+[[package]]
+version = "9.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.23.0-0.armv7l.rpm"
+sha256 = "c6330482e2071ed2eae060cbc135c7a2bd713eec2c904e8f6d43126e86a067f6"
+
+[[package]]
+version = "9.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.13.7-1.armv7l.rpm"
+sha256 = "c2f3ed639655820c678aa1a2a407bf4f35263fa205500f2c4436e05ea53de5e7"
+
+[[package]]
+version = "9.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.6.15-0.armv7l.rpm"
+sha256 = "f3556b20f1494e4585b40e4782a80b4e3b85d89241af7143a971ac6388aca2e6"
+
+[[package]]
+version = "9.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.11.4-1.armv7l.rpm"
+sha256 = "6abc3ac7c6476529139b9f79bbc6d3a1217cc3efdc3c29e0893039f7716c2cfd"
+
+[[package]]
+version = "9.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.6.22-0.armv7l.rpm"
+sha256 = "54cff339ea24c0de318d849cb36ddd68cebf269aa52f0a70b0bd59cce3bbeeb4"
+
+[[package]]
+version = "9.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.82-1.armv7l.rpm"
+sha256 = "3e7b29f3f0faaed9ae9a296b7acd43349f2f6d371d9880f84dbf84675269b3d7"
+
+[[package]]
+version = "9.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.6.1-0.armv7l.rpm"
+sha256 = "87749bd9b826dbd42877597563710b0f6a6c9bf69433b404d632ae612bf41e4f"
+
+[[package]]
+version = "9.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-1.0.10-0.armv7l.rpm"
+sha256 = "d33e553d2f5f55485423eb143cc05f4dca2bbafb27d8048262181aad3d1de7a1"
+
+[[package]]
+version = "9.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.2.3-0.armv7l.rpm"
+sha256 = "99480e83fa5e3f9cc431fbf90a5eed141811c9863eaca67406a35b4628660dde"
+
+[[package]]
+version = "9.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-1.0.3-0.armv7l.rpm"
+sha256 = "b647c5cf645d16f5d97788372c81659eb59f21e764d8bc69f1b7e6640c9a3ba5"
+
+[[package]]
+version = "9.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.7.12-0.armv7l.rpm"
+sha256 = "af8b6428a4eff18ffbf9239a0f853aa5dfb0ab22ded820580352db7af7587adb"
+
+[[package]]
+version = "9.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.24-0.armv7l.rpm"
+sha256 = "fd86421c141cb5180bff21947df5f2381985459130073921fffcacd2dec318d6"
+
+[[package]]
+version = "9.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.2.0-0.armv7l.rpm"
+sha256 = "3c19ef128dc7561da2652b397665be5ab30b4fec5bcb26140804e863b5fb2fe9"
+
+[[package]]
+version = "9.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-1.1.0-0.armv7l.rpm"
+sha256 = "36fc195e40b8175c09a38494413e908dec990586476a1cdf2758d79e913247c1"
+
+[[package]]
+version = "9.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.9.0-2.armv7l.rpm"
+sha256 = "c4f3afc906ade6d4b8151a4ee49f91a36447bf711e357aeed65bc13189019faa"
+
+[[package]]
+version = "9.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.126-0.armv7l.rpm"
+sha256 = "6442fa0ba35a3da5c9f892b2d44f3e1fe4f77e3ebe43ba35df1c4ce998fe4a39"
+
+[[package]]
+version = "9.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.3.24-0.armv7l.rpm"
+sha256 = "69ee25563f68e6b793136b4a2709f3c47eeca85f13d6790422c230837b5fe9c0"
+
+[[package]]
+version = "9.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "d1ab6b5a0ceeee017b11eee6c80f70467fefebedf188eb93fd1e8c870871d01d"
+
+[[package]]
+version = "9.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.2-1.armv7l.rpm"
+sha256 = "72b938d0e25464d0439d9e1617bcf46f286cf3132d9f18b94b612c7ff79793ec"
+
+[[package]]
+version = "9.0"
+name = "capi-system-resource-devel"
+path = "Unified/armv7l/capi-system-resource-devel-1.0.0-0.armv7l.rpm"
+sha256 = "833d5030a85541e6168b5d7c1aea72b905521a56b22ecef2754ab0f5b24c5f99"
+
+[[package]]
+version = "9.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.5-0.armv7l.rpm"
+sha256 = "94e42ac09a4a7054006e8d4c67be1f2ecd213c0c67efa7c95730e5875bd2f1f3"
+
+[[package]]
+version = "9.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-1.1.120-1.armv7l.rpm"
+sha256 = "254d63e0e63723119556bf26207e1619d8c30e2ab3e0080ac430b1bd5b75e309"
+
+[[package]]
+version = "9.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.12.20-3.armv7l.rpm"
+sha256 = "84e514c070ce6a8201501d2c3cd0addeca56e841165b91c288d45eb1f050373a"
+
+[[package]]
+version = "9.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "790df64118d458393490b24c72d67383aec43a73cb827ccec85cc11adf1627d4"
+
+[[package]]
+version = "9.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.25.1-0.armv7l.rpm"
+sha256 = "d6bad7e52bd3312f34068abc3db7b2ab8620e31adfe938fe41d9cf25bb936fb3"
+
+[[package]]
+version = "9.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5c3baaf1119513d8c03a87e7b8a799f94dd40fda062622a3fe75bcbc39fd6655"
+
+[[package]]
+version = "9.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.25.1-0.armv7l.rpm"
+sha256 = "4e197f769804ce1b5b53e0233d9b1de96e2e5067b89954e41b418f98b54c665b"
+
+[[package]]
+version = "9.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.25.1-0.armv7l.rpm"
+sha256 = "56b2345c277290f79a7091fce0419e128b054b8ad74adb6c3d45ebc72a4af2f5"
+
+[[package]]
+version = "9.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e68711f8d1bf3cf0dc119365cb4470c908f39c0730bd14b8c4de8df399daf41e"
+
+[[package]]
+version = "9.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e11fff543f7a02e19e9560f3a76f91a616772c60990f2b1a61f084fcbecb7e3b"
+
+[[package]]
+version = "9.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.25.1-0.armv7l.rpm"
+sha256 = "a19dde4c562a057000ef614a25260bf1bb121ec04944e05cf94db7544e8ed129"
+
+[[package]]
+version = "9.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "1bf734c8a5226345a592df79d2839bfd419fbdd36478f9991e72cde521c16335"
+
+[[package]]
+version = "9.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.25.1-0.armv7l.rpm"
+sha256 = "7c89154a55d52cfecb0336827fe7e30bb55ad57ebcf936eb8357dfe3593938e4"
+
+[[package]]
+version = "9.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "bea8e964475827f25db5027079c7fa12373f6f578b9e64bfdc020f10cb3b2a5a"
+
+[[package]]
+version = "9.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.25.1-0.armv7l.rpm"
+sha256 = "039fc20aae226fa19eb8d5568d1a00d4c6164b26c0031a94c659aca7cef2a931"
+
+[[package]]
+version = "9.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.25.1-0.armv7l.rpm"
+sha256 = "c05ee9c4763ad76292cbd7136174d9b7281ac0b716d7851498db3bd2e7f840b7"
+
+[[package]]
+version = "9.0"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.25.1-0.armv7l.rpm"
+sha256 = "4b6b3ae4e1500c789abdb505e6b2676c760b59aad7d5eea89895524f2ecb5575"
+
+[[package]]
+version = "9.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.25.1-0.armv7l.rpm"
+sha256 = "6b127af249221b3807812377b56c94e9bd127435571eb3c47786560a67ce3a1f"
+
+[[package]]
+version = "9.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5971a9ff253fba357d13d8c65682bb813b4a97931141aa350029381768b63b2e"
+
+[[package]]
+version = "9.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "47883b7f40011fed120c4868d389c6274cf7fac1b18fae8eb3faac1001c31517"
+
+[[package]]
+version = "9.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.25.1-0.armv7l.rpm"
+sha256 = "86832d48e3d5a6b99d9a8909e1c345a01f24d5809352bf22770b41626a375306"
+
+[[package]]
+version = "9.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.25.1-0.armv7l.rpm"
+sha256 = "46a9c08dac1c44416a8990e3d8187535f75497f5901040f3c83448697a45d201"
+
+[[package]]
+version = "9.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e7bf014ecd0fe65d4373899c6abd9936a3f4c17308d1180a0f7040d62daf245e"
+
+[[package]]
+version = "9.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.25.1-0.armv7l.rpm"
+sha256 = "8f5dfdf3bdbe08e7670a29c4e9962fc4b32d45c78e8c0eb2843e04d84dfd3b26"
+
+[[package]]
+version = "9.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "254a04b15ab908806180fd177c4c52f71fa03a296922c846f7de259b3909f3b3"
+
+[[package]]
+version = "9.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ca461a0af965911e2fa4b02cfb4e1147b01d9cd1e7bcf51a0707ebefc8c94b70"
+
+[[package]]
+version = "9.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.25.1-0.armv7l.rpm"
+sha256 = "1d2b8d53aae23cd43cc19e088682e115c84feb254a679778fbce31d1317fc1d0"
+
+[[package]]
+version = "9.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "9382ebe6a106a2c1b42adb5423b8dcf06cd491fbb41a396660198479b95eb20a"
+
+[[package]]
+version = "9.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ff75528a35baa5acb192b1402f3637a0ba57d516cfe1cc23a167fd6f0f253406"
+
+[[package]]
+version = "9.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.25.1-0.armv7l.rpm"
+sha256 = "bc810e32a39bba4c10f931fac2aa2d3e48a442e987361b5d274d05468a5ec697"
+
+[[package]]
+version = "9.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5d08d032f01d8dd6f92fc06d0c690b5a4e50f184a19c15f78291fdb8c2054757"
+
+[[package]]
+version = "9.0"
+name = "esplusplayer-devel"
+path = "Unified/armv7l/esplusplayer-devel-1.3.7-5.armv7l.rpm"
+sha256 = "695cfd4ef794e229eebe4b0f0c27d46d21a006ad2a90b50c63372e255d64cf11"
+
+[[package]]
+version = "9.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b6d76ec2d23182b351343b20fbca3fe552fdfdfde1b6dd9e8450078dd50503e6"
+
+[[package]]
+version = "9.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "d24a7f92ff0f88b63d9f5aed7fa89d6cceec38864afa96a854118547fb01e201"
+
+[[package]]
+version = "9.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.14.2-1.armv7l.rpm"
+sha256 = "39852329794bb4131741c7b0e00a68537859bf031c22dd14114f019dbb819334"
+
+[[package]]
+version = "9.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.13.2-1.armv7l.rpm"
+sha256 = "a419df95783885f8e709a93ae5dcf41f35127599745c2098a4fbc142edffe55a"
+
+[[package]]
+version = "9.0"
+name = "fribidi-devel"
+path = "Base/armv7l/fribidi-devel-1.0.10-2.1.armv7l.rpm"
+sha256 = "8aba7392c30fc21c27d08588dc23733bccf6e11545bef61dd2040cbe70b26d7a"
+
+[[package]]
+version = "9.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.80.5-0.armv7l.rpm"
+sha256 = "7a9a4400c9eb16f663160fe33a8bbc84a263b098624c91ec65c72e2f8d105cb9"
+
+[[package]]
+version = "9.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.30-2.8.armv7l.rpm"
+sha256 = "0ba97328d7664c4be9f43909c9f24754c565626f142c9684a14ae3de3dd09676"
+
+[[package]]
+version = "9.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-8.2.2-0.armv7l.rpm"
+sha256 = "a387c131d5814a4ffead2f2c6bd0f249e57a660c88cdb3d4f6e9e084b60c444b"
+
+[[package]]
+version = "9.0"
+name = "libaudio-effect-devel"
+path = "Unified/armv7l/libaudio-effect-devel-0.0.26-0.armv7l.rpm"
+sha256 = "f43f8b2a7f27669a897e277bbedc3ff2263a33e9821fb6709dd0bd600c687c77"
+
+[[package]]
+version = "9.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.39.3-2.10.armv7l.rpm"
+sha256 = "453d4e647838fbd77d6a4eaa1e05a0dc03eab1c4cecef743342260836040e3ab"
+
+[[package]]
+version = "9.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-8.5.0-4.1.armv7l.rpm"
+sha256 = "d970034703780fa8f6540488c662e90ad0ebb0d749d2fc87ef6d75cedb628c5f"
+
+[[package]]
+version = "9.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-9.0.1-1.armv7l.rpm"
+sha256 = "494ef560b907e068c493569c1c7f89e9b8d1d325f89003638b3b71a95598a5a3"
+
+[[package]]
+version = "9.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "0eda4fb27e9a3b87473fcf46bbeb7af81a65f63960ecb95fce6c68319da83eaa"
+
+[[package]]
+version = "9.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.4.2-1.22.armv7l.rpm"
+sha256 = "34ea1489ba864603e594437d17c2f2c1553c97ef792c3b5af54317b01347cc40"
+
+[[package]]
+version = "9.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-74.1-1.10.armv7l.rpm"
+sha256 = "cfb734598fd9bc31e493a43c5ed36278ec22041aaafe4ed806ac06ff2f64069f"
+
+[[package]]
+version = "9.0"
+name = "libjpeg-devel"
+path = "Base/armv7l/libjpeg-devel-8.2.2-1.10.armv7l.rpm"
+sha256 = "0e18040e6993f3424f79c4c1465ca85d45f5c917f772e48a54993e7b063e8c5b"
+
+[[package]]
+version = "9.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.39.3-2.10.armv7l.rpm"
+sha256 = "ec00dbc60406c57e1a8b38481f7eecbf14c49829dfa66a305a1415184497780c"
+
+[[package]]
+version = "9.0"
+name = "libogg-devel"
+path = "Base/armv7l/libogg-devel-1.3.2-1.1.armv7l.rpm"
+sha256 = "c3709ab43686187567ca0e4b371749534754f1833d1f0748b06d61d2b0c02925"
+
+[[package]]
+version = "9.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.40-0.armv7l.rpm"
+sha256 = "056d5aea2df210c77cb096f7fbfbed4b814e2b88defa06f8c3ffa626579f83cc"
+
+[[package]]
+version = "9.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-15.0-35.armv7l.rpm"
+sha256 = "fa26f7e4feaa35ae00d6836e1b6ac63e527445b488a008c65d53c4289eccaa3d"
+
+[[package]]
+version = "9.0"
+name = "libsndfile-devel"
+path = "Base/armv7l/libsndfile-devel-1.2.2-2.1.armv7l.rpm"
+sha256 = "27d1aa7e5561a3f207500747e88072a5f69648b04b9d3c8bdbe848c5e1fa2af2"
+
+[[package]]
+version = "9.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "1770fc8b153704c3064ee9fb854f5b6688ebb526459ca821805c7c9816fea4ea"
+
+[[package]]
+version = "9.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-4.5.6-1.armv7l.rpm"
+sha256 = "1429819a870ced3e7d2af9ddf8155792a3ca7755b7cfe31c34a37edd029340b9"
+
+[[package]]
+version = "9.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-3.2.0-0.armv7l.rpm"
+sha256 = "d9468ee21e178d7878a6c517c21653d8aeda836d9969d0137fa232c72ae464e7"
+
+[[package]]
+version = "9.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-3.2.0-0.armv7l.rpm"
+sha256 = "78eec9173d1ca33123df0f286b64affc1c57637dbe02343505c04a04ef24870b"
+
+[[package]]
+version = "9.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.39.3-2.10.armv7l.rpm"
+sha256 = "2761bbbf555c1de8c43c06727b86637a9ce6193c9eb699833dd189854cb3b783"
+
+[[package]]
+version = "9.0"
+name = "libvorbis-devel"
+path = "Base/armv7l/libvorbis-devel-1.3.7-1.2.armv7l.rpm"
+sha256 = "518f007ec614997337ad1825ad9a7123eaf2e90b6b7b0cd0f66ed24c6839e8ca"
+
+[[package]]
+version = "9.0"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.1-0.armv7l.rpm"
+sha256 = "c71dcba4a995f044cf11441d1735f71b61f0439840e0daf7a63397fcc3335e22"
+
+[[package]]
+version = "9.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.8.14-0.armv7l.rpm"
+sha256 = "eab9e3c5312e9698e8639296f5141a413c264722ce5f1e1a4b16e39335785096"
+
+[[package]]
+version = "9.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-1.6.0-0.armv7l.rpm"
+sha256 = "4ac43a92ef08e7a72c48e8f473303f5058d5b08790de2531fd41906ef0631cf6"
+
+[[package]]
+version = "9.0"
+name = "linux-glibc-devel"
+path = "Base/armv7l/linux-glibc-devel-5.4-1.23.armv7l.rpm"
+sha256 = "230ae8b8c04ea414644fc924576c21e7b33c3a72cec6bc6519ce7953ea0a7086"
+
+[[package]]
+version = "9.0"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.2.3-1.armv7l.rpm"
+sha256 = "0635606938c51274555e7d65def86022e1fb1cd3878d5cfcfbcd56a66d3c78b7"
+
+[[package]]
+version = "9.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.13.armv7l.rpm"
+sha256 = "6db431e099e7afa5eb8954cbfcc0a8edc4b87a03eeb9a62eba1a89d9e1f64a89"
+
+[[package]]
+version = "9.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.28-0.armv7l.rpm"
+sha256 = "57b44af7ef8f7228881ff0d06840a2764013e835bfc3651f58f0b3b46d03d98a"
+
+[[package]]
+version = "9.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.8.3-1.armv7l.rpm"
+sha256 = "032b01cbcd9b4c0c95c429bc56aebb145dd12b5021f757e99ced3cfe3997b0b0"
+
+[[package]]
+version = "9.0"
+name = "opus-devel"
+path = "Base/armv7l/opus-devel-1.3.1-2.1.armv7l.rpm"
+sha256 = "b4dd99428a3ded5b0da50c605a0ed8578b68f10e5fbdd750d59b6a4103a7e878"
+
+[[package]]
+version = "9.0"
+name = "pcre2-devel"
+path = "Unified/armv7l/pcre2-devel-10.40-1.armv7l.rpm"
+sha256 = "21c3fcec524350df23fff6ab6b131d0c33f6b1112b8a2e5c41f1219c18083fd6"
+
+[[package]]
+version = "9.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.28.6-1.armv7l.rpm"
+sha256 = "905fb0131a8fbc5b914ecebb1fdbdb5da77e1f844a6fa04ea15347ba22813300"
+
+[[package]]
+version = "9.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.90.6-1.armv7l.rpm"
+sha256 = "82aff8e8e71f20df16b8a78e37c38d878f34c30700a74948e2cf3404f8d1bdb7"
+
+[[package]]
+version = "9.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-244-0.armv7l.rpm"
+sha256 = "ab38305abc9ffd2f047a471be4014111bbc3d4641314e396a3d8aa6d502b0df3"
+
+[[package]]
+version = "9.0"
+name = "thorvg-devel"
+path = "Unified/armv7l/thorvg-devel-0.8.17-1.armv7l.rpm"
+sha256 = "c8f86523974c3c92e16bf2150ac80779d56ba57f3db5a1ec3be5b0e3dcf82e42"
+
+[[package]]
+version = "9.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.1.0-1.armv7l.rpm"
+sha256 = "d50174126047ee3a76d10f345f2caad53b984f28d954374591a4b41c13abfbd0"
+
+[[package]]
+version = "9.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-1.90.26-1.armv7l.rpm"
+sha256 = "9005ac000717a0ee4151b0515f67d7c54adb299f6b7efb77c52261ab79eb75f0"
+
+[[package]]
+version = "9.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.8.9-0.armv7l.rpm"
+sha256 = "e2c09ebca31f4c2a28472286c76e381aacc25fc7ec90ca9e90a9cea94e770d37"
+
+[[package]]
+version = "9.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.191-0.armv7l.rpm"
+sha256 = "9985fb1c0b796512e3816e92dfa743f710a9fe9613574fb1489a58ffac4d54ee"
+
+[[package]]
+version = "9.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.22.0-0.armv7l.rpm"
+sha256 = "36cfc2f3061be7354bddcd614a7f76c6278aec9fb806b587751369d0225bdfaf"
+
+[[package]]
+version = "9.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.61-0.armv7l.rpm"
+sha256 = "ec1880708bcd5e73a721b8ad5eb394576685746a337a10e0b3451a55321bb6bf"
+
+[[package]]
+version = "9.0"
+name = "xdgmime-devel"
+path = "Base/armv7l/xdgmime-devel-0.0.17-1.1.armv7l.rpm"
+sha256 = "e51d00aef63e870b2223f9e7ad650e76885a80b05a01e8f48e058ee025ae6da7"
+
+[[package]]
+version = "9.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.3.1-1.7.armv7l.rpm"
+sha256 = "badf40ffce0c29e4e00263d07f0f65f7306812c35806e5dd93f816b2bc9d4a01"
+
+[[package]]
+version = "10.0"
+name = "aul-devel"
+path = "Unified/armv7l/aul-devel-0.82.1-1.armv7l.rpm"
+sha256 = "c9faa4ee0280a39e354a471b1af657b9cd77d56d6122457e8eed7297d55f1ac6"
+
+[[package]]
+version = "10.0"
+name = "bundle-devel"
+path = "Unified/armv7l/bundle-devel-0.18.8-0.armv7l.rpm"
+sha256 = "01d49be96ebc3c24e4dd8fa5c1d73a302fadd993c395197438df4d9f4c7d2f0d"
+
+[[package]]
+version = "10.0"
+name = "capi-appfw-alarm-devel"
+path = "Unified/armv7l/capi-appfw-alarm-devel-0.3.5-0.armv7l.rpm"
+sha256 = "57244bbbad867feff74df7bb835062bc291fb9d5ad225a86e0f9f3f7e4fce59c"
+
+[[package]]
+version = "10.0"
+name = "capi-appfw-app-control-devel"
+path = "Unified/armv7l/capi-appfw-app-control-devel-0.26.3-0.armv7l.rpm"
+sha256 = "e58be87fd73318f6a9cd2beb1a1982c2fda39da4131f78859b775fd6d3cd26a6"
+
+[[package]]
+version = "10.0"
+name = "capi-appfw-app-manager-devel"
+path = "Unified/armv7l/capi-appfw-app-manager-devel-0.17.0-1.armv7l.rpm"
+sha256 = "0d3748aae615f6a63822c212debea19d96669e43eb7c80c2ae47eaf2216022d6"
+
+[[package]]
+version = "10.0"
+name = "capi-appfw-event-devel"
+path = "Unified/armv7l/capi-appfw-event-devel-0.6.20-0.armv7l.rpm"
+sha256 = "fb2fc8a0790c166415c7edf5136ea3951e6660692bb2ebab3eba6d2424ff15cd"
+
+[[package]]
+version = "10.0"
+name = "capi-appfw-package-manager-devel"
+path = "Unified/armv7l/capi-appfw-package-manager-devel-0.14.7-1.armv7l.rpm"
+sha256 = "1cba5eda4981db12d24b1d0a32067629a529490d7f9bc30551d07f9bea1465ff"
+
+[[package]]
+version = "10.0"
+name = "capi-appfw-preference-devel"
+path = "Unified/armv7l/capi-appfw-preference-devel-0.6.23-0.armv7l.rpm"
+sha256 = "79b55ad816f8be483e6d6aad2cf444cb16cbeee1182c1a60a18583f74579a844"
+
+[[package]]
+version = "10.0"
+name = "capi-base-common-devel"
+path = "Unified/armv7l/capi-base-common-devel-0.4.82-1.armv7l.rpm"
+sha256 = "1834cd0baa3ba14f10d9cb82014bf532a4d79a3e07a218dda6e39ee053f5f144"
+
+[[package]]
+version = "10.0"
+name = "capi-media-audio-io-devel"
+path = "Unified/armv7l/capi-media-audio-io-devel-0.6.1-0.armv7l.rpm"
+sha256 = "f4c621bbaf384bef54bc599c9da88256417ee1c92fdf59ddcae9cabd5f779b6f"
+
+[[package]]
+version = "10.0"
+name = "capi-media-controller-devel"
+path = "Unified/armv7l/capi-media-controller-devel-1.0.15-0.armv7l.rpm"
+sha256 = "5f59da8484e3f93a3b66bd213665a2c3931f6d22e7dd1148d341c15821e7b77c"
+
+[[package]]
+version = "10.0"
+name = "capi-media-metadata-extractor-devel"
+path = "Unified/armv7l/capi-media-metadata-extractor-devel-0.2.4-0.armv7l.rpm"
+sha256 = "dba6a110e0c0158483f894a4d9cb9e76319c3d16c1fb84794c8b624245a192b2"
+
+[[package]]
+version = "10.0"
+name = "capi-media-player-devel"
+path = "Unified/armv7l/capi-media-player-devel-1.0.4-0.armv7l.rpm"
+sha256 = "17a9e7c2994138c84b0e875b130d20fcc0c48052a54583adb1fe4919fa65f33f"
+
+[[package]]
+version = "10.0"
+name = "capi-media-sound-manager-devel"
+path = "Unified/armv7l/capi-media-sound-manager-devel-0.7.15-0.armv7l.rpm"
+sha256 = "9169de0112be0f5c3d6838c9bd3bd9c0fa0a6eee78ea3c2d140e69d07273432c"
+
+[[package]]
+version = "10.0"
+name = "capi-media-sound-pool-devel"
+path = "Unified/armv7l/capi-media-sound-pool-devel-0.0.28-0.armv7l.rpm"
+sha256 = "ef859355eec00a31e02e8af21a5f261aa7a3e7688164e1ef556a2190f0716c68"
+
+[[package]]
+version = "10.0"
+name = "capi-media-thumbnail-util-devel"
+path = "Unified/armv7l/capi-media-thumbnail-util-devel-0.2.0-0.armv7l.rpm"
+sha256 = "c29221b5db65984701dd383bc1992bdf470850f251aa05f7b8b8f6809c2a89f6"
+
+[[package]]
+version = "10.0"
+name = "capi-media-tool-devel"
+path = "Unified/armv7l/capi-media-tool-devel-1.2.3-0.armv7l.rpm"
+sha256 = "76c72ccc7bbe209d0dbe75ff0ae8d23e73a005dd9a90d9d25445a8141e33db19"
+
+[[package]]
+version = "10.0"
+name = "capi-network-bluetooth-devel"
+path = "Unified/armv7l/capi-network-bluetooth-devel-0.10.0-2.armv7l.rpm"
+sha256 = "18afe12c6ac2bb3a82a4045641a533d67f98143a286f2f45fade4d9a48e1e07c"
+
+[[package]]
+version = "10.0"
+name = "capi-network-connection-devel"
+path = "Unified/armv7l/capi-network-connection-devel-1.0.126-0.armv7l.rpm"
+sha256 = "d3c5e1fd8b3b98f580596af0d06135ce7247467a261eac7345e151c038d65af6"
+
+[[package]]
+version = "10.0"
+name = "capi-network-wifi-manager-devel"
+path = "Unified/armv7l/capi-network-wifi-manager-devel-1.3.25-0.armv7l.rpm"
+sha256 = "28334048bbf687bc222becc5ce59264d24dfb6b1a005080223dedb3e8a8fc434"
+
+[[package]]
+version = "10.0"
+name = "capi-system-device-devel"
+path = "Unified/armv7l/capi-system-device-devel-0.1.0-0.armv7l.rpm"
+sha256 = "289525b6070fa47714a7a8aba46ecc37edd5c9d5760e6928a9df522525ee77ed"
+
+[[package]]
+version = "10.0"
+name = "capi-system-info-devel"
+path = "Unified/armv7l/capi-system-info-devel-0.5.2-1.armv7l.rpm"
+sha256 = "08b048d0491b5fe150833da866d2791df73d30bd6590d38ec7794f84536e2e02"
+
+[[package]]
+version = "10.0"
+name = "capi-system-resource-devel"
+path = "Unified/armv7l/capi-system-resource-devel-1.0.0-0.armv7l.rpm"
+sha256 = "284e984004660707c6a1a81e51f89656accf8fc6a16bc088da8fd9194e579dae"
+
+[[package]]
+version = "10.0"
+name = "capi-system-system-settings-devel"
+path = "Unified/armv7l/capi-system-system-settings-devel-0.0.5-0.armv7l.rpm"
+sha256 = "d49c3568d23e8da0a7b6a2dd6809cdb798aa47ccec419d81d829b4ac80b81bc1"
+
+[[package]]
+version = "10.0"
+name = "chromium-efl-devel"
+path = "Unified/armv7l/chromium-efl-devel-1.1.130-1.armv7l.rpm"
+sha256 = "07c5d19845165879374b8fe6c112ff95956ca437dc491d261051b773edd847dd"
+
+[[package]]
+version = "10.0"
+name = "dbus-devel"
+path = "Unified/armv7l/dbus-devel-1.12.20-3.armv7l.rpm"
+sha256 = "8ed4b35c4391f797555bab20cfb27d3faf958917068b6c7ae0448e47e2058997"
+
+[[package]]
+version = "10.0"
+name = "ecore-audio-devel"
+path = "Unified/armv7l/ecore-audio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "4168df5e1b486de868b09be4ba61ed3697548e36c43ff30786bb075b5902c3e4"
+
+[[package]]
+version = "10.0"
+name = "ecore-buffer-devel"
+path = "Unified/armv7l/ecore-buffer-devel-1.25.1-0.armv7l.rpm"
+sha256 = "68db7c97459a9381c3ff2c61ee7b57058a15808b8abccab80ebd268e735fe234"
+
+[[package]]
+version = "10.0"
+name = "ecore-con-devel"
+path = "Unified/armv7l/ecore-con-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3839dcc7a40a8f082d84036559dea3fc708110a4b2edcf8c5b636071e81af74e"
+
+[[package]]
+version = "10.0"
+name = "ecore-core-devel"
+path = "Unified/armv7l/ecore-core-devel-1.25.1-0.armv7l.rpm"
+sha256 = "cbbf180e8c849b392d636ad056a10a0ee88e3568825c1887881365dfa49a1e42"
+
+[[package]]
+version = "10.0"
+name = "ecore-devel"
+path = "Unified/armv7l/ecore-devel-1.25.1-0.armv7l.rpm"
+sha256 = "79f96c3cc3b5f5f693f686cf5d22f52a3660466494af5ac4b563db14aa037890"
+
+[[package]]
+version = "10.0"
+name = "ecore-evas-devel"
+path = "Unified/armv7l/ecore-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "31a2266bde5972d9d0c7d598d08cd0de8025dc4c22e672ffb39988a7bb4a8ae5"
+
+[[package]]
+version = "10.0"
+name = "ecore-file-devel"
+path = "Unified/armv7l/ecore-file-devel-1.25.1-0.armv7l.rpm"
+sha256 = "5855b8d26ac241ce6898f7bd40aa0bc98b1cf5039fbcaf75dc1a4f757fbf512a"
+
+[[package]]
+version = "10.0"
+name = "ecore-imf-devel"
+path = "Unified/armv7l/ecore-imf-devel-1.25.1-0.armv7l.rpm"
+sha256 = "a4bffb3045f586d24566f2ab134a8e8fc5a32e289ad2bbbe80d7d25c7c06c183"
+
+[[package]]
+version = "10.0"
+name = "ecore-imf-evas-devel"
+path = "Unified/armv7l/ecore-imf-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3d77809172c2e1f50d78df669136a22a751a998860ce3575087e250744ff5b44"
+
+[[package]]
+version = "10.0"
+name = "ecore-input-devel"
+path = "Unified/armv7l/ecore-input-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e726afd7f477c3ec2bbebeb0942f051b772c34ac54636bc25fdab076375592ce"
+
+[[package]]
+version = "10.0"
+name = "ecore-input-evas-devel"
+path = "Unified/armv7l/ecore-input-evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "70fd4f7a261b6b98a63db70eaf3b74f51a104b14c774c2d929c73fa86c7ebfc1"
+
+[[package]]
+version = "10.0"
+name = "ecore-ipc-devel"
+path = "Unified/armv7l/ecore-ipc-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3dc778ebc694a49c29a776feee4d43409e39c21b822dcac911829b26bd864f1b"
+
+[[package]]
+version = "10.0"
+name = "ecore-wayland-devel"
+path = "Unified/armv7l/ecore-wayland-devel-1.25.1-0.armv7l.rpm"
+sha256 = "c690281ee246df0e74a379c993a07dcf37e1bdccb98c0480e3210f488cacc9e6"
+
+[[package]]
+version = "10.0"
+name = "ecore-wl2-devel"
+path = "Unified/armv7l/ecore-wl2-devel-1.25.1-0.armv7l.rpm"
+sha256 = "1d05dda6dfbe0698718f954d56c0c744aae35834ee81149ef3468c3624048b0f"
+
+[[package]]
+version = "10.0"
+name = "ector-devel"
+path = "Unified/armv7l/ector-devel-1.25.1-0.armv7l.rpm"
+sha256 = "8686b48dbcf36edad87d58cd292edf433bd9cdd44c8a828334a4f8c5de242e9c"
+
+[[package]]
+version = "10.0"
+name = "edje-devel"
+path = "Unified/armv7l/edje-devel-1.25.1-0.armv7l.rpm"
+sha256 = "06569951ef353b69e645e1561145841f8b4db12ca76f222c1fac97c98a4e7e03"
+
+[[package]]
+version = "10.0"
+name = "eet-devel"
+path = "Unified/armv7l/eet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "0b8655836c27909d2559307966c02472e4a998ce05c2408810bbef877d4718ad"
+
+[[package]]
+version = "10.0"
+name = "eeze-devel"
+path = "Unified/armv7l/eeze-devel-1.25.1-0.armv7l.rpm"
+sha256 = "52e9e5502e123ab1e68885e53d5a7e2f1858b853ef4c3d98b8a6e89b966fb412"
+
+[[package]]
+version = "10.0"
+name = "efl-devel"
+path = "Unified/armv7l/efl-devel-1.25.1-0.armv7l.rpm"
+sha256 = "6cbe3c0eb1bf92b5427c831396d6f3817a088478199803c1c60c46fd893185d5"
+
+[[package]]
+version = "10.0"
+name = "efreet-devel"
+path = "Unified/armv7l/efreet-devel-1.25.1-0.armv7l.rpm"
+sha256 = "b2525524047fd4124b5f8893225648360ae3e47d71d810fb4b8e8fee9c40dcfe"
+
+[[package]]
+version = "10.0"
+name = "eina-devel"
+path = "Unified/armv7l/eina-devel-1.25.1-0.armv7l.rpm"
+sha256 = "8afa9993f4e8d32dd569afa9c6a0708cca730e15895a080f8c1ecace681852e7"
+
+[[package]]
+version = "10.0"
+name = "eio-devel"
+path = "Unified/armv7l/eio-devel-1.25.1-0.armv7l.rpm"
+sha256 = "18741ee55b9e2f89203863eef539c34cfe8818d54b0f98144cb3045500529cbc"
+
+[[package]]
+version = "10.0"
+name = "eldbus-devel"
+path = "Unified/armv7l/eldbus-devel-1.25.1-0.armv7l.rpm"
+sha256 = "ea6eed04cc13c195feeebd1fd4b1a0025289727453e7180c443e0e10018b0b10"
+
+[[package]]
+version = "10.0"
+name = "elementary-devel"
+path = "Unified/armv7l/elementary-devel-1.25.1-0.armv7l.rpm"
+sha256 = "cccfd2d8b69b5437b0f24ef46f3a6d0a4930cfc14a9a88b7a34eacd3997f5521"
+
+[[package]]
+version = "10.0"
+name = "embryo-devel"
+path = "Unified/armv7l/embryo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "523d96cb6090ad52b059312c33a5d3f8c0223235b997c878209d29a5ca402007"
+
+[[package]]
+version = "10.0"
+name = "emile-devel"
+path = "Unified/armv7l/emile-devel-1.25.1-0.armv7l.rpm"
+sha256 = "e06d5dea5078c117ad27195f268d88844ef8181600f6177d528b18221e26375a"
+
+[[package]]
+version = "10.0"
+name = "emotion-devel"
+path = "Unified/armv7l/emotion-devel-1.25.1-0.armv7l.rpm"
+sha256 = "3242d8a63eeb2720f02dcf99cd36da3ca2b54034566e28a2e70265643024632f"
+
+[[package]]
+version = "10.0"
+name = "eo-devel"
+path = "Unified/armv7l/eo-devel-1.25.1-0.armv7l.rpm"
+sha256 = "693e3c9e95cbc26ee13a706b9bd7576bae43d68288467705ea5868cb9d20dc6f"
+
+[[package]]
+version = "10.0"
+name = "esplusplayer-devel"
+path = "Unified/armv7l/esplusplayer-devel-1.4.1-0.armv7l.rpm"
+sha256 = "fabe914324b9b066c23061dbc0d5365b96cb44db8a9f42f66a9c2c5d9388348c"
+
+[[package]]
+version = "10.0"
+name = "ethumb-devel"
+path = "Unified/armv7l/ethumb-devel-1.25.1-0.armv7l.rpm"
+sha256 = "eb0d62d2c57ec8be01ba43cb6a23e55d2966f16a42a725032e5ab5d127551bc4"
+
+[[package]]
+version = "10.0"
+name = "evas-devel"
+path = "Unified/armv7l/evas-devel-1.25.1-0.armv7l.rpm"
+sha256 = "d6453b907635c82db4d5054168f40949321d350d169f2cfd625c3337f3f6e2eb"
+
+[[package]]
+version = "10.0"
+name = "fontconfig-devel"
+path = "Unified/armv7l/fontconfig-devel-2.14.2-1.armv7l.rpm"
+sha256 = "4b8d550af61f2d1f58473c051de216997861eec929ccf857c5f0aa811b704ffd"
+
+[[package]]
+version = "10.0"
+name = "freetype2-devel"
+path = "Unified/armv7l/freetype2-devel-2.13.2-1.armv7l.rpm"
+sha256 = "73e366e292853d29350d4bd13efe34758df342451a42daa0f52e28e3c7e10a30"
+
+[[package]]
+version = "10.0"
+name = "fribidi-devel"
+path = "Base/armv7l/fribidi-devel-1.0.10-1.2.armv7l.rpm"
+sha256 = "788763f3a92abaf8f324225da90e85ec4a2830d24a2d32d0ee0d3ba5cfca9460"
+
+[[package]]
+version = "10.0"
+name = "glib2-devel"
+path = "Unified/armv7l/glib2-devel-2.80.5-0.armv7l.rpm"
+sha256 = "e4978fb9276599e5a4d2c31dda1c865d97db4e41fc051d81f2e8125ad88ea465"
+
+[[package]]
+version = "10.0"
+name = "glibc-devel"
+path = "Base/armv7l/glibc-devel-2.40-5.5.armv7l.rpm"
+sha256 = "4adc44daa6f32037d181cfcd49abec02c4479d6a237526b7b7b390fbbc845222"
+
+[[package]]
+version = "10.0"
+name = "harfbuzz-devel"
+path = "Unified/armv7l/harfbuzz-devel-8.2.2-0.armv7l.rpm"
+sha256 = "fe5199904b6132b6b81110c2172035b900e8ffd021f968d4059a92c6cfdc6654"
+
+[[package]]
+version = "10.0"
+name = "libaudio-effect-devel"
+path = "Unified/armv7l/libaudio-effect-devel-0.0.26-0.armv7l.rpm"
+sha256 = "c2bd253b984864c100f9d2e1636d72112e3f47c3c17c15bb0f60ff1d5cba751c"
+
+[[package]]
+version = "10.0"
+name = "libblkid-devel"
+path = "Base/armv7l/libblkid-devel-2.39.3-3.7.armv7l.rpm"
+sha256 = "8ef85aea0e87c6a3caf0df536a79d98dec378a455b83a5bcff9e08127b0d51a9"
+
+[[package]]
+version = "10.0"
+name = "libcurl-devel"
+path = "Base/armv7l/libcurl-devel-8.11.0-2.2.armv7l.rpm"
+sha256 = "7ecd551156667ba68a6619a3098caaedfa7c0b3d7f1fb1fcd1d2c51ef57b83f4"
+
+[[package]]
+version = "10.0"
+name = "libdlog-devel"
+path = "Unified/armv7l/libdlog-devel-9.0.2-1.armv7l.rpm"
+sha256 = "75d236bb8fd75ae49570594e6e62c99f05a26079c918fb6817268024d5127987"
+
+[[package]]
+version = "10.0"
+name = "libfeedback-devel"
+path = "Unified/armv7l/libfeedback-devel-0.2.0-1.armv7l.rpm"
+sha256 = "adc0f6a40a330ea78dda3b60c800863061e5806cbf97d6f81616f9b578e74fbf"
+
+[[package]]
+version = "10.0"
+name = "libffi-devel"
+path = "Base/armv7l/libffi-devel-3.4.7-1.29.armv7l.rpm"
+sha256 = "66b422da6458f3eec617d2a463af5c53f9dca7c8d366e233d676cb5bdad212ef"
+
+[[package]]
+version = "10.0"
+name = "libicu-devel"
+path = "Base/armv7l/libicu-devel-76.1-2.14.armv7l.rpm"
+sha256 = "e1f59338c37e9bb6a514bb880683347d7d402e484a665434beafc99ec15b93a7"
+
+[[package]]
+version = "10.0"
+name = "libjpeg-devel"
+path = "Base/armv7l/libjpeg-devel-8.2.2-1.15.armv7l.rpm"
+sha256 = "249cc8e472084bd127ee09ccf4e106aa5cd3ba22501e7d1d5484e80b5d9b6903"
+
+[[package]]
+version = "10.0"
+name = "libmount-devel"
+path = "Base/armv7l/libmount-devel-2.39.3-3.7.armv7l.rpm"
+sha256 = "3bc085b3008cae51c8e81375568ec1752a36c28d4b83f67d6b0f45b326be8d1d"
+
+[[package]]
+version = "10.0"
+name = "libogg-devel"
+path = "Base/armv7l/libogg-devel-1.3.2-1.2.armv7l.rpm"
+sha256 = "bd45b84f6fe94b2b2e32c13bb0ae4f3fd25690797bfe3e10285b1e339f4fdfdf"
+
+[[package]]
+version = "10.0"
+name = "libpng-devel"
+path = "Unified/armv7l/libpng-devel-1.6.44-0.armv7l.rpm"
+sha256 = "46760a30dd54e45f58852e09900b42a63b4e35e70e9b8e1fbd845e8aa7ff9be0"
+
+[[package]]
+version = "10.0"
+name = "libpulse-devel"
+path = "Unified/armv7l/libpulse-devel-15.0-39.armv7l.rpm"
+sha256 = "481f6bb78cf947e8f10e2f8c884c1274b198496421ecdc4e26807d1332645128"
+
+[[package]]
+version = "10.0"
+name = "libsndfile-devel"
+path = "Base/armv7l/libsndfile-devel-1.2.2-1.2.armv7l.rpm"
+sha256 = "bbaa30f3ee0cdc0fd1ca39755ed1e412c0e64574227c913ee0b91521476ca2b3"
+
+[[package]]
+version = "10.0"
+name = "libstorage-devel"
+path = "Unified/armv7l/libstorage-devel-1.0.0-0.armv7l.rpm"
+sha256 = "7f4bf68ae0db8ed0b0eaf0f46a74d0e3937d951b0867bc92723b482422567755"
+
+[[package]]
+version = "10.0"
+name = "libtbm-devel"
+path = "Unified/armv7l/libtbm-devel-4.8.3-1.armv7l.rpm"
+sha256 = "d64c32b257f25297ea8c5c7ec8fe1e0634d48d1897c81cf112283230962e9e9e"
+
+[[package]]
+version = "10.0"
+name = "libtdm-client-devel"
+path = "Unified/armv7l/libtdm-client-devel-3.4.0-0.armv7l.rpm"
+sha256 = "a1c509040adec820bfb7defb44c2129a5511fe00bdac316e3e5349e363173995"
+
+[[package]]
+version = "10.0"
+name = "libtdm-devel"
+path = "Unified/armv7l/libtdm-devel-3.4.0-0.armv7l.rpm"
+sha256 = "68cc3a5ef0bfa26dd3043e1833ba72db8e3d21e21754e43c70ce4f7db25679f4"
+
+[[package]]
+version = "10.0"
+name = "libuuid-devel"
+path = "Base/armv7l/libuuid-devel-2.39.3-3.7.armv7l.rpm"
+sha256 = "effa6248e150222479b83b7090f0939d5c44a5e47fb0b4507dd9ee1e9d83d335"
+
+[[package]]
+version = "10.0"
+name = "libvorbis-devel"
+path = "Base/armv7l/libvorbis-devel-1.3.7-1.2.armv7l.rpm"
+sha256 = "952f2f062a26e2ed181427b34caad96617e85d8935da9c5180a6452ff7576a0d"
+
+[[package]]
+version = "10.0"
+name = "libwayland-egl-tizen-devel"
+path = "Unified/armv7l/libwayland-egl-tizen-devel-1.0.1-0.armv7l.rpm"
+sha256 = "bb01c9cc6fce8ca51cfbb775aeb61173ffeb2a5faeb108b09f20cd589e9e9939"
+
+[[package]]
+version = "10.0"
+name = "libwayland-tbm-devel"
+path = "Unified/armv7l/libwayland-tbm-devel-0.9.0-0.armv7l.rpm"
+sha256 = "e6928da6ae622dd9de0fe076280cf13bb1af60570748e7e7c3a2f616119b1327"
+
+[[package]]
+version = "10.0"
+name = "libxcrypt-devel"
+path = "Base/armv7l/libxcrypt-devel-4.4.36-2.23.armv7l.rpm"
+sha256 = "41f018083c6e862af06e567db872435c43266740fbd408bb8371eeee8a366de3"
+
+[[package]]
+version = "10.0"
+name = "libxkbcommon-devel"
+path = "Unified/armv7l/libxkbcommon-devel-1.8.1-0.armv7l.rpm"
+sha256 = "5af4c3d28a5397fbcc26c182d61fd4bcf8e4bc425044487a348d9b8db87bb4b4"
+
+[[package]]
+version = "10.0"
+name = "linux-glibc-devel"
+path = "Base/armv7l/linux-glibc-devel-6.6-1.34.armv7l.rpm"
+sha256 = "5a0ca19017879a7bac0adb63870c3bc7c8477c7d43f0eebff2a6c1a7a1088008"
+
+[[package]]
+version = "10.0"
+name = "lottie-player-devel"
+path = "Unified/armv7l/lottie-player-devel-0.2.5-1.armv7l.rpm"
+sha256 = "a851243fc7f6b5e7c8e42034b56e62f552c83cbb582e420651d953c5512c4d82"
+
+[[package]]
+version = "10.0"
+name = "lua-devel"
+path = "Base/armv7l/lua-devel-5.1.5-1.19.armv7l.rpm"
+sha256 = "2d2485af05b6af61e35f084a5b135c4c5c3f7938580d0c9c79361c12eaeaad6b"
+
+[[package]]
+version = "10.0"
+name = "message-port-devel"
+path = "Unified/armv7l/message-port-devel-1.4.29-0.armv7l.rpm"
+sha256 = "aa315c6f86df83c7d3433b23f05c26d806e80e9aa667880d24b3b68dec96efbb"
+
+[[package]]
+version = "10.0"
+name = "notification-devel"
+path = "Unified/armv7l/notification-devel-0.10.12-1.armv7l.rpm"
+sha256 = "36ee9d9fd21b7c6fba49e5989834e21ab6ab9e7fab91b04ee41ba6764b7772ab"
+
+[[package]]
+version = "10.0"
+name = "opus-devel"
+path = "Base/armv7l/opus-devel-1.3.1-2.2.armv7l.rpm"
+sha256 = "f132f8627456a2b7299839831e890dd9b4b0f87b2a403043e9919c25bf1dd24a"
+
+[[package]]
+version = "10.0"
+name = "pcre2-devel"
+path = "Base/armv7l/pcre2-devel-10.45-1.11.armv7l.rpm"
+sha256 = "da3cfe5c51dbb47a4583b812b9ad820cfa0312d0d34b50e535cd3a1efe2e6977"
+
+[[package]]
+version = "10.0"
+name = "pkgmgr-info-devel"
+path = "Unified/armv7l/pkgmgr-info-devel-0.35.28-1.armv7l.rpm"
+sha256 = "23856e7163eabe47fbce13e9246622a1ee2bd9f602e7d9f6e4130845c55d7f1f"
+
+[[package]]
+version = "10.0"
+name = "stt-devel"
+path = "Unified/armv7l/stt-devel-1.100.8-1.armv7l.rpm"
+sha256 = "04942985cc0d105a4a6a7ff28966e977351bc247d494f4794ced0a7cacabd1df"
+
+[[package]]
+version = "10.0"
+name = "systemd-devel"
+path = "Unified/armv7l/systemd-devel-244-0.armv7l.rpm"
+sha256 = "f4f6890ff16a87db5ba0c06a25659e19ff5d0ff4734082944e7490b8414ebf37"
+
+[[package]]
+version = "10.0"
+name = "thorvg-devel"
+path = "Unified/armv7l/thorvg-devel-0.8.18-1.armv7l.rpm"
+sha256 = "b1ab99ff79a0da0140b10eac12f69f5472883ed6bdb27531a12fc96450c4c82d"
+
+[[package]]
+version = "10.0"
+name = "ttrace-devel"
+path = "Unified/armv7l/ttrace-devel-1.1.0-1.armv7l.rpm"
+sha256 = "4b9d4fa0dd2d4c212700753007f64c78b6d56b490050a7b1026cca2c104df359"
+
+[[package]]
+version = "10.0"
+name = "tts-devel"
+path = "Unified/armv7l/tts-devel-1.100.16-1.armv7l.rpm"
+sha256 = "0ce4c3a7a3539e6318148ee35b06ac95643b77eea7ab65584a7e17a9c3484fd6"
+
+[[package]]
+version = "10.0"
+name = "vconf-compat-devel"
+path = "Unified/armv7l/vconf-compat-devel-1.9.13-0.armv7l.rpm"
+sha256 = "ba88305089f401e364b093b925ceeafcdec10c420626365193967057fb78be34"
+
+[[package]]
+version = "10.0"
+name = "vconf-internal-keys-devel"
+path = "Unified/armv7l/vconf-internal-keys-devel-0.0.194-0.armv7l.rpm"
+sha256 = "d22c51ed24aa576f79d910e1ac59e8c813bb7ce353f90472a1520ed6a9d4980f"
+
+[[package]]
+version = "10.0"
+name = "wayland-devel"
+path = "Unified/armv7l/wayland-devel-1.23.1-0.armv7l.rpm"
+sha256 = "8d9e5722a55535a30a5a590621feddd2d5ce3adea5900ab8c1c4088987f40584"
+
+[[package]]
+version = "10.0"
+name = "wayland-extension-client-devel"
+path = "Unified/armv7l/wayland-extension-client-devel-1.3.73-0.armv7l.rpm"
+sha256 = "c1d7d950cab76042c9ba5a415ebff63e8b80f0d8a94da2c05886fe5c0cfcafa1"
+
+[[package]]
+version = "10.0"
+name = "xdgmime-devel"
+path = "Base/armv7l/xdgmime-devel-0.0.17-1.2.armv7l.rpm"
+sha256 = "a02f795804e1b46076b6495d7ed9cef82558656536e8888de4383acc1e00ffe5"
+
+[[package]]
+version = "10.0"
+name = "zlib-devel"
+path = "Base/armv7l/zlib-devel-1.3.1-1.29.armv7l.rpm"
+sha256 = "59267905f7ae847e12b416a86ba54e8c9a9aa0bc25ca1de07e4c271c2ca02687"

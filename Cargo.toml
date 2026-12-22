@@ -1,0 +1,64 @@
+[workspace]
+members = ["crates/*", "xtask"]
+# Cargo builds xtask only for the host, and its C dependencies do not build for the TV.
+default-members = ["crates/*"]
+# The apps are packages of their own with their own lock, because loader packs each one from its folder.
+exclude = ["templates", "tests"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-only"
+repository = "https://github.com/TizenForge/platform"
+
+[workspace.dependencies]
+tizenforge-app = { version = "0.1.0", path = "crates/tizenforge-app" }
+tizenforge-dav1d = { version = "0.1.0", path = "crates/tizenforge-dav1d" }
+tizenforge-graphics = { version = "0.1.0", path = "crates/tizenforge-graphics" }
+tizenforge-jpeg2000 = { version = "0.1.0", path = "crates/tizenforge-jpeg2000" }
+tizenforge-slint = { version = "0.1.0", path = "crates/tizenforge-slint" }
+tizenforge-sys = { version = "0.1.0", path = "crates/tizenforge-sys", default-features = false }
+tizenforge-system = { version = "0.1.0", path = "crates/tizenforge-system" }
+tizenforge-window = { version = "0.1.0", path = "crates/tizenforge-window", default-features = false }
+
+cc = { version = "1", default-features = false }
+exr = { version = "1.74", default-features = false }
+fontique = { version = "0.12", default-features = false }
+glow = { version = "0.18", default-features = false }
+# The C source of dav1d. The exact version keeps the source that we compared with the official release.
+hwcodec-dav1d-src = "=0.1.0"
+i-slint-core = { version = "=1.19.1", default-features = false }
+image = { version = "0.25", default-features = false }
+image-extras = { version = "0.1.1", default-features = false }
+# These two versions must fit together.
+jxr-core = { version = "=0.5.1", default-features = false }
+jxr-native = { version = "=0.5.3", default-features = false }
+khronos-egl = { version = "6", default-features = false }
+libc = { version = "0.2", default-features = false }
+libloading = { version = "0.8", default-features = false }
+log = { version = "0.4", default-features = false }
+miniz_oxide = "0.8"
+png = { version = "0.18", default-features = false }
+pure_jpegls = { version = "4.0.1", default-features = false }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+slint = { version = "=1.19.1", default-features = false }
+slint-build = "=1.19.1"
+wayland-backend = { version = "0.3", default-features = false }
+wayland-client = { version = "0.31", default-features = false }
+wayland-egl = { version = "0.32", default-features = false }
+wayland-scanner = { version = "0.31", default-features = false }
+wayland-sys = { version = "0.31", default-features = false }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(docsrs)"] }
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+panic = "abort"

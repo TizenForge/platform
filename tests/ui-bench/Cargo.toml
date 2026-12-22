@@ -1,0 +1,166 @@
+[package]
+name = "ui-bench"
+version = "0.1.0"
+publish = false
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.100"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-efl = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
+tizenforge-dali = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
+tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
+tizenforge-graphics = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
+tizenforge-image = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true, features = ["slint"] }
+slint = { optional = true, version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
+tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
+tizenforge-sys = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", features = ["ecore"], optional = true }
+libloading = { version = "0.8", optional = true }
+log = "0.4"
+libc = "0.2"
+zune-jpeg = { version = "0.5", optional = true }
+zune-core = { version = "0.5", optional = true }
+image = { version = "0.25", optional = true, default-features = false, features = ["jpeg", "png"] }
+png = { version = "0.18", optional = true }
+fdeflate = { version = "0.3", optional = true }
+zune-png = { version = "0.5", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# The pixel loops of the image crate need opt-level 3 for NEON code, see its README.
+[profile.release.package.tizenforge-image]
+opt-level = 3
+
+[features]
+media-slint = ["slint"]
+media-dali = ["gallery-dali"]
+media-efl = ["gallery-efl"]
+media-gles = ["gles", "dep:zune-jpeg"]
+media-gles-image = ["gles", "dep:tizenforge-image"]
+variant-nv12 = []
+variant-mixed = []
+variant-posters = []
+variant-verify = []
+media-slint-variant = ["media-slint", "dep:zune-jpeg", "dep:tizenforge-window"]
+media-slint-image = ["media-slint-variant", "dep:tizenforge-image"]
+media-decode = ["gles", "dep:tizenforge-graphics", "dep:zune-jpeg", "dep:zune-core", "dep:image", "dep:png", "dep:fdeflate", "dep:zune-png"]
+variant-static = []
+variant-predecoded = []
+variant-split = []
+variant-rows = []
+variant-resident = []
+variant-async = []
+variant-async-gl = []
+variant-demand = []
+variant-turbo = []
+variant-trim = []
+variant-upload = []
+variant-sdp = ["variant-upload"]
+variant-wide = ["variant-sdp"]
+efl = ["dep:libloading", "dep:tizenforge-sys"]
+gles = ["dep:tizenforge-window"]
+slint = ["dep:slint", "dep:tizenforge-slint"]
+cards = ["efl"]
+gallery-efl = ["dep:tizenforge-efl"]
+gallery-elementary = ["gallery-efl"]
+gallery-dali = ["dep:tizenforge-dali"]
+
+[[example]]
+name = "gallery_efl"
+path = "gallery/efl.rs"
+crate-type = ["cdylib"]
+required-features = ["gallery-efl"]
+
+[[example]]
+name = "gallery_dali"
+path = "gallery/dali.rs"
+crate-type = ["cdylib"]
+required-features = ["gallery-dali"]
+
+[[example]]
+name = "gallery_slint"
+path = "gallery/slint.rs"
+crate-type = ["cdylib"]
+required-features = ["slint"]
+
+[[example]]
+name = "media_gles"
+path = "media/gles.rs"
+crate-type = ["cdylib"]
+required-features = ["media-gles"]
+
+[[example]]
+name = "media_efl"
+path = "media/efl.rs"
+crate-type = ["cdylib"]
+required-features = ["media-efl"]
+
+[[example]]
+name = "media_dali"
+path = "media/dali.rs"
+crate-type = ["cdylib"]
+required-features = ["media-dali"]
+
+[[example]]
+name = "media_dali_ready"
+path = "media/dali_ready.rs"
+crate-type = ["cdylib"]
+required-features = ["media-dali"]
+
+[[example]]
+name = "media_efl_preload"
+path = "media/efl_preload.rs"
+crate-type = ["cdylib"]
+required-features = ["media-efl"]
+
+[[example]]
+name = "media_slint"
+path = "media/slint.rs"
+crate-type = ["cdylib"]
+required-features = ["media-slint"]
+
+[[example]]
+name = "media_gles_variant"
+path = "media/gles_variant.rs"
+crate-type = ["cdylib"]
+required-features = ["media-gles"]
+
+[[example]]
+name = "media_slint_variant"
+path = "media/slint_variant.rs"
+crate-type = ["cdylib"]
+required-features = ["media-slint-variant"]
+
+[[example]]
+name = "media_decode"
+path = "media/decode.rs"
+crate-type = ["cdylib"]
+required-features = ["media-decode"]
+
+[[example]]
+name = "media_slint_async"
+path = "media/slint_async.rs"
+crate-type = ["cdylib"]
+required-features = ["media-slint-variant"]
+
+[[example]]
+name = "media_slint_image"
+path = "media/slint_image.rs"
+crate-type = ["cdylib"]
+required-features = ["media-slint-image"]
+
+[[example]]
+name = "media_gles_image"
+path = "media/gles_image.rs"
+crate-type = ["cdylib"]
+required-features = ["media-gles-image"]

@@ -1,0 +1,27 @@
+[package]
+name = "slint-app"
+version = "0.1.0"
+publish = false
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.100"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
+log = "0.4"
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"

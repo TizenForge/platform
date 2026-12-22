@@ -1,0 +1,13 @@
+#!/bin/sh
+# Renders each question to a PNG file. use: tests/dialog/run <out folder> [icon file]
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+out=$(realpath -m "$1")
+icon=${2:+$(realpath "$2")}
+fonts=$(nix build --no-link --print-out-paths --inputs-from "$here/../.." nixpkgs#lexend)/share/fonts/truetype/lexend/deca
+cd "$here"
+cargo build
+export SLINT_FONT_PATH="$fonts/LexendDeca-Regular.ttf:$fonts/LexendDeca-SemiBold.ttf"
+export SLINT_BACKEND=winit-femtovg WINIT_UNIX_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1
+unset WAYLAND_DISPLAY
+exec xvfb-run -a -s '-screen 0 1920x1080x24' "${CARGO_TARGET_DIR:-target}/debug/dialog-preview" "$out" "$icon"

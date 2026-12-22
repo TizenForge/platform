@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Runs the headless menu on the PC against the recorded answers of a TV: fake/run [walk | key..]. Without arguments it reads
+# the keys from the input. The menu files need the path /usr/apps, so the menu runs in a mount namespace of bwrap.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+nix develop ../.. -c cargo build --quiet --release --target host-tuple --example menu
+menu=$PWD/target/x86_64-unknown-linux-gnu/release/examples/menu
+work=$(mktemp -d)
+trap 'kill $(jobs -p) $(cat "$work/pid") 2>/dev/null; rm -r "$work"' EXIT
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$work/bus
+tools=$(nix build --no-link --print-out-paths --impure --expr '
+  let
+    locked = (builtins.fromJSON (builtins.readFile ../../flake.lock)).nodes.nixpkgs.locked;
+    pkgs = import (builtins.fetchTree { inherit (locked) type owner repo rev narHash; }) { system = "x86_64-linux"; };
+    python = pkgs.python3.withPackages (packages: [ packages.dbus-fast ]);
+  in
+  pkgs.symlinkJoin { name = "fake-tools"; paths = [ python pkgs.dbus pkgs.bubblewrap pkgs.glib.out ]; }')
+cat > "$work/bus.conf" <<END
+<busconfig><type>system</type><listen>$DBUS_SYSTEM_BUS_ADDRESS</listen><auth>EXTERNAL</auth>
+<policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/><allow user="*"/></policy></busconfig>
+END
+"$tools/bin/dbus-daemon" --config-file="$work/bus.conf" --fork --print-pid > "$work/pid"
+coproc service { "$tools/bin/python3" fake/service.py "$work/apps/settings-datafw/res/jsons/tv"; }
+read -r _ <&"${service[0]}"
+"$tools/bin/bwrap" --ro-bind /nix /nix --dev /dev --proc /proc --ro-bind "$work/apps" /usr/apps --bind "$work" "$work" \
+    --ro-bind "$menu" /menu --setenv LD_LIBRARY_PATH "$tools/lib" /menu "$@"

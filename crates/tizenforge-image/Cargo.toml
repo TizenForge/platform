@@ -1,0 +1,80 @@
+[package]
+name = "tizenforge-image"
+description = "Image decoding, asynchronous loading and image caches for apps on Samsung Tizen TVs"
+categories = ["multimedia::images", "os"]
+keywords = ["tizen", "image", "jpeg", "webp", "avif"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[package.metadata.cargo-machete]
+ignored = [
+    # The crate only turns on `fontconfig-dlopen` of the fontique that Slint uses.
+    "fontique",
+    # The library name of this package is `jpegls`.
+    "pure_jpegls",
+]
+
+[lints]
+workspace = true
+
+[features]
+# Each of these features adds the decoder for one format that the TV has no library for.
+# The build of `avif` needs a C compiler for the TV.
+avif = ["dep:tizenforge-dav1d"]
+bmp = ["__image", "image/bmp"]
+dds = ["__image", "image/dds"]
+exr = ["dep:exr"]
+farbfeld = ["__image", "image/ff"]
+gif = ["__image", "image/gif"]
+hdr = []
+icns = []
+ico = ["__image", "image/ico"]
+jpeg-ls = ["dep:pure_jpegls"]
+jpeg-xr = ["dep:jxr-core", "dep:jxr-native"]
+jpeg2000 = ["dep:tizenforge-jpeg2000"]
+pcx = []
+pnm = ["__image", "image/pnm"]
+psd = ["dep:miniz_oxide"]
+qoi = ["__image", "image/qoi"]
+sgi = ["__image", "image-extras/sgi"]
+tga = ["__image", "image/tga"]
+wbmp = ["__image", "image-extras/wbmp"]
+xbm = ["__image", "image-extras/xbm"]
+xcf = ["dep:miniz_oxide"]
+xpm = ["__image", "image-extras/xpm"]
+# Not for apps: the code that the formats of the image crate share.
+__image = ["dep:image"]
+# Decodes PNG files that compress well with the png crate, which inflates them faster than the firmware zlib.
+png-crate = ["dep:png"]
+gles = ["dep:glow", "dep:tizenforge-graphics"]
+slint = ["gles", "dep:slint", "dep:fontique"]
+
+[dependencies]
+tizenforge-dav1d = { workspace = true, optional = true }
+tizenforge-graphics = { workspace = true, optional = true }
+tizenforge-jpeg2000 = { workspace = true, optional = true }
+tizenforge-sys.workspace = true
+# Slint pulls fontique, and the TV has no fontconfig to link at build time.
+fontique = { workspace = true, optional = true, features = ["fontconfig-dlopen"] }
+exr = { workspace = true, optional = true }
+glow = { workspace = true, optional = true }
+image = { workspace = true, optional = true }
+image-extras = { workspace = true, optional = true }
+jxr-core = { workspace = true, optional = true }
+jxr-native = { workspace = true, optional = true }
+libc.workspace = true
+libloading.workspace = true
+log.workspace = true
+miniz_oxide = { workspace = true, optional = true }
+png = { workspace = true, optional = true }
+pure_jpegls = { workspace = true, optional = true }
+slint = { workspace = true, optional = true, features = ["std", "compat-1-2"] }

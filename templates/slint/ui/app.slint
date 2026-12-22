@@ -1,0 +1,28 @@
+export component AppWindow inherits Window {
+    width: 1920px;
+    height: 1080px;
+    background: #101820;
+    forward-focus: keys;
+    in-out property <int> count: 0;
+    callback pressed(int);
+    callback quit();
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return) {
+                root.count += 1;
+                root.pressed(root.count);
+            } else if (event.text == Key.Escape) {
+                root.quit();
+            }
+            accept
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 32px;
+            Text { text: "Hello from TizenForge"; font-size: 64px; color: white; horizontal-alignment: center; }
+            Text { text: "OK pressed " + root.count + " times"; font-size: 36px; color: #9aa4b0; horizontal-alignment: center; }
+            Text { text: "Press Back to quit"; font-size: 28px; color: #9aa4b0; horizontal-alignment: center; }
+        }
+    }
+}

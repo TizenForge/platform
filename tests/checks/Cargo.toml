@@ -1,0 +1,67 @@
+[package]
+name = "checks"
+version = "0.1.0"
+publish = false
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.100"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-packages = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-gamepad = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-http = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-media = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-speech = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-system = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-webview = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-image = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", features = [
+    "gles",
+    "avif",
+    "bmp",
+    "dds",
+    "exr",
+    "farbfeld",
+    "gif",
+    "hdr",
+    "icns",
+    "ico",
+    "jpeg-ls",
+    "jpeg-xr",
+    "jpeg2000",
+    "pcx",
+    "pnm",
+    "psd",
+    "qoi",
+    "sgi",
+    "tga",
+    "wbmp",
+    "xbm",
+    "xcf",
+    "xpm",
+] }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
+log = "0.4"
+mp4 = "0.14"
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+# Full debug info makes the installed library about 250 MB, and the TV has little space in /opt.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# The repository workspace does not include the app.
+[workspace]

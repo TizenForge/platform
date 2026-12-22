@@ -1,0 +1,18 @@
+# Renders the questions of tizenforge-dialog on the desktop.
+[package]
+name = "dialog-preview"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace]
+
+[dependencies]
+tizenforge-dialog = { path = "../../crates/tizenforge-dialog" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg", "backend-winit-x11"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.dev]
+debug = 0
+opt-level = 1

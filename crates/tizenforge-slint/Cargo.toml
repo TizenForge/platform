@@ -1,0 +1,34 @@
+[package]
+name = "tizenforge-slint"
+description = "Slint platform for native apps on Samsung Tizen TVs"
+categories = ["gui"]
+keywords = ["tizen", "samsung", "tv", "slint"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[package.metadata.cargo-machete]
+# The crate only turns on `fontconfig-dlopen` of the fontique that Slint uses.
+ignored = ["fontique"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# The TV has no fontconfig to link at build time, so fontique opens it at run time.
+fontique = { workspace = true, features = ["fontconfig-dlopen"] }
+# The on-screen keyboard needs the input method interface of Slint, which only its core crate has.
+i-slint-core.workspace = true
+libc.workspace = true
+log.workspace = true
+slint = { workspace = true, features = ["std", "compat-1-2", "renderer-femtovg"] }
+tizenforge-app.workspace = true
+tizenforge-window.workspace = true

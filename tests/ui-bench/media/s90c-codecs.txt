@@ -1,0 +1,82 @@
+build=default
+codec hevc id=173 impl=hevc default=true hw_config=false
+codec mjpeg id=7 impl=mjpeg default=true hw_config=false
+codec vp8 id=139 impl=vp8 default=true hw_config=false
+codec vp9 id=167 impl=vp9 default=true hw_config=false
+file test.mp4 open=0 video=0 decoder=h264
+file b0.jpg open=-1094995529
+file test.webp open=-1094995529
+file test.heic open=-1094995529
+file test.avif open=-1094995529
+HEIF file=test.heic
+HEIF table=true
+HEIF items=0
+HEIF file=grid.heic
+HEIF table=true
+HEIF items=4
+HEIF config=112 allocated=true
+HEIF item=1 bytes=18087 allocated=true
+HEIF item=2 bytes=16280 allocated=true
+HEIF item=3 bytes=13573 allocated=true
+HEIF item=4 bytes=15142 allocated=true
+OMX init=0
+OMX OMX.SDP.video_decoder.mfc0
+OMX OMX.SDP.video_decoder.mfc1
+OMX OMX.SDP.video_decoder.mfc2
+OMX OMX.SDP.video_decoder.mfc3
+OMX OMX.SDP.video_decoder.mfc4
+OMX OMX.SDP.AUDIO.DECODER.INST0
+OMX OMX.SDP.AUDIO.DECODER.INST1
+OMX OMX.SDP.video_decoder.dvde0
+OMX OMX.SDP.video_decoder.dvde1
+OMX OMX.SDP.video_decoder.dvde2
+OMX OMX.SDP.video_decoder.dvde3
+OMX OMX.SDP.video_decoder.dvde4
+OMX OMX.SDP.video_decoder.dvde5
+OMX OMX.SDP.video_decoder.dvde6
+OMX OMX.SDP.video_decoder.dvde7
+OMX OMX.SDP.video_decoder.vr360dec
+OMX OMX.SDP.image_decoder.jpeg
+OMX OMX.SDP.video_decoder.mjpeg
+OMX OMX.SDP.video_decoder.mjpeg0
+OMX OMX.SDP.video_decoder.mjpeg1
+OMX OMX.SDP.video_decoder.hevc8k
+OMX end=0x8000100e
+DVDE get=0x0 handle=true
+DVDE input=0x0
+DVDE config=0x0
+DVDE grid=0x0
+DVDE output=0x0
+DVDE request_idle=0x0
+DVDE alloc_input=0x0
+DVDE alloc_output=0x0
+DVDE idle=0x0
+DVDE request_exec=0x0
+DVDE executing=0x0
+DVDE receive=0x0
+DVDE submit=0x0
+DVDE empty=0x0
+DVDE submit=0x0
+DVDE empty=0x0
+DVDE submit=0x0
+DVDE empty=0x0
+DVDE submit=0x0
+DVDE empty=0x0
+DVDE filled=0x0
+DVDE flags=0x1 descriptor=true
+DVDE frame=1024x1024 tags=[5, 5, 5] pitches=[1024, 1024, 1024]
+DVDE stop=0x0
+DVDE stopped=0x0
+DVDE unload=0x0
+DVDE free_input=0x0
+DVDE free_output=0x0
+DVDE loaded=0x0
+DVDE free=0x0
+OMX deinit=0
+DVDE plane=0 mae=0.469
+DVDE plane=1 mae=0.812
+DVDE plane=2 mae=0.834
+heif test.heic status=0 image=true
+heif test.avif status=-22 image=false
+webp image=true width=128 height=96
+done

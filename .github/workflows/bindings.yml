@@ -1,0 +1,38 @@
+name: Bindings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - crates/tizenforge-sys/**
+      - xtask/**
+      - .github/workflows/bindings.yml
+  pull_request:
+    paths:
+      - crates/tizenforge-sys/**
+      - xtask/**
+      - .github/workflows/bindings.yml
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang libclang-dev
+      - uses: actions/cache@v4
+        with:
+          path: target/tizen/rpm
+          key: tizen-rpm-${{ hashFiles('xtask/tizen.lock') }}
+          restore-keys: tizen-rpm-
+      - name: Fetch the headers of the lock
+        run: cargo xtask fetch
+      - name: Compare the generated bindings
+        run: cargo xtask bindgen --check
+      - name: Build each feature alone
+        run: |
+          # The keys of the Tizen versions have quotes, for example "tizen-7.0".
+          for feature in $(sed -n '/^\[features\]/,/^\[/{s/^"\{0,1\}\([a-z0-9.-]*\)"\{0,1\} = .*/\1/p}' crates/tizenforge-sys/Cargo.toml); do
+            cargo check -p tizenforge-sys --features "$feature"
+          done

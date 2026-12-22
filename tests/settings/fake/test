@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Tests the headless menu against the fake service: fake/test.
+set -euo pipefail
+cd "$(dirname "$0")"
+expert='#picture enter #expert-settings enter'
+
+expect() { # <keys> <text that the last page or a message must have>...
+    local keys=$1 text; shift
+    # shellcheck disable=SC2086
+    text=$(./run $keys)
+    for part in "$@"; do
+        grep -qF -- "$part" <<<"$text" || { printf 'FAIL %s: no %s in\n%s\n' "$keys" "$part" "$text"; exit 1; }
+    done
+    echo "ok $keys"
+}
+
+expect "$expert #contrast left left" '> Contrast: 48 (0 to 50)'
+expect "$expert #picture-clarity-settings enter #blur-reduction enter" 'This function is not available.' 'Blur Reduction: 10 (0 to 10) (disabled)'
+expect "$expert #picture-clarity-settings enter enter down enter #blur-reduction left" 'Picture Clarity: Custom' '> Blur Reduction: 9 (0 to 10)'
+expect '#connection enter #game-mode-setting enter enter up enter back back #picture enter #picturemode enter' '> Picture Mode: Eco (disabled)'
+expect '#sound enter #sound-expert-settings enter #autovolume enter' '> Auto Volume: On'
+expect '#connection enter #game-mode-setting enter' 'Game Picture Expert > (disabled)'
+expect '#connection enter #game-mode-setting enter enter up enter #game-picture-expert' '> Game Picture Expert >'
+expect '#system enter #self-diagnosis-reset enter' 'Only the Samsung menu has "Reset".'
+expect '#none' '#none is not on this page.'
+[ "$(./run '#broadcasting' enter | grep -c 'Auto Tuning')" = 1 ] || { echo 'FAIL: Auto Tuning is there twice'; exit 1; }
+./run walk | tail -1
+python3 ../items.py --check

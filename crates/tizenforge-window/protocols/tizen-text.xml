@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="tizen_text">
+  <copyright>
+    Copyright © 2012, 2013 Intel Corporation
+    Copyright © 2015-2023 Samsung Electronics co., Ltd.
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+  </copyright>
+
+  <!-- The order and the signatures of the messages come from the wl_interface tables of /usr/lib/libtext-client.so.0 of a Samsung S90C with Tizen 7. -->
+
+  <interface name="wl_text_input" version="1">
+    <request name="destroy" type="destructor"/>
+    <request name="activate">
+      <arg name="seat" type="object" interface="wl_seat"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+    <request name="deactivate">
+      <arg name="seat" type="object" interface="wl_seat"/>
+    </request>
+    <request name="show_input_panel"/>
+    <request name="hide_input_panel"/>
+    <request name="reset"/>
+    <request name="set_content_type">
+      <arg name="hint" type="uint"/>
+      <arg name="purpose" type="uint"/>
+    </request>
+    <request name="set_cursor_rectangle">
+      <arg name="x" type="int"/>
+      <arg name="y" type="int"/>
+      <arg name="width" type="int"/>
+      <arg name="height" type="int"/>
+    </request>
+    <request name="set_preferred_language">
+      <arg name="language" type="string"/>
+    </request>
+    <request name="commit_state">
+      <arg name="serial" type="uint"/>
+    </request>
+    <request name="invoke_action">
+      <arg name="button" type="uint"/>
+      <arg name="index" type="uint"/>
+    </request>
+    <request name="set_return_key_type">
+      <arg name="return_key_type" type="uint"/>
+    </request>
+    <request name="set_return_key_disabled">
+      <arg name="disabled" type="uint"/>
+    </request>
+    <request name="set_input_panel_data">
+      <arg name="input_panel_data" type="string"/>
+      <arg name="input_panel_length" type="uint"/>
+    </request>
+    <request name="bidi_direction">
+      <arg name="direction" type="uint"/>
+    </request>
+    <request name="set_cursor_position">
+      <arg name="cursor_position" type="uint"/>
+    </request>
+    <request name="process_input_device_event">
+      <arg name="event_type" type="uint"/>
+      <arg name="event_data" type="string"/>
+      <arg name="event_length" type="uint"/>
+    </request>
+    <request name="filter_key_event">
+      <arg name="serial" type="uint"/>
+      <arg name="time" type="uint"/>
+      <arg name="keyname" type="string"/>
+      <arg name="state" type="uint"/>
+      <arg name="modifiers" type="uint"/>
+      <arg name="dev_name" type="string"/>
+      <arg name="dev_class" type="uint"/>
+      <arg name="dev_subclass" type="uint"/>
+      <arg name="keycode" type="uint"/>
+    </request>
+    <request name="get_hide_permission"/>
+    <request name="set_capital_mode">
+      <arg name="mode" type="uint"/>
+    </request>
+    <request name="prediction_hint">
+      <arg name="text" type="string"/>
+    </request>
+    <request name="set_mime_type">
+      <arg name="type" type="string"/>
+    </request>
+    <request name="set_input_panel_position">
+      <arg name="x" type="uint"/>
+      <arg name="y" type="uint"/>
+    </request>
+    <request name="finalize_content">
+      <arg name="text" type="string"/>
+      <arg name="cursor_position" type="uint"/>
+    </request>
+    <request name="prediction_hint_data">
+      <arg name="key" type="string"/>
+      <arg name="value" type="string"/>
+    </request>
+    <request name="input_panel_enabled">
+      <arg name="enabled" type="uint"/>
+    </request>
+
+    <event name="enter">
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </event>
+    <event name="leave"/>
+    <event name="modifiers_map">
+      <arg name="map" type="array"/>
+    </event>
+    <event name="input_panel_state">
+      <arg name="state" type="uint"/>
+    </event>
+    <event name="preedit_string">
+      <arg name="serial" type="uint"/>
+      <arg name="text" type="string"/>
+      <arg name="commit" type="string"/>
+    </event>
+    <event name="preedit_styling">
+      <arg name="index" type="uint"/>
+      <arg name="length" type="uint"/>
+      <arg name="style" type="uint"/>
+    </event>
+    <event name="preedit_cursor">
+      <arg name="index" type="int"/>
+    </event>
+    <event name="commit_string">
+      <arg name="serial" type="uint"/>
+      <arg name="text" type="string"/>
+    </event>
+    <event name="cursor_position">
+      <arg name="index" type="int"/>
+      <arg name="anchor" type="int"/>
+    </event>
+    <event name="delete_surrounding_text">
+      <arg name="index" type="int"/>
+      <arg name="length" type="uint"/>
+    </event>
+    <event name="keysym">
+      <arg name="serial" type="uint"/>
+      <arg name="time" type="uint"/>
+      <arg name="sym" type="uint"/>
+      <arg name="state" type="uint"/>
+      <arg name="modifiers" type="uint"/>
+    </event>
+    <event name="language">
+      <arg name="serial" type="uint"/>
+      <arg name="language" type="string"/>
+    </event>
+    <event name="text_direction">
+      <arg name="serial" type="uint"/>
+      <arg name="direction" type="uint"/>
+    </event>
+    <event name="selection_region">
+      <arg name="serial" type="uint"/>
+      <arg name="start" type="int"/>
+      <arg name="end" type="int"/>
+    </event>
+    <event name="private_command">
+      <arg name="serial" type="uint"/>
+      <arg name="command" type="string"/>
+    </event>
+    <event name="input_panel_geometry">
+      <arg name="x" type="uint"/>
+      <arg name="y" type="uint"/>
+      <arg name="width" type="uint"/>
+      <arg name="height" type="uint"/>
+    </event>
+    <event name="input_panel_data">
+      <arg name="serial" type="uint"/>
+      <arg name="input_panel_data" type="string"/>
+      <arg name="input_panel_data_length" type="uint"/>
+    </event>
+    <event name="get_selection_text">
+      <arg name="fd" type="fd"/>
+    </event>
+    <event name="get_surrounding_text">
+      <arg name="maxlen_before" type="uint"/>
+      <arg name="maxlen_after" type="uint"/>
+      <arg name="fd" type="fd"/>
+    </event>
+    <event name="filter_key_event_done">
+      <arg name="serial" type="uint"/>
+      <arg name="state" type="uint"/>
+    </event>
+    <event name="hide_permission">
+      <arg name="permission" type="uint"/>
+    </event>
+    <event name="recapture_string">
+      <arg name="serial" type="uint"/>
+      <arg name="index" type="int"/>
+      <arg name="length" type="uint"/>
+      <arg name="preedit" type="string"/>
+      <arg name="preedit_commit" type="string"/>
+      <arg name="commit" type="string"/>
+    </event>
+    <event name="input_panel_event">
+      <arg name="serial" type="uint"/>
+      <arg name="event_type" type="uint"/>
+      <arg name="value" type="uint"/>
+    </event>
+    <event name="commit_content">
+      <arg name="serial" type="uint"/>
+      <arg name="content" type="string"/>
+      <arg name="description" type="string"/>
+      <arg name="mime_types" type="string"/>
+    </event>
+  </interface>
+
+  <interface name="wl_text_input_manager" version="1">
+    <request name="create_text_input">
+      <arg name="id" type="new_id" interface="wl_text_input"/>
+    </request>
+  </interface>
+</protocol>

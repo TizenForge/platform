@@ -1,0 +1,31 @@
+{
+"enabled_if": {
+"blur-reduction judder-reduction auto-motion-plus-led-clear-motion noise-reduction": {"picture-clarity-mode": ["2"], "game-mode-setting-game-mode-auto": ["0"]},
+"20p-white-balance-interval 20p-white-balance-red 20p-white-balance-green 20p-white-balance-blue 20p-white-balance-reset": {"20p-white-balance-mode": ["1"]},
+"colorspace-color colorspace-red colorspace-green colorspace-blue colorspace-reset": {"colorspace-mode": ["3"]},
+"pipsize pipposition pipsoundoutput": {"piponoff": ["1"]},
+"picturemode picture-clarity-settings": {"game-mode-setting-game-mode-auto": ["0"]},
+"virtual-aim-point surround-sound dynamic-black-eq game-motion-plus-setting game-motion-plus hdr-10gaming game-hdr-tone-mapping": {"game-mode-setting-game-mode-auto": ["1", "2"]},
+"hdmi_earc": {"hdmicec": ["1"]},
+"audio-delay": {"simultaneous-optical": ["1"]},
+"adaptive-picture active-voice-amplifier adaptive-sound-plus adaptive-volume": {"intelligent-mode": ["1"]},
+"comfort-mode-settings comfort-mode-duration comfort-mode-level": {"intelligent-mode": ["1"], "adaptive-picture": ["2"]},
+"comfort-mode-start-time comfort-mode-end-time": {"intelligent-mode": ["1"], "comfort-mode-duration": ["1"]},
+"voiceguide_volume voiceguide_speed voiceguide_pitch tv_background_volume": {"voiceguide_on": ["1"]},
+"color-inversion grayscale seecolors-mode": {"highcontrast": ["0"]},
+"highcontrast": {"grayscale": ["0"], "seecolors-mode": ["0"]},
+"subtitlemode subtitlelanguage": {"subtitle-setting": ["1"]},
+"repeat-interval": {"slow-key-repeat": ["1"]},
+"dateset timeset": {"clockmode": ["1"]},
+"timeoffset timezonemode dst-dvb": {"clockmode": ["0"]},
+"gmt": {"clockmode": ["0"], "timezonemode": ["1"]},
+"autotune-wakeuptimer": {"standbyautotune": ["true"]},
+"satcr-version-slot1 satcr-slot-number-slot1 satcr-slot-frequency-slot1": {"satcr-unicable": ["1"]},
+"pos-set-positioner-type pos-set-user-mode pos-set-installer-mode": {"pos-set-positioner": ["1"]}
+},
+"also_sets": {
+"game-mode-setting-game-mode-auto=1": {"uhd-color-hdmi3": "1"},
+"hdmicec=0": {"anynet+(hdmicec)": "0", "hdmi_earc": "0"},
+"hdmicec=1": {"anynet+(hdmicec)": "1"}
+}
+}

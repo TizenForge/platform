@@ -1,0 +1,86 @@
+export struct Row {
+    group: string,
+    name: string,
+    // 0 waits, 1 runs, 2 passed, 3 skipped, 4 failed.
+    state: int,
+    line: string,
+}
+
+export component App inherits Window {
+    width: 1920px;
+    height: 1080px;
+    // The players show the video in the transparent part.
+    background: transparent;
+    in property <[Row]> rows;
+    in property <int> current;
+    in property <string> summary: "starting";
+    callback quit();
+    callback key(string);
+    forward-focus: scope;
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 1120px;
+        height: 1080px;
+        background: #101820e8;
+        VerticalLayout {
+            padding: 32px;
+            spacing: 12px;
+            Text {
+                text: "TizenForge checks";
+                font-size: 44px;
+                color: white;
+            }
+            Text {
+                text: summary;
+                font-size: 28px;
+                color: #c8d0da;
+            }
+            Flickable {
+                content-height: rows.length * 36px;
+                content-y: min(0px, max(self.height - self.content-height, 400px - current * 36px));
+                for row[index] in rows: Rectangle {
+                    x: 0px;
+                    y: index * 36px;
+                    width: parent.width;
+                    height: 36px;
+                    background: index == current ? #ffffff18 : transparent;
+                    HorizontalLayout {
+                        spacing: 16px;
+                        Text {
+                            width: 80px;
+                            font-size: 24px;
+                            text: row.state == 0 ? "" : row.state == 1 ? "runs" : row.state == 2 ? "ok" : row.state == 3 ? "skip" : "FAIL";
+                            color: row.state == 2 ? #6fcf7f : row.state == 4 ? #ff6b6b : #c8d0da;
+                        }
+                        Text {
+                            width: 420px;
+                            font-size: 24px;
+                            text: row.group + ": " + row.name;
+                            color: white;
+                            overflow: elide;
+                        }
+                        Text {
+                            font-size: 20px;
+                            text: row.line;
+                            color: #a0aab4;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.quit();
+                return accept;
+            }
+            root.key(event.text);
+            reject
+        }
+    }
+}
