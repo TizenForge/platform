@@ -79,6 +79,9 @@ impl Context {
             8,
             egl::ALPHA_SIZE,
             wanted.alpha_size,
+            // FemtoVG fills concave shapes and text above 92 px through the stencil. Without it they become solid boxes.
+            egl::STENCIL_SIZE,
+            8,
             egl::RENDERABLE_TYPE,
             renderable,
             egl::NONE,

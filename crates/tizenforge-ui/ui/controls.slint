@@ -1,0 +1,264 @@
+import { Theme } from "theme.slint";
+import { Check, Chevron } from "marks.slint";
+
+// The logo of an app on its color, or the first letter of its name.
+export struct Picture {
+    logo: image,
+    has-logo: bool,
+    // The logo is a picture up to its edge.
+    whole: bool,
+    face: color,
+    letter: string,
+}
+
+export component Label inherits Text {
+    vertical-alignment: center;
+    font-family: Theme.font;
+    font-size: Theme.body;
+    color: Theme.text;
+}
+
+// A line of text with its baseline at `baseline`.
+export component Line inherits Text {
+    in property <length> baseline;
+    y: self.baseline - self.font-size * 0.8;
+    height: self.font-size * 1.4;
+    vertical-alignment: top;
+    font-family: Theme.font;
+    font-size: Theme.body;
+    color: Theme.text;
+}
+
+// A view that fades in and out.
+export component Layer {
+    in property <bool> shown;
+    in property <duration> time: Theme.slide;
+    out property <float> o: root.shown ? 1 : 0;
+    animate o { duration: root.time; easing: ease-out; }
+    width: 100%;
+    height: 100%;
+    opacity: root.o;
+    visible: root.o > 0.01;
+    @children
+}
+
+// The dark ground behind an open menu or panel.
+export component Scrim inherits Rectangle {
+    background: Theme.scrim;
+}
+
+export component Switch {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    // The switch is on a selected row.
+    in property <bool> focused;
+    width: 58px;
+    height: 32px;
+    opacity: root.enabled ? 1 : 0.45;
+    Rectangle {
+        border-radius: 16px;
+        background: root.focused ? (root.checked ? Theme.ink : Theme.ink.with-alpha(0.4)) : (root.checked ? Theme.accent : Theme.text.with-alpha(0.3));
+        Rectangle {
+            x: root.checked ? 30px : 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 12px;
+            background: !root.focused && root.checked ? Theme.ink : Theme.focus-fill;
+            animate x { duration: Theme.focus; easing: ease-out; }
+        }
+    }
+}
+
+// The switch of a whole app, with its state in words.
+export component SwitchButton inherits Rectangle {
+    in property <bool> focused;
+    in property <bool> checked: true;
+    in property <string> text: root.checked ? "On" : "Off";
+    // The ground without the focus.
+    in property <brush> ground: Theme.fill;
+    width: 176px;
+    height: 72px;
+    border-radius: self.height / 2;
+    background: root.focused ? Theme.focus-fill : root.ground;
+    animate background { duration: Theme.focus; easing: ease-out; }
+    Label {
+        x: 32px;
+        text: root.text;
+        font-weight: 600;
+        color: root.focused ? Theme.ink : Theme.text;
+    }
+    Switch {
+        x: root.width - 30px - self.width;
+        checked: root.checked;
+        focused: root.focused;
+    }
+}
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> focused: true;
+    width: max(190px, label.preferred-width + 92px);
+    height: 80px;
+    border-radius: self.height / 2;
+    background: root.focused ? Theme.focus-fill : Theme.fill;
+    animate background { duration: Theme.focus; easing: ease-out; }
+    label := Label {
+        text: root.text;
+        font-weight: 600;
+        color: root.focused ? Theme.ink : Theme.text;
+    }
+}
+
+// A round button for one mark. The mark reads `ink`.
+export component IconButton inherits Rectangle {
+    in property <bool> focused;
+    in property <brush> ground: Theme.fill;
+    out property <color> ink: root.focused ? Theme.ink : Theme.text;
+    width: 72px;
+    height: 72px;
+    border-radius: self.height / 2;
+    background: root.focused ? Theme.focus-fill : root.ground;
+    animate background { duration: Theme.focus; easing: ease-out; }
+    @children
+}
+
+// A key of the remote. An empty text gives the arrows left and right.
+export component KeyCap inherits Rectangle {
+    in property <string> text;
+    width: root.text == "" ? 60px : name.preferred-width + 24px;
+    height: 34px;
+    border-radius: 9px;
+    border-width: 2px;
+    border-color: Theme.text;
+    name := Label {
+        text: root.text;
+        font-size: Theme.small;
+        font-weight: 600;
+    }
+    if root.text == "": Chevron {
+        x: 8px;
+        width: 18px;
+        height: 18px;
+        transform-rotation: 180deg;
+    }
+    if root.text == "": Chevron {
+        x: 34px;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+// A key and what it does.
+export component KeyHint inherits HorizontalLayout {
+    in property <string> key;
+    in property <string> text;
+    height: 34px;
+    spacing: 12px;
+    alignment: start;
+    KeyCap { text: root.key; }
+    Label {
+        text: root.text;
+        font-size: Theme.note;
+        color: Theme.soft;
+    }
+}
+
+// A row of a menu or of a settings panel.
+export component MenuRow inherits Rectangle {
+    in property <string> text;
+    in property <string> note;
+    in property <bool> focused;
+    in property <bool> enabled: true;
+    // The row has the present choice.
+    in property <bool> checked;
+    height: Theme.menu-row;
+    border-radius: Theme.radius;
+    background: root.focused ? Theme.focus-fill : transparent;
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 20px;
+        Label {
+            horizontal-stretch: 1;
+            text: root.text;
+            overflow: elide;
+            font-weight: root.focused ? 600 : 400;
+            color: root.focused ? Theme.ink : root.enabled ? Theme.text : Theme.text.with-alpha(0.5);
+        }
+        if root.note != "": Label {
+            text: root.note;
+            font-size: Theme.note;
+            color: root.focused ? Theme.ink-soft : Theme.soft;
+        }
+        if root.checked: VerticalLayout {
+            alignment: center;
+            Check { ink: root.focused ? Theme.ink : Theme.accent; }
+        }
+        @children
+    }
+}
+
+// A word in a small frame, for example `Root`.
+export component Tag inherits Rectangle {
+    in property <string> text;
+    in property <bool> focused;
+    width: label.preferred-width + 28px;
+    height: 34px;
+    border-radius: self.height / 2;
+    border-width: 2px;
+    border-color: root.focused ? Theme.ink.with-alpha(0.35) : Theme.text.with-alpha(0.3);
+    label := Label {
+        text: root.text;
+        font-size: Theme.small;
+        color: root.focused ? Theme.ink-soft : Theme.soft;
+    }
+}
+
+export component Badge inherits Rectangle {
+    in property <Picture> data;
+    in property <length> size: 56px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size * 0.24;
+    background: root.data.face;
+    clip: true;
+    if root.data.has-logo: Image {
+        width: root.data.whole ? 100% : 68%;
+        height: self.width;
+        source: root.data.logo;
+        image-fit: contain;
+        image-rendering: smooth;
+    }
+    if !root.data.has-logo: Label {
+        text: root.data.letter;
+        font-size: root.size * 0.46;
+        font-weight: 600;
+    }
+}
+
+// A text field, which has the focus from its start. A return calls `accepted`.
+export component Field inherits Rectangle {
+    in-out property <string> text;
+    callback accepted(string);
+    height: Theme.row;
+    border-radius: Theme.radius;
+    background: Theme.fill;
+    border-width: 4px;
+    border-color: Theme.focus-fill;
+    TextInput {
+        x: 28px;
+        width: parent.width - 56px;
+        text <=> root.text;
+        font-family: Theme.font;
+        font-size: Theme.body;
+        color: Theme.text;
+        single-line: true;
+        vertical-alignment: center;
+        accepted => { root.accepted(self.text); }
+        init => {
+            // Slint limits the offset to the end of the text.
+            self.set-selection-offsets(1000000, 1000000);
+            self.focus();
+        }
+    }
+}

@@ -1,0 +1,45 @@
+// The colors, sizes and times of all controls. An app can set each value, for example in the `init` of its window.
+export global Theme {
+    in-out property <color> back: #0d0f13;
+    in-out property <color> panel: #1b1f27;
+    in-out property <color> text: #ffffff;
+    // A longer text.
+    in-out property <color> soft: #c3c8d1;
+    // A small label.
+    in-out property <color> dim: #a3a9b5;
+    // The fill of the most important thing on a screen. Text on it has the color `ink`.
+    in-out property <color> brand: #ff591a;
+    // Marks, lines and text of the brand on a dark ground.
+    in-out property <color> accent: #ff753a;
+    // Online and allowed.
+    in-out property <color> info: #9cc3ff;
+    // The selected control is white, and its text is dark.
+    in-out property <color> focus-fill: #ffffff;
+    in-out property <color> ink: #0d0f13;
+    in-out property <color> ink-soft: #0d0f13c0;
+    // A control without the focus, a thin line and the ground behind an open menu.
+    in-out property <color> fill: #ffffff1f;
+    in-out property <color> line: #ffffff1f;
+    in-out property <color> scrim: #000000a8;
+
+    in-out property <string> font: "Lexend Deca";
+    in-out property <string> code-font: "JetBrains Mono";
+    in-out property <length> small: 20px;
+    in-out property <length> note: 24px;
+    in-out property <length> body: 28px;
+    in-out property <length> lead: 34px;
+    in-out property <length> title: 44px;
+
+    // The free space at the left and the right of a 1920 px screen.
+    in-out property <length> margin: 96px;
+    in-out property <length> row: 84px;
+    in-out property <length> row-pitch: 92px;
+    in-out property <length> menu-row: 68px;
+    in-out property <length> menu-pitch: 76px;
+    in-out property <length> radius: 20px;
+    in-out property <length> panel-radius: 28px;
+
+    in-out property <duration> focus: 160ms;
+    in-out property <duration> scroll: 220ms;
+    in-out property <duration> slide: 240ms;
+}

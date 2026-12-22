@@ -1,31 +1,13 @@
-global Look {
-    out property <string> font: "Lexend Deca";
-    out property <color> ink: #0b0d11;
-    out property <color> soft: #c3c8d1;
-    out property <color> wall: #ff753a;
-    out property <duration> focus: 160ms;
-    out property <duration> slide: 240ms;
-}
+import { Theme, KeyHint, Button, Label } from "@tizenforge";
 
 component Answers inherits HorizontalLayout {
     in property <[string]> labels;
     in property <int> index;
     alignment: start;
     spacing: 16px;
-    for label[i] in root.labels: Rectangle {
-        property <bool> focused: i == root.index;
-        height: 84px;
-        width: max(190px, text.preferred-width + 92px);
-        border-radius: 42px;
-        background: self.focused ? white : #ffffff1a;
-        animate background { duration: Look.focus; easing: ease-out; }
-        text := Text {
-            text: label;
-            font-family: Look.font;
-            font-size: 28px;
-            font-weight: 600;
-            color: parent.focused ? Look.ink : white;
-        }
+    for label[i] in root.labels: Button {
+        text: label;
+        focused: i == root.index;
     }
 }
 
@@ -44,71 +26,60 @@ component Words inherits Rectangle {
     private property <string> line: " asks · " + root.detail;
     private property <bool> long: root.caller != "" && root.detail != "" && c.width + full.preferred-width > root.width;
     private property <length> top: root.long ? -11px : 4px;
-    a := Text {
+    a := Label {
         x: 0;
         y: root.top;
         text: root.before;
-        font-family: Look.font;
         font-size: 40px;
         font-weight: 600;
-        color: white;
     }
-    n := Text {
+    n := Label {
         x: root.start;
         y: root.top;
         width: min(self.preferred-width, max(0px, root.width - root.start - z.preferred-width));
         text: root.name;
         overflow: elide;
-        font-family: Look.font;
         font-size: 40px;
         font-weight: 600;
-        color: white;
     }
-    z := Text {
+    z := Label {
         x: root.start + n.width;
         y: root.top;
         text: root.after;
-        font-family: Look.font;
         font-size: 40px;
         font-weight: 600;
-        color: white;
     }
-    c := Text {
+    c := Label {
         x: 0;
         y: root.top + 60px;
         width: root.caller == "" ? 0px : min(self.preferred-width, root.width * 0.4);
         text: root.caller;
         overflow: elide;
-        font-family: Look.font;
-        font-size: 24px;
-        color: white;
+        font-size: Theme.note;
     }
     // This text only measures the line.
-    full := Text {
+    full := Label {
         visible: false;
         text: root.line;
-        font-family: Look.font;
-        font-size: 24px;
+        font-size: Theme.note;
     }
-    Text {
+    Label {
         x: c.width;
         y: root.top + 60px;
         width: root.width - c.width;
         text: root.caller == "" ? root.detail : root.long || root.detail == "" ? " asks" : root.line;
         overflow: elide;
-        font-family: Look.font;
-        font-size: 24px;
-        color: Look.soft;
+        font-size: Theme.note;
+        color: Theme.soft;
     }
-    if root.long: Text {
+    if root.long: Label {
         x: 0;
         y: root.top + 92px;
         width: root.width;
         text: root.detail;
         overflow: elide;
-        font-family: Look.font;
-        font-size: 24px;
-        color: Look.soft;
+        font-size: Theme.note;
+        color: Theme.soft;
     }
 }
 
@@ -116,7 +87,7 @@ export component DialogWindow inherits Window {
     // 0 the letter, 1 the logo, 2 a clock
     in property <int> sign;
     in property <image> logo;
-    in property <color> face: #2b2e35;
+    in property <color> face: Theme.fill;
     // The logo is a picture up to its edge.
     in property <bool> whole;
     in property <string> letter;
@@ -137,7 +108,7 @@ export component DialogWindow inherits Window {
 
     private property <bool> open;
     private property <float> o: root.open ? 1 : 0;
-    animate o { duration: Look.slide; easing: ease-out; }
+    animate o { duration: Theme.slide; easing: ease-out; }
     private property <length> wall-x: 992px;
 
     background: transparent;
@@ -159,17 +130,17 @@ export component DialogWindow inherits Window {
         opacity: root.o;
         border-radius: 44px;
         clip: true;
-        background: #14171d;
+        background: root.wall ? Theme.back : Theme.panel;
         if root.wall: Rectangle {
             Rectangle {
                 x: root.wall-x;
                 width: parent.width - self.x;
-                background: #1a212d;
+                background: Theme.panel;
             }
             Rectangle {
                 x: root.wall-x - 3px;
                 width: 6px;
-                background: Look.wall;
+                background: Theme.accent;
             }
             Rectangle {
                 x: root.wall-x - 9px;
@@ -177,7 +148,7 @@ export component DialogWindow inherits Window {
                 width: 12px;
                 height: 56px;
                 border-radius: 4px;
-                background: Look.wall;
+                background: Theme.accent;
             }
             for i in 6: Rectangle {
                 x: root.wall-x - 30px - i * 22px;
@@ -185,10 +156,10 @@ export component DialogWindow inherits Window {
                 width: 8px;
                 height: 8px;
                 border-radius: 4px;
-                background: Look.wall;
+                background: Theme.accent;
                 opacity: 1 - i / 6;
             }
-            Text {
+            Label {
                 x: root.wall-x + 40px;
                 y: 38px;
                 width: 336px;
@@ -196,40 +167,19 @@ export component DialogWindow inherits Window {
                 vertical-alignment: center;
                 text: root.note;
                 wrap: word-wrap;
-                font-family: Look.font;
-                font-size: 22px;
-                color: Look.soft;
+                font-size: Theme.note;
+                color: Theme.soft;
             }
-            Rectangle {
+            KeyHint {
                 x: root.wall-x + 40px;
-                y: 196px;
-                width: 76px;
-                height: 36px;
-                border-radius: 8px;
-                border-width: 2px;
-                border-color: white;
-                Text {
-                    text: "Back";
-                    font-family: Look.font;
-                    font-size: 20px;
-                    font-weight: 600;
-                    color: white;
-                }
-            }
-            Text {
-                x: root.wall-x + 132px;
-                y: 196px;
-                height: 36px;
-                vertical-alignment: center;
+                y: 200px;
+                key: "Back";
                 text: root.back;
-                font-family: Look.font;
-                font-size: 24px;
-                color: Look.soft;
             }
             Answers {
                 x: 36px;
-                y: 176px;
-                height: 84px;
+                y: 178px;
+                height: 80px;
                 labels: root.answers;
                 index: root.index;
             }
@@ -252,12 +202,10 @@ export component DialogWindow inherits Window {
                     image-fit: contain;
                     image-rendering: smooth;
                 }
-                if root.sign == 0: Text {
+                if root.sign == 0: Label {
                     text: root.letter;
-                    font-family: Look.font;
                     font-size: 52px;
                     font-weight: 600;
-                    color: white;
                 }
                 if root.sign == 2: Path {
                     width: 64px;
@@ -292,7 +240,7 @@ export component DialogWindow inherits Window {
         Rectangle {
             border-radius: 44px;
             border-width: 1px;
-            border-color: #ffffff1f;
+            border-color: Theme.line;
         }
     }
 

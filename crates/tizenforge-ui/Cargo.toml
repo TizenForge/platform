@@ -1,0 +1,14 @@
+[package]
+name = "tizenforge-ui"
+description = "A theme and controls in Slint for apps on Samsung Tizen TVs"
+categories = ["gui"]
+keywords = ["tizen", "samsung", "tv", "slint", "theme"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
