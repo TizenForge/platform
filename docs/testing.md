@@ -110,6 +110,20 @@ tests/settings/probe open auto-power-off
 
 The input `loader` of the flake follows its nixpkgs revision.
 
+### Programs without a package
+
+To measure a library before you have an app, start a test program with `unsigned <command>` in an SSH session. The [README of sshd](https://github.com/TizenForge/sshd#tools) describes it. Build the program with `tv-cc -pie`, because the loader refuses a program with a fixed address with `Exec format error`.
+
+### Keys and keyboards
+
+`tizenforge run --keys` sends only the most important keys. For another key, write its events to an input device as root. Find the device by its name in `/proc/bus/input/devices`, because the number can change. On the S90C, `wt61p807 rc device` is the remote.
+
+The kernel drops a key that the device does not have, and it gives no error. The line `B: KEY=` of the device shows its keys. For example, the remote and `Remote-Input(Keyboard)` have no letters, so W does not reach the app. To test a keyboard, create a device with all keys through `/dev/uinput`. The window of an app got the letters, the arrows and Enter of such a device.
+
+### A forced stop
+
+`app_launcher -t <app ID>` asks the app to stop, and the app gets `Event::Terminate`. `app_launcher -k <app ID>` ends it with `SIGKILL`, and the app gets no event. Test both. An app that saves its settings only at the exit loses them with `-k`.
+
 ## TV target and float ABI
 
 The TV has only `/lib/ld-linux.so.3`, and all its libraries (libc, libm, libEGL, libGLESv2, libwayland-client, libcurl) have the ELF flags `0x05000200`, that is, the soft-float ABI. Thus the crates build for `armv5te-unknown-linux-gnueabi` with `-C target-cpu=cortex-a15 -C target-feature=-soft-float`. This gives VFPv4 and NEON code that passes floats in core registers. The link is for glibc 2.24 with the toolchain of loader.

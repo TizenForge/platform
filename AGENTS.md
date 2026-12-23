@@ -6,4 +6,6 @@ While you change code, use the dev shell. `nix build` builds the crates and the 
 - A test that needs the libraries of a TV has `#[ignore = "needs the TV firmware"]`.
 - Fix all clippy warnings. A function that needs a privilege names it in its documentation.
 
+To press other keys, to test a keyboard or to run a program without a package on the TV, read [Tests on the TV](docs/testing.md#tests-on-the-tv).
+
 To test a change in an app, use the ignored file `.cargo/config.toml` of [Test a local change](README.md#test-a-local-change). Do not change the dependencies of the app to a path.

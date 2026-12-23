@@ -2,7 +2,7 @@
 
 ## Tests on a TV
 
-- Test a real USB or Bluetooth keyboard with a Slint app that has a `TextInput`. Keys that a test writes to `/dev/input/event10` did not reach the window of the app.
+- Test a real USB or Bluetooth keyboard with a Slint app that has a `TextInput`. A virtual keyboard of `/dev/uinput` reached the window of a GLES app. [testing.md](testing.md#keys-and-keyboards) describes the test.
 - Plug and unplug an HDMI device while an app has `Inputs::watch`, and check that `SystemEvent::InputsChanged` comes. Check also that the entry of the device in `Cec::devices` comes and goes.
 - Connect a USB and a Bluetooth gamepad, and feel the rumble. The tests used a virtual DualShock 4 of `/dev/uhid` with the kernel driver `sony`. [gamepad.md](gamepad.md) has the results. Check also the button numbers of `ServiceInput` with a pad of another maker.
 - Play a video with Filmmaker Mode Auto on, and record what the TV shows. Measure the latency of `LowLatency::VIDEO | LowLatency::GAME` with a camera.
