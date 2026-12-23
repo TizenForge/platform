@@ -10,11 +10,24 @@ const OPERATION_MAIN: &CStr = c"http://tizen.org/appcontrol/operation/main";
 const HOME_KEY: &CStr = c"db/appfw/home_appid";
 const SMART_HUB_AUTO_START_KEY: &CStr = c"db/menu/smart_hub/ontvsetting/auto_start";
 const COLD_BOOT_KEY: &CStr = c"db/appfw/is_root_cold_boot";
-// With 1, launch_root_app.sh starts a non-web Home about 1 s into the boot, and the .NET host dies before Main.
+// With 1, launch_root_app.sh starts the Home app about 1 s into the boot. Samsung Home needs this start, and the .NET host
+// dies before Main in it.
+const COLD_BOOT_SAMSUNG: c_int = 1;
 const COLD_BOOT_LATE: c_int = 2;
 
 /// The Home app of the TV: the app that the boot and the Home key start.
 pub struct HomeApp;
+
+fn cold_boot(application_id: &str) -> c_int {
+    if application_id == HomeApp::SAMSUNG { COLD_BOOT_SAMSUNG } else { COLD_BOOT_LATE }
+}
+
+fn read_int(key: &CStr) -> Result<c_int> {
+    let mut value = 0;
+    // SAFETY: the key is a valid C string, and the value is valid for the write.
+    unsafe { vconf::vconf_get_int(key.as_ptr(), &mut value) }?.code()?;
+    Ok(value)
+}
 
 impl HomeApp {
     /// Samsung's Home.
@@ -79,15 +92,26 @@ impl HomeApp {
         let id = CString::new(application_id)?;
         // SAFETY: the key and the ID are valid C strings, and vconf copies the value.
         unsafe { vconf::vconf_set_str(HOME_KEY.as_ptr(), id.as_ptr()) }?.code()?;
-        let own = application_id != Self::SAMSUNG;
+        // With 0, the TV opens live TV at its start.
         // SAFETY: the key is a static C string.
-        unsafe { vconf::vconf_set_int(SMART_HUB_AUTO_START_KEY.as_ptr(), own.into()) }?.code()?;
+        unsafe { vconf::vconf_set_int(SMART_HUB_AUTO_START_KEY.as_ptr(), 1) }?.code()?;
         // The change of the Home app sets this key from the app type, so it comes last.
-        if own {
-            // SAFETY: the key is a static C string.
-            unsafe { vconf::vconf_set_int(COLD_BOOT_KEY.as_ptr(), COLD_BOOT_LATE) }?.code()?;
+        // SAFETY: the key is a static C string.
+        unsafe { vconf::vconf_set_int(COLD_BOOT_KEY.as_ptr(), cold_boot(application_id)) }?.code()
+    }
+
+    /// Gives whether the three boot keys select the app with this ID, as [`HomeApp::set_boot_keys`] writes them.
+    pub fn boots_to(application_id: &str) -> Result<bool> {
+        // SAFETY: the key is a static C string.
+        let value = unsafe { vconf::vconf_get_str(HOME_KEY.as_ptr()) }?.value;
+        if value.is_null() {
+            return Err(message(crate::ErrorKind::NoData, "the TV has no boot Home app"));
         }
-        Ok(())
+        // SAFETY: the value is not null, and vconf gives a C string.
+        let same = unsafe { CStr::from_ptr(value) }.to_bytes() == application_id.as_bytes();
+        // SAFETY: vconf_get_str gives a copy from malloc that the caller frees, and nothing uses it after this.
+        unsafe { libc::free(value.cast()) };
+        Ok(same && read_int(SMART_HUB_AUTO_START_KEY)? == 1 && read_int(COLD_BOOT_KEY)? == cold_boot(application_id))
     }
 
     /// Makes an installed app the Home app and the Home key target. [`HomeApp::SAMSUNG`] gives back Samsung's Home.
