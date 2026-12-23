@@ -9,6 +9,7 @@ The platform gives the app these properties:
 - The window is fullscreen with 1920 × 1080 pixels.
 - The remote keys come as Slint key events: the arrow keys, `Return` for OK, `Escape` for Back, `Backspace`, the digits and `-`. The other keys of the remote, for example the color keys and the media keys, come as one character of the private use plane 15: U+F0000 plus the key code. `slint_key` gives the Slint text of a key code.
 - The arrow keys repeat while they are down, as `KeyPressRepeated`.
+- The first frame comes after the app calls `show`. An app can run the event loop first and call `show` when its first frame is complete. The app or splash behind it stays visible until then.
 - A launch request or a resume request brings the window to the front. `Event::Pause` stops ordinary frames. A compositor redraw request still draws one frame, even if an earlier frame callback is pending. Tizen waits for this buffer before sending `Event::Resume`. `Terminate` and `slint::quit_event_loop` end the event loop.
 - `on_app_event` gives the app the events of `Application::wait`, for example `AppControl`, `RaiseRequested`, `Pause`, `Terminate`, the messages and the player events. The window events go to Slint.
 - `TvWindowAccessor::with_tv_window` gives the TV `Window` of a Slint window, as `WinitWindowAccessor` does for winit. An app uses it for `Window::grab_keys` and `Window::resource_id`.

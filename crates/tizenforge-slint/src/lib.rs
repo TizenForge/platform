@@ -154,6 +154,8 @@ struct Adapter {
     tv_window: Rc<Window>,
     renderer: FemtoVGRenderer,
     redraw: Cell<bool>,
+    /// The app called `show`. Before that, a frame can be incomplete, and the TV would show it.
+    shown: Cell<bool>,
     input: Input,
 }
 
@@ -179,6 +181,7 @@ impl WindowAdapter for Adapter {
     fn set_visible(&self, visible: bool) -> std::result::Result<(), PlatformError> {
         if visible {
             self.window.dispatch_event(WindowEvent::Resized { size: self.size().to_logical(1.0) });
+            self.shown.set(true);
             self.redraw.set(true);
         }
         Ok(())
@@ -241,6 +244,7 @@ impl View {
             tv_window: window.clone(),
             renderer,
             redraw: Cell::new(true),
+            shown: Cell::new(false),
             input: Input::new(window.clone()),
         });
         Ok(View { adapter, window, present, paused: false, redraw_requested: Cell::new(false) })
@@ -277,7 +281,7 @@ impl View {
     fn timeout(&self, idle: Duration) -> Duration {
         if self.paused {
             Duration::from_secs(1)
-        } else if self.adapter.redraw.get() {
+        } else if self.adapter.redraw.get() && self.adapter.shown.get() {
             if self.can_draw() { Duration::ZERO } else { Duration::from_millis(16) }
         } else {
             idle
@@ -290,6 +294,9 @@ impl View {
 
     fn draw(&self, stats: &mut Stats, started: Instant) -> std::result::Result<(), PlatformError> {
         stats.frame_done(&self.window);
+        if !self.adapter.shown.get() {
+            return Ok(());
+        }
         if self.redraw_requested.replace(false) || (self.adapter.redraw.get() && !self.paused && self.can_draw()) {
             self.adapter.redraw.set(false);
             let start = Instant::now();
