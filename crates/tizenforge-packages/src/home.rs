@@ -71,15 +71,11 @@ impl HomeApp {
         Ok(value.value != 0)
     }
 
-    /// Makes an installed app the Home app. [`HomeApp::SAMSUNG`] gives back Samsung's Home. The TV starts the new
-    /// Home at the next boot or press of the Home key.
-    ///
-    /// Needs the platform privilege `systemsettings.admin`, as [`HomeApp::set_operation`] does.
-    pub fn set(application_id: &str) -> Result<()> {
-        if ApplicationManager::installed_application(application_id)?.is_none() {
-            return Err(message(crate::ErrorKind::NotFound, format!("{application_id} is not installed")));
-        }
-        Self::set_operation(application_id)?;
+    /// Writes the three boot keys that select the Home app at the next boot: the Home app ID, the autostart flag
+    /// and the cold boot key. The owner user can write these keys, so this needs no root and no SDK user. It does
+    /// not change the operation default, so the Home key still opens the old app until [`HomeApp::set_operation`]
+    /// runs with root. The caller checks that the app is installed.
+    pub fn set_boot_keys(application_id: &str) -> Result<()> {
         let id = CString::new(application_id)?;
         // SAFETY: the key and the ID are valid C strings, and vconf copies the value.
         unsafe { vconf::vconf_set_str(HOME_KEY.as_ptr(), id.as_ptr()) }?.code()?;
@@ -92,5 +88,18 @@ impl HomeApp {
             unsafe { vconf::vconf_set_int(COLD_BOOT_KEY.as_ptr(), COLD_BOOT_LATE) }?.code()?;
         }
         Ok(())
+    }
+
+    /// Makes an installed app the Home app and the Home key target. [`HomeApp::SAMSUNG`] gives back Samsung's Home.
+    /// The TV starts the new Home at the next boot or press of the Home key.
+    ///
+    /// Needs the platform privilege `systemsettings.admin`, as [`HomeApp::set_operation`] does. Without root, use
+    /// [`HomeApp::set_boot_keys`] for the boot change and run `set_operation` later with root for the Home key.
+    pub fn set(application_id: &str) -> Result<()> {
+        if ApplicationManager::installed_application(application_id)?.is_none() {
+            return Err(message(crate::ErrorKind::NotFound, format!("{application_id} is not installed")));
+        }
+        Self::set_operation(application_id)?;
+        Self::set_boot_keys(application_id)
     }
 }
