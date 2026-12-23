@@ -63,3 +63,22 @@ The platform derives the other boot keys from these values:
 `tizenforge-home-control` does not write `startup_appid` or `booting_appid_backup`. The platform changes them after the Home and autostart change. After the write, `tizenforge-home-control` checks that `is_root_cold_boot` is 2 for a custom Home app.
 
 The TV still starts `org.tizen.tv-viewer`, `com.samsung.tv.csfs` and `com.samsung.tv.home.sidebar`; the state does not disable or remove them. The redirect changes the Home app and autostart values only. If the launcher is missing or broken, the TV services and `sdbd` still start, but the Home screen can fail to open.
+
+## Default Home app without root
+
+An app with a public certificate cannot set the app of the Home key. The only gate is the privilege `systemsettings.admin`, which has the level platform in `usr/share/privilege-manager/.privilege.db`. On 2026-12-19 the S90C did not install `tests/checks` with this privilege: "Current certificate signature level = public", "Use at least platform signatured certificate".
+
+On 2026-12-23 a test on the S90C tried each write path with the label `User::Pkg` of an app:
+
+| Path | Result |
+| --- | --- |
+| `app_control_set_defapp`, `app_operation_set_current_app` | -13 from amd |
+| `aul_set_default_app_by_operation`, which sends the amd command 63 directly | -8 (`AUL_R_EILLACC`) for each bundle, so amd refuses before it reads the bundle |
+| `aul_svc_set_defapp`, `aul_svc_set_defapp_for_uid` | 0, but no database file changes |
+| A direct SQLite write to the appsvc database of the user | "attempt to write a readonly database", because of the SMACK label `User::Home` |
+| The vconf keys `home_appid`, `auto_start` and `is_root_cold_boot` | Writable, but they control only the boot. The check `State::matches` in `tizenforge-system-home` fails, so the set rolls back |
+| The parser plugin `libroot-app-parser.so` at the installation of a package | `PKGMGR_PARSER_PLUGIN_INSTALL` does nothing. Only the uninstall clears the key, when the removed app was the Home app |
+
+The test then used root to add a cynara rule that grants `systemsettings.admin` to the label of SSH (User). The certificate stayed public. After this, `app_operation_set_current_app` and `aul_set_default_app_by_operation` returned 0, the database changed, and the getter gave the new Home app. The test then restored `com.samsung.tv.csfs` and removed its cynara rules.
+
+A package that declares this privilege thus needs a distributor certificate with the level platform, which Samsung issues. With it, the package needs no root and no SDB. A redirect that opens another app after the Home key opens Samsung Home does not set the default.
