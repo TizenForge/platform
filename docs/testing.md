@@ -79,7 +79,7 @@ To run only some groups, write their names to the file `only` in the data folder
 ```sh
 tizenforge install result-tests/checks/*.tpk
 tizenforge run --root --installed org.example.checks --seconds 1
-tizenforge exec --root 'echo Web > /home/owner/apps_rw/org.example.checks/data/only'
+tizenforge exec 'echo Web > /home/owner/apps_rw/org.example.checks/data/only'
 tizenforge run --root --installed org.example.checks --seconds 60
 ```
 

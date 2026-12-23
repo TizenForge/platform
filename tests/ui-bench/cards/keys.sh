@@ -25,6 +25,6 @@ preview() {
     local name=${out##*/}.png
     sleep "${PREVIEW_DELAY:-0}"
     remote "XDG_RUNTIME_DIR=/run WAYLAND_DISPLAY=wayland-0 enlightenment_info -dump_screen -p /tmp/ -n $name; sleep 2"
-    tizenforge pull --root "/tmp/$name" "$out/shot.png"
+    tizenforge pull "/tmp/$name" "$out/shot.png"
     remote "rm -f /tmp/$name"
 }

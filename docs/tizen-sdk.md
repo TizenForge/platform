@@ -16,12 +16,12 @@ The assemblies and the libraries of the TV are the reference. The other sources 
 
 API level 10 belongs to Tizen 7. The branch `main` of TizenFX has newer members that the TV does not have, so do not use it.
 
-These commands copy one assembly from the TV. `tizenforge pull --root` cannot read from the system partition directly, because it splits the file in its folder:
+These commands copy one assembly from the TV. `tizenforge pull` cannot read from the system partition directly, because it splits the file in its folder:
 
 ```sh
-tizenforge exec --root 'cp /usr/share/dotnet.tizen/framework/Tizen.Network.Connection.dll /tmp/'
-tizenforge pull --root /tmp/Tizen.Network.Connection.dll Tizen.Network.Connection.dll
-tizenforge exec --root 'rm /tmp/Tizen.Network.Connection.dll'
+tizenforge exec 'cp /usr/share/dotnet.tizen/framework/Tizen.Network.Connection.dll /tmp/'
+tizenforge pull /tmp/Tizen.Network.Connection.dll Tizen.Network.Connection.dll
+tizenforge exec 'rm /tmp/Tizen.Network.Connection.dll'
 ```
 
 A native library needs the same steps.
@@ -170,7 +170,7 @@ glibc 2.30 can abort the process when one thread loads a library with thread-loc
 This command makes the list again from the TV:
 
 ```sh
-tizenforge exec --root "find /usr/lib -maxdepth 1 -type f -name '*.so*' | sed 's|.*/||' | LC_ALL=C sort" > docs/tv-libraries.txt
+tizenforge exec "find /usr/lib -maxdepth 1 -type f -name '*.so*' | sed 's|.*/||' | LC_ALL=C sort" > docs/tv-libraries.txt
 ```
 
 ## Add a part
