@@ -50,7 +50,8 @@ The package of the app must have the fonts Lexend Deca Regular and SemiBold, or 
 | `dim` | `#A3A9B5` | Small labels |
 | `brand` | `#FF591A` | The fill of the most important thing on a screen |
 | `accent` | `#FF753A` | Marks, lines and text of the brand on a dark ground |
-| `info` | `#9CC3FF` | Online and allowed |
+| `info` | `#9CC3FF` | Allowed |
+| `good` | `#74DBA3` | Works now, for example a service that runs |
 
 Text on `back` and `panel` has a contrast of more than 6 to 1 in each of these colors. A color must not carry a meaning alone, so give a state a word or a shape too.
 
