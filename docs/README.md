@@ -1,6 +1,6 @@
 # Documentation
 
-The README of each crate is its crate documentation for the users. The pages `tizenforge-<crate>.md` have the details of the large crates. The other pages here are for the work on the repository. The TV session and SDB notes are in [the loader documentation](https://github.com/TizenForge/loader/blob/main/docs).
+The README of each crate is its crate documentation for the users. The pages `tizenforge-<crate>.md` have the details of the large crates. The other pages here are for the work on the repository. The TV root and session notes are in [the root documentation](https://github.com/TizenForge/root/tree/main/docs), and the SDB notes are in [the sdb documentation](https://github.com/TizenForge/sdb/tree/main/docs).
 
 ## Guides and reference
 

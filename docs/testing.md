@@ -16,7 +16,7 @@ The flake reads the crate folders in `crates/` and their manifests. Do not add a
 
 After a change of `tizenforge-dialog`, run `tests/dialog/run <out folder> [icon file]` and look at the pictures of the questions.
 
-The root and SDB crates are in the `loader` workspace under `../loader/crates`. Run their tests, clippy and rustfmt in the loader repository. `tizenforge-root` embeds the payload files from `TIZENFORGE_ROOT_PAYLOAD_DIR`; the dev shell of loader sets this variable.
+The root crates are in the `root` repository under `../root/crates`, and the SDB crate is in `../sdb/crates`. Run their tests, clippy and rustfmt in their repositories. The root crates are tested with `cargo test`. The service and bootstrap crates do not embed a payload.
 
 ### Image formats
 
