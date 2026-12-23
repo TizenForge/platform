@@ -3840,7 +3840,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tizenforge-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -3849,7 +3849,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-dali"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "tizenforge-app",
  "tizenforge-sys",
@@ -3857,7 +3857,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-efl"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "tizenforge-app",
  "tizenforge-sys",
@@ -3865,7 +3865,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-graphics"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "libloading",
@@ -3874,7 +3874,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-image"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontique",
  "glow",
@@ -3888,7 +3888,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-slint"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontique",
  "i-slint-core",
@@ -3901,7 +3901,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-sys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "libloading",
@@ -3909,7 +3909,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-window"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "glow",
  "khronos-egl",
@@ -4048,7 +4048,7 @@ dependencies = [
 
 [[package]]
 name = "ui-bench"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fdeflate",
  "image",
@@ -5246,36 +5246,36 @@ dependencies = [
 
 [[patch.unused]]
 name = "tizenforge-dav1d"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-gamepad"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-http"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-jpeg2000"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-media"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-packages"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-speech"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-system"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-webview"
-version = "0.1.0"
+version = "0.2.0"

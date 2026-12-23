@@ -1,6 +1,6 @@
 [package]
 name = "home-layers"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
 publish = false
@@ -17,8 +17,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 fontique = { version = "0.12", optional = true, default-features = false, features = ["fontconfig-dlopen"] }
-tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
-tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0" }
+tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0" }
 libc = "0.2"
 log = "0.4"
 femtovg = { version = "=0.28.0", optional = true, features = ["swash"], default-features = false }

@@ -1380,7 +1380,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "home-layers"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "femtovg",
  "fontique",
@@ -3875,7 +3875,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tizenforge-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -3884,7 +3884,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-graphics"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "libloading",
@@ -3893,7 +3893,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-sys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "libloading",
@@ -3901,7 +3901,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-window"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "glow",
  "khronos-egl",
@@ -5196,52 +5196,52 @@ dependencies = [
 
 [[patch.unused]]
 name = "tizenforge-dali"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-dav1d"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-efl"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-gamepad"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-http"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-image"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-jpeg2000"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-media"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-packages"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-slint"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-speech"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-system"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-webview"
-version = "0.1.0"
+version = "0.2.0"

@@ -1,6 +1,6 @@
 [package]
 name = "ui-bench"
-version = "0.1.0"
+version = "0.2.0"
 publish = false
 edition = "2024"
 license = "GPL-3.0-only"
@@ -11,15 +11,15 @@ crate-type = ["cdylib"]
 path = "src/lib.rs"
 
 [dependencies]
-tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
-tizenforge-efl = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
-tizenforge-dali = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
-tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
-tizenforge-graphics = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
-tizenforge-image = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true, features = ["slint"] }
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0" }
+tizenforge-efl = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", optional = true }
+tizenforge-dali = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", optional = true }
+tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", optional = true }
+tizenforge-graphics = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", optional = true }
+tizenforge-image = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", optional = true, features = ["slint"] }
 slint = { optional = true, version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
-tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", optional = true }
-tizenforge-sys = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0", features = ["ecore"], optional = true }
+tizenforge-window = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", optional = true }
+tizenforge-sys = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0", features = ["ecore"], optional = true }
 libloading = { version = "0.8", optional = true }
 log = "0.4"
 libc = "0.2"

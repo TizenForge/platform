@@ -33,7 +33,7 @@ The variable `DAMAGE_ROUNDS` sets how many damaged copies of each file the tests
 
 ## Apps
 
-The apps in `templates/` and `tests/` are packages of their own with their own `Cargo.lock`, because loader packs each one from its folder. They take the crates from git with the tag `v0.1.0`. The table `[patch."https://github.com/TizenForge/platform.git"]` of `.cargo/config.toml` gives them the crates of this repository.
+The apps in `templates/` and `tests/` are packages of their own with their own `Cargo.lock`, because loader packs each one from its folder. They take the crates from git with the tag `v0.2.0`. The table `[patch."https://github.com/TizenForge/platform.git"]` of `.cargo/config.toml` gives them the crates of this repository.
 
 Run `nix develop` in the root, and pack an app from its folder with the attribute of the folder:
 

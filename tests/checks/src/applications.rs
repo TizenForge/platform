@@ -221,7 +221,7 @@ fn package(test: &Suite) -> Outcome {
     let own = PackageManager::package(&test.own)?.ok_or(message("this package is not installed"))?;
     ensure!(all.contains(&own), "the list gives other values");
     ensure!(PackageManager::package(MISSING)?.is_none(), "{MISSING} exists");
-    ensure!(own.label == LABEL && own.version == "0.1.0" && own.main_application_id == test.own, "{own:?}");
+    ensure!(own.label == LABEL && own.version == "0.2.0" && own.main_application_id == test.own, "{own:?}");
     ensure!(own.package_type == PackageType::Tpk && own.is_removable && !own.is_preloaded && !own.is_system_package, "{own:?}");
     ensure!(own.root_path.is_dir(), "{own:?}");
     let age = SystemTime::now().duration_since(own.installed_time)?;

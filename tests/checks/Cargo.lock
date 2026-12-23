@@ -484,7 +484,7 @@ dependencies = [
 
 [[package]]
 name = "checks"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "log",
  "mp4",
@@ -4152,7 +4152,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tizenforge-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -4161,7 +4161,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-dav1d"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cc",
  "hwcodec-dav1d-src",
@@ -4169,7 +4169,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-gamepad"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -4179,7 +4179,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-graphics"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "libloading",
@@ -4188,7 +4188,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-http"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "tizenforge-app",
  "tizenforge-sys",
@@ -4196,7 +4196,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-image"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "exr",
  "glow",
@@ -4217,11 +4217,11 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-jpeg2000"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "tizenforge-media"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -4231,7 +4231,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-packages"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -4241,7 +4241,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-slint"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontique",
  "i-slint-core",
@@ -4254,7 +4254,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-speech"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -4264,7 +4264,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-sys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "libloading",
@@ -4272,7 +4272,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-system"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -4283,7 +4283,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-webview"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "tizenforge-app",
@@ -4292,7 +4292,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-window"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "glow",
  "khronos-egl",
@@ -5602,8 +5602,8 @@ dependencies = [
 
 [[patch.unused]]
 name = "tizenforge-dali"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "tizenforge-efl"
-version = "0.1.0"
+version = "0.2.0"

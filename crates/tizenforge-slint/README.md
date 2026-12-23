@@ -6,8 +6,8 @@ The crate needs the input method interface of Slint, which is not stable, so it 
 
 ```toml
 [dependencies]
-tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
-tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.1.0" }
+tizenforge-app = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0" }
+tizenforge-slint = { git = "https://github.com/TizenForge/platform.git", tag = "v0.2.0" }
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
 ```
 
