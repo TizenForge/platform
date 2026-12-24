@@ -569,6 +569,13 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore = "needs the TV firmware"]
+    fn tizen_5_has_this_player_and_not_the_functions_of_the_other_one() {
+        assert!(PacketPlayer::is_available());
+        assert!(!tizenforge_sys::esplusplayer::LIBRARY.has("esplusplayer_set_surface_display"));
+    }
+
+    #[test]
     fn the_first_seek_of_a_stream_asks_for_the_packets_of_the_preparation() {
         let streams = Streams { player: 1, first: Arc::new([AtomicBool::new(true), AtomicBool::new(true)]) };
         let position = Duration::from_secs(1);
