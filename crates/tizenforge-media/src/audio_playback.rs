@@ -2,7 +2,8 @@ use super::sound::AudioStreamPolicy;
 use crate::Result;
 use crate::message;
 use std::ffi::{c_int, c_uint, c_void};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Condvar, Mutex, MutexGuard};
+use std::time::Duration;
 use tizenforge_app::support::Code;
 use tizenforge_sys::capi_media_audio_io as sys;
 use tizenforge_sys::capi_media_audio_io::{audio_channel_e, audio_out_h, audio_sample_type_e};
@@ -26,7 +27,7 @@ pub enum AudioPlaybackState {
     Idle,
     /// Prepared and not paused. `write` and the stream callback work.
     Running,
-    /// Prepared and paused. A `write` blocks until `resume`.
+    /// Prepared and paused. A `write` waits until `resume`.
     Paused,
 }
 
@@ -47,7 +48,9 @@ impl AudioSampleType {
 /// An app gives the samples in one of two ways. `write` blocks until the stream takes the samples, so the app calls it
 /// on its own thread. `set_stream_callback` lets the audio service ask for the samples on its thread, as `cpal` does.
 ///
-/// Several threads can share one output. For example, one thread writes while another flushes or pauses it.
+/// Several threads can share one output. For example, one thread writes while another flushes or pauses it. A `write`
+/// gives the samples to the stream in parts of 20 ms, so another call waits only for the end of one part. When the sound
+/// server takes no samples for 6 s, that call gives an error of the kind [`TimedOut`](tizenforge_app::ErrorKind::TimedOut).
 ///
 /// The output keeps its [`AudioPlaybackState`]. A call in the wrong state, for example `pause` before `prepare`, gives
 /// the error `AUDIO_IO_ERROR_INVALID_STATE` of the TV. [`AudioPlayback::set_playing`] makes only the calls that the
@@ -55,9 +58,28 @@ impl AudioSampleType {
 pub struct AudioPlayback {
     handle: audio_out_h,
     callback: Option<Box<Fill>>,
-    // The lock makes a call and the change of the state one step for other threads. `write` does not take it.
-    state: Mutex<AudioPlaybackState>,
+    // Bytes of 20 ms.
+    part: usize,
+    gate: Mutex<Gate>,
+    changed: Condvar,
 }
+
+/// Keeps a write and a change of the stream apart. The library before Tizen 6.0 holds its stream lock while a write waits
+/// for space, without a limit. A write that starts during a pause then blocks all other calls forever.
+struct Gate {
+    state: AudioPlaybackState,
+    /// A write is in the library.
+    writing: bool,
+    /// The calls that wait to change the stream. The next part of a write lets them go first.
+    changes: usize,
+    /// The number of calls that dropped the samples of the stream.
+    drops: u64,
+    /// A change did not get its turn. The next changes fail immediately until the write ends.
+    stalled: bool,
+}
+
+/// From Tizen 6.0, a write fails after 5 s without space. The limit is longer, so that the write ends first there.
+const STALLED: Duration = Duration::from_secs(6);
 
 type FillSamples = Box<dyn FnMut(&mut [u8]) + Send>;
 
@@ -87,8 +109,8 @@ unsafe extern "C" fn stream_requested(handle: audio_out_h, size: usize, data: *m
     let _ = unsafe { sys::audio_out_write(handle, bytes.as_mut_ptr().cast(), c_uint::try_from(size).unwrap_or(c_uint::MAX)) };
 }
 
-fn lock(state: &Mutex<AudioPlaybackState>) -> MutexGuard<'_, AudioPlaybackState> {
-    state.lock().unwrap_or_else(|e| e.into_inner())
+fn lock(gate: &Mutex<Gate>) -> MutexGuard<'_, Gate> {
+    gate.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 // SAFETY: the handle has no thread affinity, and the boxed callback is `Send`.
@@ -102,7 +124,26 @@ impl AudioPlayback {
         let mut handle = std::ptr::null_mut();
         // SAFETY: the out-pointer is a local value that is valid for the write.
         unsafe { sys::audio_out_create_new(rate, channel.raw(), sample_type.raw(), &mut handle) }?.code()?;
-        Ok(AudioPlayback { handle, callback: None, state: Mutex::new(AudioPlaybackState::Idle) })
+        let channels = if channel == AudioChannel::Mono { 1 } else { 2 };
+        let bytes = if sample_type == AudioSampleType::U8 { 1 } else { 2 };
+        let gate = Gate { state: AudioPlaybackState::Idle, writing: false, changes: 0, drops: 0, stalled: false };
+        let part = (sample_rate as usize / 50).max(1) * channels * bytes;
+        Ok(AudioPlayback { handle, callback: None, part, gate: Mutex::new(gate), changed: Condvar::new() })
+    }
+
+    /// Waits until no write is in the library, and keeps new writes out while the guard lives.
+    fn change(&self) -> Result<MutexGuard<'_, Gate>> {
+        let mut gate = lock(&self.gate);
+        gate.changes += 1;
+        let wait = self.changed.wait_timeout_while(gate, STALLED, |gate| gate.writing && !gate.stalled);
+        let (mut gate, _) = wait.unwrap_or_else(|e| e.into_inner());
+        gate.changes -= 1;
+        self.changed.notify_all();
+        if gate.writing {
+            gate.stalled = true;
+            return Err(message(crate::ErrorKind::TimedOut, "the sound server takes no samples"));
+        }
+        Ok(gate)
     }
 
     /// Plays the stream with the volume type of the policy, and lets the TV route it. Call it before `prepare`.
@@ -120,34 +161,37 @@ impl AudioPlayback {
     }
 
     pub fn state(&self) -> AudioPlaybackState {
-        *lock(&self.state)
+        lock(&self.gate).state
     }
 
-    /// Pauses a running stream. A `write` then blocks until `resume`.
+    /// Pauses a running stream. A `write` then waits until `resume`.
     pub fn pause(&self) -> Result<()> {
-        let mut state = lock(&self.state);
+        let mut gate = self.change()?;
         // SAFETY: the handle is live until drop.
         unsafe { sys::audio_out_pause(self.handle) }?.code()?;
-        *state = AudioPlaybackState::Paused;
+        gate.state = AudioPlaybackState::Paused;
         Ok(())
     }
 
     /// Continues a paused stream.
     pub fn resume(&self) -> Result<()> {
-        let mut state = lock(&self.state);
+        let mut gate = self.change()?;
         // SAFETY: the handle is live until drop.
         unsafe { sys::audio_out_resume(self.handle) }?.code()?;
-        *state = AudioPlaybackState::Running;
+        gate.state = AudioPlaybackState::Running;
         Ok(())
     }
 
     /// Starts or pauses the stream from each state. `true` prepares an idle stream and resumes a paused one. `false`
     /// pauses a running stream. A stream that is already in the requested state does not change.
     pub fn set_playing(&self, playing: bool) -> Result<()> {
-        let mut state = lock(&self.state);
+        if self.state() == if playing { AudioPlaybackState::Running } else { AudioPlaybackState::Paused } {
+            return Ok(());
+        }
+        let mut gate = self.change()?;
         // SAFETY: the handle is live until drop.
         let (call, next) = unsafe {
-            match (*state, playing) {
+            match (gate.state, playing) {
                 (AudioPlaybackState::Idle, true) => (sys::audio_out_prepare(self.handle), AudioPlaybackState::Running),
                 (AudioPlaybackState::Paused, true) => (sys::audio_out_resume(self.handle), AudioPlaybackState::Running),
                 (AudioPlaybackState::Running, false) => (sys::audio_out_pause(self.handle), AudioPlaybackState::Paused),
@@ -155,7 +199,7 @@ impl AudioPlayback {
             }
         };
         call?.code()?;
-        *state = next;
+        gate.state = next;
         Ok(())
     }
 
@@ -165,8 +209,10 @@ impl AudioPlayback {
         unsafe { sys::audio_out_drain(self.handle) }?.code()
     }
 
-    /// Drops the written samples that did not play.
+    /// Drops the written samples that did not play, also the rest of a `write` on another thread.
     pub fn flush(&self) -> Result<()> {
+        let mut gate = self.change()?;
+        gate.drops += 1;
         // SAFETY: self owns the live handle.
         unsafe { sys::audio_out_flush(self.handle) }?.code()
     }
@@ -211,32 +257,54 @@ impl AudioPlayback {
 
     /// Starts an idle stream. `write` and the stream callback need it.
     pub fn prepare(&self) -> Result<()> {
-        let mut state = lock(&self.state);
+        let mut gate = self.change()?;
         // SAFETY: the handle is live until drop.
         unsafe { sys::audio_out_prepare(self.handle) }?.code()?;
-        *state = AudioPlaybackState::Running;
+        gate.state = AudioPlaybackState::Running;
         Ok(())
     }
 
-    /// Stops the stream and drops the samples that did not play. A blocked `write` returns. An idle stream does not
-    /// change.
+    /// Stops the stream and drops the samples that did not play, also the rest of a `write` on another thread, which
+    /// returns. An idle stream does not change.
     pub fn unprepare(&self) -> Result<()> {
-        let mut state = lock(&self.state);
-        if *state == AudioPlaybackState::Idle {
+        let mut gate = self.change()?;
+        if gate.state == AudioPlaybackState::Idle {
             return Ok(());
         }
         // SAFETY: the handle is live until drop.
         unsafe { sys::audio_out_unprepare(self.handle) }?.code()?;
-        *state = AudioPlaybackState::Idle;
+        gate.state = AudioPlaybackState::Idle;
+        gate.drops += 1;
         Ok(())
     }
 
-    /// Blocks until the stream takes the samples. Gives the number of the written bytes.
+    /// Blocks until the stream takes the samples. Gives the number of the written bytes, with the bytes that a flush on
+    /// another thread dropped. A paused stream takes no samples, so the call then waits until `resume`, `flush` or
+    /// `unprepare`.
     pub fn write(&self, samples: &[u8]) -> Result<usize> {
-        let length = c_uint::try_from(samples.len()).unwrap_or(c_uint::MAX);
-        // SAFETY: self owns the live handle, and the slice is valid for `length` bytes. The header declares the buffer
-        // mutable, but the function only reads it.
-        unsafe { sys::audio_out_write(self.handle, samples.as_ptr().cast_mut().cast(), length) }?.count()
+        let mut written = 0;
+        let mut gate = lock(&self.gate);
+        let drops = gate.drops;
+        for part in samples.chunks(self.part) {
+            let wait =
+                |gate: &mut Gate| gate.drops == drops && (gate.writing || gate.changes > 0 || gate.state == AudioPlaybackState::Paused);
+            gate = self.changed.wait_while(gate, wait).unwrap_or_else(|e| e.into_inner());
+            if gate.drops != drops {
+                return Ok(samples.len());
+            }
+            gate.writing = true;
+            drop(gate);
+            let length = c_uint::try_from(part.len()).unwrap_or(c_uint::MAX);
+            // SAFETY: self owns the live handle, and the slice is valid for `length` bytes. The header declares the
+            // buffer mutable, but the function only reads it.
+            let result = unsafe { sys::audio_out_write(self.handle, part.as_ptr().cast_mut().cast(), length) };
+            gate = lock(&self.gate);
+            gate.writing = false;
+            gate.stalled = false;
+            self.changed.notify_all();
+            written += result?.count()?;
+        }
+        Ok(written)
     }
 }
 
