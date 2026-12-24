@@ -1,7 +1,7 @@
 use super::ApplicationManager;
 use crate::Result;
 use crate::message;
-use std::ffi::{CStr, CString, c_int};
+use std::ffi::{CStr, CString, c_char, c_int};
 use std::ptr::null_mut;
 use tizenforge_app::support::Code;
 use tizenforge_sys::{app_context_manager_common, aul, bundle, capi_appfw_app_operation_tv as app_operation, vconf};
@@ -29,35 +29,71 @@ fn read_int(key: &CStr) -> Result<c_int> {
     Ok(value)
 }
 
+/// Takes a copy from malloc that a library gave to its caller.
+///
+/// # Safety
+///
+/// `text` must be null or a C string from malloc, and nothing must use it after the call.
+unsafe fn take_text(text: *mut c_char, function: &'static str) -> Result<String> {
+    if text.is_null() {
+        return Err(message(crate::ErrorKind::NoData, format!("{function} gave no app")));
+    }
+    // SAFETY: the caller gives a C string.
+    let id = unsafe { CStr::from_ptr(text) }.to_string_lossy().into_owned();
+    // SAFETY: the text comes from malloc, and nothing uses it after this.
+    unsafe { libc::free(text.cast()) };
+    Ok(id)
+}
+
+fn default_app() -> Result<String> {
+    // SAFETY: the call takes no arguments, and the code below checks for null.
+    let bundle = unsafe { bundle::bundle_create() }?.value;
+    if bundle.is_null() {
+        return Err(crate::call_error("bundle_create", 0));
+    }
+    let mut app = null_mut();
+    let result = (|| {
+        // SAFETY: the bundle is not null, and the operation is a static C string.
+        unsafe { aul::aul_svc_set_operation(bundle, OPERATION_MAIN.as_ptr()) }?.code()?;
+        // SAFETY: the bundle is valid, and the app pointer is valid for the write.
+        unsafe { aul::aul_get_default_app(bundle, &mut app) }?.code()
+    })();
+    // SAFETY: this function owns the bundle, and nothing uses it after this.
+    let _ = unsafe { bundle::bundle_free(bundle) };
+    result?;
+    // SAFETY: aul_get_default_app gives a copy from malloc that the caller frees.
+    unsafe { take_text(app, "aul_get_default_app") }
+}
+
+fn operation_app() -> Result<String> {
+    let mut app = null_mut();
+    // SAFETY: the operation is a static C string, and the app pointer is valid for the write.
+    unsafe { app_operation::app_operation_get_current_app(OPERATION_MAIN.as_ptr(), &mut app) }?.code()?;
+    // SAFETY: the library gives a copy from malloc that the caller frees.
+    unsafe { take_text(app, "app_operation_get_current_app") }
+}
+
+fn boot_app() -> Result<String> {
+    // SAFETY: the key is a static C string.
+    let value = unsafe { vconf::vconf_get_str(HOME_KEY.as_ptr()) }?;
+    // SAFETY: vconf_get_str gives a copy from malloc that the caller frees.
+    unsafe { take_text(value.value, value.function) }
+}
+
 impl HomeApp {
     /// Samsung's Home.
     pub const SAMSUNG: &'static str = "com.samsung.tv.csfs";
 
-    /// The ID of the Home app.
+    /// The ID of the Home app. Tizen before 6.5 has no `aul_get_default_app`. There it is the app of the main operation, or
+    /// the Home app of the boot when the operation has no app.
     pub fn current() -> Result<String> {
-        // SAFETY: the call takes no arguments, and the code below checks for null.
-        let bundle = unsafe { bundle::bundle_create() }?.value;
-        if bundle.is_null() {
-            return Err(crate::call_error("bundle_create", 0));
+        match default_app() {
+            Err(crate::Error::Missing(_)) => operation_app().or_else(|error| {
+                log::warn!("home: no app for the main operation: {error}");
+                boot_app()
+            }),
+            result => result,
         }
-        let mut app = null_mut();
-        let result = (|| {
-            // SAFETY: the bundle is not null, and the operation is a static C string.
-            unsafe { aul::aul_svc_set_operation(bundle, OPERATION_MAIN.as_ptr()) }?.code()?;
-            // SAFETY: the bundle is valid, and the app pointer is valid for the write.
-            unsafe { aul::aul_get_default_app(bundle, &mut app) }?.code()
-        })();
-        // SAFETY: this function owns the bundle, and nothing uses it after this.
-        let _ = unsafe { bundle::bundle_free(bundle) };
-        result?;
-        if app.is_null() {
-            return Err(message(crate::ErrorKind::NoData, "aul_get_default_app gave no app"));
-        }
-        // SAFETY: the app is not null, and aul_get_default_app gives a C string.
-        let id = unsafe { CStr::from_ptr(app) }.to_string_lossy().into_owned();
-        // SAFETY: aul_get_default_app gives a copy from malloc that the caller frees, and nothing uses it after this.
-        unsafe { libc::free(app.cast()) };
-        Ok(id)
     }
 
     /// Sets the default app for the main operation and checks that the TV keeps it. This changes only the
@@ -102,15 +138,7 @@ impl HomeApp {
 
     /// Gives whether the three boot keys select the app with this ID, as [`HomeApp::set_boot_keys`] writes them.
     pub fn boots_to(application_id: &str) -> Result<bool> {
-        // SAFETY: the key is a static C string.
-        let value = unsafe { vconf::vconf_get_str(HOME_KEY.as_ptr()) }?.value;
-        if value.is_null() {
-            return Err(message(crate::ErrorKind::NoData, "the TV has no boot Home app"));
-        }
-        // SAFETY: the value is not null, and vconf gives a C string.
-        let same = unsafe { CStr::from_ptr(value) }.to_bytes() == application_id.as_bytes();
-        // SAFETY: vconf_get_str gives a copy from malloc that the caller frees, and nothing uses it after this.
-        unsafe { libc::free(value.cast()) };
+        let same = boot_app()? == application_id;
         Ok(same && read_int(SMART_HUB_AUTO_START_KEY)? == 1 && read_int(COLD_BOOT_KEY)? == cold_boot(application_id))
     }
 
@@ -125,5 +153,18 @@ impl HomeApp {
         }
         Self::set_operation(application_id)?;
         Self::set_boot_keys(application_id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `tests/firmware/run` runs this with the files of a TV with Tizen 5.0 and a database of the operations.
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn tizen_5_gives_the_app_of_the_main_operation() {
+        assert!(matches!(default_app(), Err(crate::Error::Missing(_))));
+        assert_eq!(HomeApp::current().unwrap(), "org.example.home");
     }
 }

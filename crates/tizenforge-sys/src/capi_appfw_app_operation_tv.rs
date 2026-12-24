@@ -11,4 +11,12 @@ crate::runtime::functions! {
         operation: *const ::core::ffi::c_char,
         app_id: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
+    /// Gives the app for an operation, or an error when the operation has no app. The caller frees the ID with free.
+    ///
+    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
+    /// No privilege information is known.
+    pub fn app_operation_get_current_app(
+        operation: *const ::core::ffi::c_char,
+        app_id: *mut *mut ::core::ffi::c_char,
+    ) -> ::core::ffi::c_int;
 }
