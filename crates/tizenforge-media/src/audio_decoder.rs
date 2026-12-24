@@ -1,7 +1,7 @@
-use crate::{ErrorKind, Result, message};
-use std::ffi::CStr;
+use crate::{Error, ErrorKind, Result, message};
+use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr::NonNull;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, OnceLock, PoisonError};
 use tizenforge_sys::avcodec_common as sys;
 use tizenforge_sys::avutil_common as util;
 
@@ -18,6 +18,9 @@ pub enum AudioDecoderCodec {
 }
 
 impl AudioDecoderCodec {
+    const ALL: [AudioDecoderCodec; 5] =
+        [AudioDecoderCodec::Dts, AudioDecoderCodec::TrueHd, AudioDecoderCodec::Flac, AudioDecoderCodec::Alac, AudioDecoderCodec::Vorbis];
+
     fn name(self) -> &'static CStr {
         match self {
             AudioDecoderCodec::Dts => c"dca",
@@ -28,6 +31,164 @@ impl AudioDecoderCodec {
         }
     }
 }
+
+fn open(name: &'static str) -> Result<libloading::Library, tizenforge_sys::Error> {
+    // SAFETY: an FFmpeg library runs no code at load time that the app must know about.
+    unsafe { libloading::Library::new(name) }
+        .map_err(|e| tizenforge_sys::Error::Library { names: Box::leak(Box::new([name])), reason: e.to_string() })
+}
+
+/// # Safety
+/// `F` must be the type of the function `symbol`.
+unsafe fn function<F: Copy>(library: &libloading::Library, name: &'static str, symbol: &'static str) -> Result<F, tizenforge_sys::Error> {
+    // SAFETY: the caller gives the type of the function.
+    match unsafe { library.get::<F>(symbol.as_bytes()) } {
+        Ok(function) => Ok(*function),
+        Err(e) => Err(tizenforge_sys::Error::Symbol { library: name, symbol, reason: e.to_string() }),
+    }
+}
+
+macro_rules! ffmpeg {
+    (
+        avcodec { $($codec:ident($($codec_type:ty),*) $(-> $codec_result:ty)?;)* }
+        avutil { $($util:ident($($util_type:ty),*) $(-> $util_result:ty)?;)* }
+    ) => {
+        /// The functions of one FFmpeg. The structures of [`sys`] and [`util`] have only the fields that all versions share.
+        struct Ffmpeg {
+            $($codec: unsafe extern "C" fn($($codec_type),*) $(-> $codec_result)?,)*
+            $($util: unsafe extern "C" fn($($util_type),*) $(-> $util_result)?,)*
+        }
+
+        impl Ffmpeg {
+            /// Opens the libraries and keeps them open. Both names can be the same.
+            fn open(avcodec: &'static str, avutil: &'static str) -> Result<Ffmpeg, tizenforge_sys::Error> {
+                let (codec, util) = (open(avcodec)?, open(avutil)?);
+                // SAFETY: the types are the C declarations of the functions.
+                let ffmpeg = unsafe {
+                    Ffmpeg {
+                        $($codec: function(&codec, avcodec, stringify!($codec))?,)*
+                        $($util: function(&util, avutil, stringify!($util))?,)*
+                    }
+                };
+                // The functions stay valid, because the libraries never close.
+                std::mem::forget((codec, util));
+                Ok(ffmpeg)
+            }
+        }
+    };
+}
+
+ffmpeg! {
+    avcodec {
+        avcodec_register_all();
+        avcodec_find_decoder_by_name(*const c_char) -> *mut sys::AVCodec;
+        avcodec_alloc_context3(*const sys::AVCodec) -> *mut sys::AVCodecContext;
+        avcodec_open2(*mut sys::AVCodecContext, *const sys::AVCodec, *mut *mut util::AVDictionary) -> c_int;
+        avcodec_parameters_alloc() -> *mut sys::AVCodecParameters;
+        avcodec_parameters_free(*mut *mut sys::AVCodecParameters);
+        avcodec_parameters_from_context(*mut sys::AVCodecParameters, *const sys::AVCodecContext) -> c_int;
+        avcodec_parameters_to_context(*mut sys::AVCodecContext, *const sys::AVCodecParameters) -> c_int;
+        avcodec_free_context(*mut *mut sys::AVCodecContext);
+        avcodec_decode_audio4(*mut sys::AVCodecContext, *mut util::AVFrame, *mut c_int, *const sys::AVPacket) -> c_int;
+        avcodec_flush_buffers(*mut sys::AVCodecContext);
+        av_packet_alloc() -> *mut sys::AVPacket;
+        av_packet_free(*mut *mut sys::AVPacket);
+    }
+    avutil {
+        av_memdup(*const c_void, usize) -> *mut c_void;
+        av_frame_alloc() -> *mut util::AVFrame;
+        av_frame_free(*mut *mut util::AVFrame);
+        av_frame_get_channels(*const util::AVFrame) -> c_int;
+        av_frame_get_channel_layout(*const util::AVFrame) -> i64;
+        av_frame_get_sample_rate(*const util::AVFrame) -> c_int;
+        av_dict_set(*mut *mut util::AVDictionary, *const c_char, *const c_char, c_int) -> c_int;
+        av_dict_free(*mut *mut util::AVDictionary);
+    }
+}
+
+type Opened = Result<Ffmpeg, tizenforge_sys::Error>;
+
+impl Ffmpeg {
+    /// The FFmpeg of the TV. A TV before Tizen 7 can have a library of the same name without all functions.
+    fn tv() -> Result<&'static Ffmpeg, tizenforge_sys::Error> {
+        static TV: OnceLock<Opened> = OnceLock::new();
+        TV.get_or_init(|| Ffmpeg::register(sys::LIBRARY.names()[0], util::LIBRARY.names()[0])).as_ref().map_err(Clone::clone)
+    }
+
+    /// The FFmpeg of the app, or `None` without [`AudioDecoder::set_app_library`].
+    fn app() -> Option<Result<&'static Ffmpeg, tizenforge_sys::Error>> {
+        static APP: OnceLock<Opened> = OnceLock::new();
+        let name = APP_LIBRARY.get()?;
+        Some(APP.get_or_init(|| Ffmpeg::register(name, name)).as_ref().map_err(Clone::clone))
+    }
+
+    fn register(avcodec: &'static str, avutil: &'static str) -> Opened {
+        let ffmpeg = Ffmpeg::open(avcodec, avutil)?;
+        // SAFETY: the caller makes the only instance of this library, so no other thread uses it.
+        unsafe { (ffmpeg.avcodec_register_all)() };
+        Ok(ffmpeg)
+    }
+
+    fn decoder(&self, codec: AudioDecoderCodec) -> *mut sys::AVCodec {
+        // SAFETY: the name is a live C string.
+        unsafe { (self.avcodec_find_decoder_by_name)(codec.name().as_ptr()) }
+    }
+
+    fn decoders(&self) -> Vec<AudioDecoderCodec> {
+        AudioDecoderCodec::ALL.into_iter().filter(|codec| !self.decoder(*codec).is_null()).collect()
+    }
+
+    /// # Safety
+    /// The context must be new, and no other thread can use it.
+    unsafe fn set_codec_data(&self, context: *mut sys::AVCodecContext, data: &[u8]) -> Result<()> {
+        if data.is_empty() {
+            return Ok(());
+        }
+        let size = i32::try_from(data.len()).map_err(|_| message(ErrorKind::InvalidParameter, "the codec data is too large"))?;
+        let mut padded = data.to_vec();
+        padded.resize(data.len() + PADDING, 0);
+        // SAFETY: the parameters and the memory come from the library, and `avcodec_parameters_free` frees both. The memory has
+        // the size of the data and the padding. The context takes a copy.
+        let set = unsafe {
+            let mut parameters = (self.avcodec_parameters_alloc)();
+            if parameters.is_null() {
+                return Err(message(ErrorKind::OutOfMemory, "FFmpeg gave no codec parameters"));
+            }
+            let set = (|| {
+                let code = (self.avcodec_parameters_from_context)(parameters, context);
+                let memory = (self.av_memdup)(padded.as_ptr().cast(), padded.len()).cast::<u8>();
+                if code < 0 || memory.is_null() {
+                    return -1;
+                }
+                ((*parameters).extradata, (*parameters).extradata_size) = (memory, size);
+                (self.avcodec_parameters_to_context)(context, parameters)
+            })();
+            (self.avcodec_parameters_free)(&mut parameters);
+            set
+        };
+        if set < 0 { Err(message(ErrorKind::InvalidParameter, format!("FFmpeg refused the codec data: {set}"))) } else { Ok(()) }
+    }
+
+    /// The first FFmpeg that has the decoder. The one of the TV comes first.
+    fn of(codec: AudioDecoderCodec) -> Result<&'static Ffmpeg> {
+        let tv = Ffmpeg::tv();
+        if let Ok(ffmpeg) = &tv
+            && !ffmpeg.decoder(codec).is_null()
+        {
+            return Ok(ffmpeg);
+        }
+        if let Some(app) = Ffmpeg::app() {
+            let app = app?;
+            if !app.decoder(codec).is_null() {
+                return Ok(app);
+            }
+        }
+        tv?;
+        Err(message(ErrorKind::NotSupported, format!("no FFmpeg has the decoder {:?}", codec.name())))
+    }
+}
+
+static APP_LIBRARY: OnceLock<&'static str> = OnceLock::new();
 
 /// The sound of one packet.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -40,13 +201,20 @@ pub struct DecodedAudio {
 }
 
 /// Decodes sound on the CPU with the FFmpeg library of the TV, for a codec that `EsPlayer` does not have. Give the sound to
-/// `EsPlayer` as `AudioCodec::PcmS32`. The library is private, so a TV can lack it, and then `new` gives an error.
-#[derive(Debug)]
+/// `EsPlayer` as `AudioCodec::PcmS32`. The library is private, so a TV can lack it, its functions or a decoder. The app can
+/// bring its own FFmpeg for such a TV with [`AudioDecoder::set_app_library`]. Without a decoder, `new` gives an error.
 pub struct AudioDecoder {
+    ffmpeg: &'static Ffmpeg,
     context: NonNull<sys::AVCodecContext>,
     frame: NonNull<util::AVFrame>,
     packet: NonNull<sys::AVPacket>,
     input: Vec<u8>,
+}
+
+impl std::fmt::Debug for AudioDecoder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AudioDecoder").field("context", &self.context).finish_non_exhaustive()
+    }
 }
 
 // SAFETY: the decoder owns its three structures, and FFmpeg does not tie them to a thread.
@@ -59,6 +227,29 @@ static OPEN: Mutex<()> = Mutex::new(());
 const PADDING: usize = 64;
 
 impl AudioDecoder {
+    /// Names the FFmpeg library of the app. A decoder that the FFmpeg of the TV does not have comes from it. The library must
+    /// have the functions of FFmpeg 4.4 in one file. Only the first call has an effect.
+    pub fn set_app_library(name: &'static str) {
+        let _ = APP_LIBRARY.set(name);
+    }
+
+    /// Gives the codecs that the FFmpeg of the TV decodes. The list is empty if the library does not have all functions. The
+    /// first call loads the library, which has 10 MB on Tizen 7.
+    pub fn tv_decoders() -> Result<Vec<AudioDecoderCodec>> {
+        let _open = OPEN.lock().unwrap_or_else(PoisonError::into_inner);
+        match Ffmpeg::tv() {
+            Ok(ffmpeg) => Ok(ffmpeg.decoders()),
+            Err(tizenforge_sys::Error::Symbol { .. }) => Ok(Vec::new()),
+            Err(e) => Err(Error::Missing(e)),
+        }
+    }
+
+    /// Gives the codecs that the FFmpeg of the app decodes. The list is empty without [`AudioDecoder::set_app_library`].
+    pub fn app_decoders() -> Result<Vec<AudioDecoderCodec>> {
+        let _open = OPEN.lock().unwrap_or_else(PoisonError::into_inner);
+        Ok(Ffmpeg::app().transpose()?.map(Ffmpeg::decoders).unwrap_or_default())
+    }
+
     /// Opens a decoder for a codec that needs no codec data, that is DTS and TrueHD.
     pub fn new(codec: AudioDecoderCodec) -> Result<AudioDecoder> {
         AudioDecoder::with_codec_data(codec, &[])
@@ -68,43 +259,37 @@ impl AudioDecoder {
     /// start of the file before it. For ALAC it is the `alac` box of MP4 with its header. For Vorbis it is the codec
     /// private data of Matroska, which has the three headers.
     pub fn with_codec_data(codec: AudioDecoderCodec, data: &[u8]) -> Result<AudioDecoder> {
-        let name = codec.name();
         let _open = OPEN.lock().unwrap_or_else(PoisonError::into_inner);
-        // SAFETY: the lock keeps the registration on one thread, and a second registration does nothing.
-        let _ = unsafe { sys::avcodec_register_all() }?;
-        // SAFETY: the name is a live C string.
-        let codec = unsafe { sys::avcodec_find_decoder_by_name(name.as_ptr()) }?.value;
-        if codec.is_null() {
-            return Err(message(ErrorKind::NotSupported, format!("the TV has no decoder {name:?}")));
-        }
+        let ffmpeg = Ffmpeg::of(codec)?;
+        let codec = ffmpeg.decoder(codec);
         // SAFETY: the codec is a static structure of the library.
-        let mut context = unsafe { sys::avcodec_alloc_context3(codec) }?.value;
+        let mut context = unsafe { (ffmpeg.avcodec_alloc_context3)(codec) };
         // SAFETY: the function has no arguments.
-        let mut frame = unsafe { util::av_frame_alloc() }?.value;
+        let mut frame = unsafe { (ffmpeg.av_frame_alloc)() };
         // SAFETY: the function has no arguments.
-        let mut packet = unsafe { sys::av_packet_alloc() }?.value;
+        let mut packet = unsafe { (ffmpeg.av_packet_alloc)() };
         let mut options = std::ptr::null_mut();
         // A stream with a 5.1 version then gives that version. 63 is the mask of 5.1.
         // SAFETY: the out-pointer is a local value, and the library copies the two strings.
-        let _ = unsafe { util::av_dict_set(&mut options, c"request_channel_layout".as_ptr(), c"63".as_ptr(), 0) }?;
+        unsafe { (ffmpeg.av_dict_set)(&mut options, c"request_channel_layout".as_ptr(), c"63".as_ptr(), 0) };
         let opened = if context.is_null() {
             Ok(-1)
         } else {
             // SAFETY: the context is new and belongs to this codec, and the options are a dictionary of this library.
-            unsafe { set_codec_data(context, data).and_then(|()| Ok(sys::avcodec_open2(context, codec, &mut options)?.value)) }
+            unsafe { ffmpeg.set_codec_data(context, data).map(|()| (ffmpeg.avcodec_open2)(context, codec, &mut options)) }
         };
         // SAFETY: the dictionary is the one that `avcodec_open2` left, and nothing uses it after this call.
-        let _ = unsafe { util::av_dict_free(&mut options) }?;
+        unsafe { (ffmpeg.av_dict_free)(&mut options) };
         if let (Ok(0..), Some(context), Some(frame), Some(packet)) =
             (&opened, NonNull::new(context), NonNull::new(frame), NonNull::new(packet))
         {
-            return Ok(AudioDecoder { context, frame, packet, input: Vec::new() });
+            return Ok(AudioDecoder { ffmpeg, context, frame, packet, input: Vec::new() });
         }
         // SAFETY: each function takes null, and nothing else has these structures.
         unsafe {
-            let _ = sys::avcodec_free_context(&mut context);
-            let _ = util::av_frame_free(&mut frame);
-            let _ = sys::av_packet_free(&mut packet);
+            (ffmpeg.avcodec_free_context)(&mut context);
+            (ffmpeg.av_frame_free)(&mut frame);
+            (ffmpeg.av_packet_free)(&mut packet);
         }
         opened?;
         Err(message(ErrorKind::Other, "FFmpeg did not open the decoder"))
@@ -126,9 +311,8 @@ impl AudioDecoder {
                 let target = self.packet.as_ptr();
                 (*target).data = self.input.as_mut_ptr().add(at);
                 (*target).size = (packet.len() - at) as i32;
-                sys::avcodec_decode_audio4(self.context.as_ptr(), self.frame.as_ptr(), &mut got, target)
-            }?
-            .value;
+                (self.ffmpeg.avcodec_decode_audio4)(self.context.as_ptr(), self.frame.as_ptr(), &mut got, target)
+            };
             if used < 0 {
                 return Err(message(ErrorKind::Other, format!("FFmpeg gave the error {used} for a packet of {} bytes", packet.len())));
             }
@@ -146,7 +330,7 @@ impl AudioDecoder {
     /// Forgets the sound before a seek.
     pub fn flush(&mut self) -> Result<()> {
         // SAFETY: the context is open.
-        let _ = unsafe { sys::avcodec_flush_buffers(self.context.as_ptr()) }?;
+        unsafe { (self.ffmpeg.avcodec_flush_buffers)(self.context.as_ptr()) };
         Ok(())
     }
 
@@ -155,9 +339,9 @@ impl AudioDecoder {
         // SAFETY: the frame holds the sound of the last call.
         let (rate, channels, layout) = unsafe {
             (
-                util::av_frame_get_sample_rate(pointer)?.value,
-                util::av_frame_get_channels(pointer)?.value,
-                util::av_frame_get_channel_layout(pointer)?.value,
+                (self.ffmpeg.av_frame_get_sample_rate)(pointer),
+                (self.ffmpeg.av_frame_get_channels)(pointer),
+                (self.ffmpeg.av_frame_get_channel_layout)(pointer),
             )
         };
         // SAFETY: the decoder owns the frame, and nothing changes it during this function.
@@ -193,42 +377,11 @@ impl Drop for AudioDecoder {
         let (mut context, mut frame, mut packet) = (self.context.as_ptr(), self.frame.as_ptr(), self.packet.as_ptr());
         // SAFETY: the decoder owns the structures, and this is their last use. The packet has no buffer of its own.
         unsafe {
-            let _ = sys::avcodec_free_context(&mut context);
-            let _ = util::av_frame_free(&mut frame);
-            let _ = sys::av_packet_free(&mut packet);
+            (self.ffmpeg.avcodec_free_context)(&mut context);
+            (self.ffmpeg.av_frame_free)(&mut frame);
+            (self.ffmpeg.av_packet_free)(&mut packet);
         }
     }
-}
-
-/// # Safety
-/// The context must be new, and no other thread can use it.
-unsafe fn set_codec_data(context: *mut sys::AVCodecContext, data: &[u8]) -> Result<()> {
-    if data.is_empty() {
-        return Ok(());
-    }
-    let size = i32::try_from(data.len()).map_err(|_| message(ErrorKind::InvalidParameter, "the codec data is too large"))?;
-    let mut padded = data.to_vec();
-    padded.resize(data.len() + PADDING, 0);
-    // SAFETY: the parameters and the memory come from the library, and `avcodec_parameters_free` frees both. The memory has
-    // the size of the data and the padding. The context takes a copy.
-    let set = unsafe {
-        let mut parameters = sys::avcodec_parameters_alloc()?.value;
-        if parameters.is_null() {
-            return Err(message(ErrorKind::OutOfMemory, "FFmpeg gave no codec parameters"));
-        }
-        let set = (|| -> Result<i32> {
-            let code = sys::avcodec_parameters_from_context(parameters, context)?.value;
-            let memory = util::av_memdup(padded.as_ptr().cast(), padded.len())?.value.cast::<u8>();
-            if code < 0 || memory.is_null() {
-                return Ok(-1);
-            }
-            ((*parameters).extradata, (*parameters).extradata_size) = (memory, size);
-            Ok(sys::avcodec_parameters_to_context(context, parameters)?.value)
-        })();
-        let _ = sys::avcodec_parameters_free(&mut parameters);
-        set
-    }?;
-    if set < 0 { Err(message(ErrorKind::InvalidParameter, format!("FFmpeg refused the codec data: {set}"))) } else { Ok(()) }
 }
 
 /// The channels of 5.1.
@@ -301,6 +454,13 @@ mod tests {
 
     fn samples(data: &[u8]) -> Vec<i32> {
         data.as_chunks().0.iter().map(|sample| i32::from_le_bytes(*sample)).collect()
+    }
+
+    #[test]
+    fn a_missing_library_gives_an_error() {
+        assert_eq!(AudioDecoder::tv_decoders().unwrap_err().kind(), ErrorKind::Missing);
+        assert_eq!(AudioDecoder::app_decoders().unwrap(), []);
+        assert_eq!(AudioDecoder::new(AudioDecoderCodec::Dts).unwrap_err().kind(), ErrorKind::Missing);
     }
 
     #[test]

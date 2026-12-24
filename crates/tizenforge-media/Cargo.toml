@@ -19,6 +19,7 @@ workspace = true
 
 [dependencies]
 libc.workspace = true
+libloading.workspace = true
 log = { workspace = true, features = ["std"] }
 tizenforge-app.workspace = true
 tizenforge-sys = { workspace = true, features = ["avcodec-common", "capi-media-audio-io", "capi-media-controller", "capi-media-metadata-extractor", "capi-media-player", "capi-media-sound-manager", "capi-media-sound-pool", "capi-media-thumbnail-util", "capi-media-tool", "drmdecrypt", "esplusplayer", "pulse", "sec-video-capture", "tv-resource-information", "tizen-7.0"] }

@@ -4631,6 +4631,7 @@ name = "tizenforge-media"
 version = "0.2.0"
 dependencies = [
  "libc",
+ "libloading",
  "log",
  "tizenforge-app",
  "tizenforge-sys",
