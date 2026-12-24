@@ -20,11 +20,13 @@ The root crates are in the `root` repository under `../root/crates`, and the SDB
 
 ### Old Tizen versions
 
-The tests with the name `tizen_5` call the libraries of a Tizen 5.0 TV in qemu. The script makes the folder for qemu, with the files that only a running TV has: the index of the resource table and the database of the operations. It takes the root of an unpacked firmware:
+The tests with the name `firmware` call the libraries of a TV in qemu. The script makes the folder for qemu, with the files that only a running TV has: the index of the resource table and the database of the operations. It takes the root of an unpacked firmware and reads the version from it:
 
 ```sh
 tests/firmware/run /path/to/rootfs
 ```
+
+These versions passed on 2026-12-24: 4.0 (1400.2), 5.0 (1510.0), 5.5 (two models, 2743.0), 6.0 (2310.0), 6.5 (1720.7), 7.0 (2000.2), 8.0 (1400.1), 9.0 (0090) and 10.0 (0090). qemu has no TV services and no decoder, so a test checks only what the files of the version give. The codec list of 6.0, 6.5 and 8.0 or later stays empty there.
 
 The firmware is not public, so CI does not run these tests.
 

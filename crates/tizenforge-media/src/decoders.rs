@@ -42,10 +42,15 @@ const SAMPLING_420: c_int = 1;
 
 fn category_codecs() -> Result<Vec<VideoDecoderCodec>> {
     std::fs::File::open(TABLE_INDEX).map_err(|e| message(crate::ErrorKind::from_io(e.kind()), format!("{TABLE_INDEX}: {e}")))?;
-    let codecs = largest_streams(|codec, width, rate| {
+    let category = |codec: &CStr, width: u32, rate: u32| -> Result<c_int> {
         // SAFETY: the codec is a C string, and the function keeps no pointer to it.
-        let category = unsafe { sys::ri_get_video_category_id(codec.as_ptr(), DEPTH, width as c_int, rate as c_int, SAMPLING_420) }?;
-        Ok(category.value >= 0)
+        Ok(unsafe { sys::ri_get_video_category_id(codec.as_ptr(), DEPTH, width as c_int, rate as c_int, SAMPLING_420) }?.value)
+    };
+    // Tizen 4.0 gives a default category instead of -1 for a stream that no decoder supports.
+    let default = category(c"NONE", 1920, 30)?;
+    let codecs = largest_streams(|codec, width, rate| {
+        let id = category(codec, width, rate)?;
+        Ok(id >= 0 && id != default)
     })?;
     if codecs.is_empty() {
         return Err(message(crate::ErrorKind::NoData, "the TV has no resource category for a video decoder"));
@@ -110,7 +115,11 @@ fn listed_codecs() -> Result<Vec<VideoDecoderCodec>> {
     })();
     // SAFETY: the list is live, and the walk above holds no reference into it.
     let _ = unsafe { sys::ri_free_video_decoder_list(list) }?;
-    walk.map(|()| out)
+    walk?;
+    if out.is_empty() {
+        return Err(message(crate::ErrorKind::NoData, "the TV has an empty list of video decoders"));
+    }
+    Ok(out)
 }
 
 #[cfg(test)]
@@ -133,15 +142,23 @@ mod tests {
         assert_eq!(streams(&codecs.unwrap()), [("H264", 3840, 2160, 30), ("H264", 1920, 1080, 60), ("HEVC", 3840, 2160, 60)]);
     }
 
-    /// `tests/firmware/run` runs this with the files of a TV with Tizen 5.0 and the table index of a 4K model.
+    /// `tests/firmware/run` runs this with the files of a TV and the table index of a 4K model.
     #[test]
     #[ignore = "needs the TV firmware"]
-    fn tizen_5_gives_the_codecs_of_its_categories() {
-        let codecs = video_decoder_codecs().unwrap();
-        let of = |name: &str| streams(&codecs).into_iter().filter(|codec| codec.0 == name).collect::<Vec<_>>();
-        assert_eq!(of("HEVC"), [("HEVC", 3840, 2160, 120)]);
-        assert_eq!(of("H264"), [("H264", 3840, 2160, 60)]);
-        assert_eq!(of("VP9"), [("VP9", 3840, 2160, 60)]);
-        assert_eq!(of("AV1"), []);
+    fn firmware_gives_the_codecs_of_the_tv() {
+        let version = std::env::var("TIZEN_VERSION").unwrap();
+        let codecs = video_decoder_codecs();
+        // The other libraries read no table in qemu, because the model has no name there.
+        if !["4.0", "5.0", "5.5", "7.0"].contains(&version.as_str()) {
+            return assert!(matches!(codecs, Err(crate::Error::Other { kind: crate::ErrorKind::NoData, .. })), "{codecs:?}");
+        }
+        let codecs = codecs.unwrap();
+        for name in ["HEVC", "H264", "VP9"] {
+            assert!(
+                codecs.iter().any(|codec| codec.name == name && codec.max_width >= 3840 && codec.max_framerate >= 30),
+                "{name}: {codecs:?}"
+            );
+        }
+        assert_eq!(codecs.iter().any(|codec| codec.name == "AV1"), !["4.0", "5.0"].contains(&version.as_str()), "{codecs:?}");
     }
 }

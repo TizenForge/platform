@@ -570,9 +570,10 @@ mod tests {
 
     #[test]
     #[ignore = "needs the TV firmware"]
-    fn tizen_5_has_this_player_and_not_the_functions_of_the_other_one() {
+    fn firmware_has_this_player_and_the_other_one_from_tizen_5_5() {
         assert!(PacketPlayer::is_available());
-        assert!(!tizenforge_sys::esplusplayer::LIBRARY.has("esplusplayer_set_surface_display"));
+        let old = ["4.0", "5.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str());
+        assert_eq!(tizenforge_sys::esplusplayer::LIBRARY.has("esplusplayer_set_surface_display"), !old);
     }
 
     #[test]

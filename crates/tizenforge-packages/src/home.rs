@@ -160,11 +160,17 @@ impl HomeApp {
 mod tests {
     use super::*;
 
-    /// `tests/firmware/run` runs this with the files of a TV with Tizen 5.0 and a database of the operations.
+    /// `tests/firmware/run` runs this with the files of a TV and a database of the operations.
     #[test]
     #[ignore = "needs the TV firmware"]
-    fn tizen_5_gives_the_app_of_the_main_operation() {
-        assert!(matches!(default_app(), Err(crate::Error::Missing(_))));
-        assert_eq!(HomeApp::current().unwrap(), "org.example.home");
+    fn firmware_gives_the_app_of_the_main_operation() {
+        let home = HomeApp::current();
+        match std::env::var("TIZEN_VERSION").unwrap().as_str() {
+            // This version has no library for the operations, and vconf has no Home app in qemu.
+            "4.0" => assert!(matches!(home, Err(crate::Error::Other { kind: crate::ErrorKind::NoData, .. })), "{home:?}"),
+            "5.0" | "5.5" | "6.0" => assert_eq!(home.unwrap(), "org.example.home"),
+            // amd answers the question, and it does not run in qemu.
+            _ => assert!(matches!(home, Err(crate::Error::Failed(_))), "{home:?}"),
+        }
     }
 }

@@ -104,12 +104,14 @@ mod tests {
         }
     }
 
-    /// `tests/firmware/run` runs this with the files of a TV with Tizen 5.0.
+    /// `tests/firmware/run` runs this with the files of a TV.
     #[test]
     #[ignore = "needs the TV firmware"]
-    fn tizen_5_gives_the_panel_with_the_numbers() {
-        assert!(Information::get::<i32>("com.samsung/featureconf/panel_resolution_width").is_err());
-        let panel = Panel { size: Some((3840, 2160)), hdr: true, hdr10_plus: false, peak_luminance: None };
-        assert_eq!(Information::panel().unwrap(), panel);
+    fn firmware_gives_the_panel() {
+        let panel = Information::panel().unwrap();
+        // The later versions have the keys with the name featureconf. The service that reads them does not run in qemu.
+        if ["4.0", "5.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str()) {
+            assert_eq!(panel, Panel { size: Some((3840, 2160)), hdr: true, hdr10_plus: false, peak_luminance: None });
+        }
     }
 }

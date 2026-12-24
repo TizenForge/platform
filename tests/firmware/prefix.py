@@ -1,4 +1,4 @@
-"""Makes a folder for `qemu-arm -L` from the root of a Tizen 5.0 firmware: prefix.py <root> <new folder>
+"""Makes a folder for `qemu-arm -L` from the root of a firmware: prefix.py <root> <new folder>
 
 The links of a firmware can be absolute, and qemu follows them on this computer. So this folder has links to the
 resolved files. It also has the files that only a running TV has.
@@ -19,7 +19,9 @@ def resolve(root, path):
 
 
 root, out = (os.path.abspath(path) for path in sys.argv[1:])
-for folder in ("lib", "usr/lib", "etc"):
+for folder in ("lib", "usr/lib", "etc", "etc/config"):
+    if os.path.islink(f"{out}/{folder}"):
+        os.unlink(f"{out}/{folder}")
     os.makedirs(f"{out}/{folder}")
     source = resolve(root, f"{root}/{folder}")
     for name in os.listdir(source):
@@ -33,10 +35,10 @@ os.unlink(f"{out}/etc/passwd")
 with open(f"{out}/etc/passwd", "w") as file:
     file.write(f"owner:x:{os.getuid()}:{os.getgid()}::/home/owner:/bin/sh\n")
 
-# The device tree of a model with a 4K panel. The index selects /etc/config/resource_information20.xml.
+# The device tree of a model with a 4K panel. The numbers changed after Tizen 6.
 os.makedirs(f"{out}/proc/device-tree/resource-manager")
 with open(f"{out}/proc/device-tree/resource-manager/rm_tbl_idx", "w") as file:
-    file.write("21")
+    file.write("21" if float(os.environ["TIZEN_VERSION"]) < 6 else "32")
 
 database = f"{out}/opt/dbspace/.appsvc.db"
 os.makedirs(os.path.dirname(database))
