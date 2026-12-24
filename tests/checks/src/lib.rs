@@ -27,6 +27,7 @@ mod home;
 mod image;
 mod keys;
 mod media;
+mod packet_player;
 mod parts;
 mod picture;
 mod speech;
@@ -154,6 +155,7 @@ const CHECKS: &[&[Check]] = &[
     media::PLAYER_CHECKS,
     esplayer::CHECKS,
     streams::CHECKS,
+    packet_player::CHECKS,
     hdmi::CHECKS,
     system::INPUT_CHECKS,
     web::CHECKS,

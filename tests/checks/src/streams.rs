@@ -35,13 +35,13 @@ pub(crate) const CHECKS: &[Check] = &[
 
 const LIMIT: Duration = Duration::from_secs(25);
 const AHEAD: Duration = Duration::from_secs(2);
-const FILM: (u32, u32) = (24_000, 1_001);
+pub(crate) const FILM: (u32, u32) = (24_000, 1_001);
 const PAL: (u32, u32) = (25, 1);
 
-struct Packet {
-    data: Vec<u8>,
-    time: Duration,
-    duration: Duration,
+pub(crate) struct Packet {
+    pub(crate) data: Vec<u8>,
+    pub(crate) time: Duration,
+    pub(crate) duration: Duration,
 }
 
 struct Feed {
@@ -81,12 +81,12 @@ impl Feed {
     }
 }
 
-fn read(suite: &Suite, name: &str) -> Result<Vec<u8>, Error> {
+pub(crate) fn read(suite: &Suite, name: &str) -> Result<Vec<u8>, Error> {
     Ok(std::fs::read(suite.app.directory_info().resource.join("streams").join(name))?)
 }
 
 /// Splits an Annex B stream at its access unit delimiters. The streams have no B frames.
-fn video(data: &[u8], delimiter: &[u8], rate: (u32, u32), start: Duration) -> Vec<Packet> {
+pub(crate) fn video(data: &[u8], delimiter: &[u8], rate: (u32, u32), start: Duration) -> Vec<Packet> {
     let mut starts: Vec<usize> = data.windows(delimiter.len()).enumerate().filter(|(_, w)| *w == delimiter).map(|(i, _)| i).collect();
     starts.push(data.len());
     let frame = Duration::from_secs(1) * rate.1 / rate.0;
@@ -98,14 +98,14 @@ fn video(data: &[u8], delimiter: &[u8], rate: (u32, u32), start: Duration) -> Ve
 }
 
 const H264: &[u8] = &[0, 0, 0, 1, 0x09];
-const HEVC: &[u8] = &[0, 0, 0, 1, 0x46, 0x01];
+pub(crate) const HEVC: &[u8] = &[0, 0, 0, 1, 0x46, 0x01];
 
-fn video_info(codec: VideoCodec, width: u32, height: u32, max: (u32, u32), rate: (u32, u32)) -> VideoStreamInfo<'static> {
+pub(crate) fn video_info(codec: VideoCodec, width: u32, height: u32, max: (u32, u32), rate: (u32, u32)) -> VideoStreamInfo<'static> {
     VideoStreamInfo { codec, codec_data: &[], width, height, max_width: max.0, max_height: max.1, framerate: rate }
 }
 
 /// Both tones have frames of 1536 bytes and 32 ms.
-fn audio(data: &[u8], start: Duration) -> Vec<Packet> {
+pub(crate) fn audio(data: &[u8], start: Duration) -> Vec<Packet> {
     let frame = Duration::from_millis(32);
     data.chunks(1_536)
         .enumerate()
@@ -113,7 +113,7 @@ fn audio(data: &[u8], start: Duration) -> Vec<Packet> {
         .collect()
 }
 
-fn audio_info(codec: AudioCodec) -> AudioStreamInfo<'static> {
+pub(crate) fn audio_info(codec: AudioCodec) -> AudioStreamInfo<'static> {
     AudioStreamInfo { codec, codec_data: &[], bitrate: 384_000, channels: 6, sample_rate: 48_000 }
 }
 
@@ -343,7 +343,7 @@ fn flac(data: &[u8]) -> Result<(Vec<u8>, Vec<Packet>), Error> {
 }
 
 /// 4 s of a tone of 440 Hz in packets of 20 ms.
-fn pcm(channels: usize, bytes: usize, rate: u32) -> Vec<Packet> {
+pub(crate) fn pcm(channels: usize, bytes: usize, rate: u32) -> Vec<Packet> {
     let frame = Duration::from_millis(20);
     (0..200u32)
         .map(|index| {

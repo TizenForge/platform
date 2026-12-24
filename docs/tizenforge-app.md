@@ -10,7 +10,7 @@ A part that exists in the C# Tizen Framework has its C# name, so the C# document
 |---|---|---|
 | `tizenforge-app` | The app entry `app_main!`, `Application`, `Event`, `EventSink`, `Waker`, `Source`, `DirectoryInfo`, `AppControl`, `ReceivedAppControl`, the launch requests, `Bundle`, `AlarmManager`, `Notification`, `Preference`, the modules `messages` (message ports) and `event_manager`, the errors, the module `logger` and `ffi`, the crate `tizenforge-sys` | `Event` |
 | `tizenforge-packages` | `ApplicationManager`, `PackageManager` and `HomeApp`, the management of the other apps and packages | `PackagesEvent` |
-| `tizenforge-media` | `AudioPlayback`, `AudioCapture`, `AudioManager`, `AudioStreamPolicy`, `Player`, `EsPlayer`, `MediaSession`, `MediaController`, `MetadataExtractor`, `Thumbnail` and `SoundPool` | `MediaEvent` |
+| `tizenforge-media` | `AudioPlayback`, `AudioCapture`, `AudioManager`, `AudioStreamPolicy`, `Player`, `EsPlayer`, `PacketPlayer`, `MediaSession`, `MediaController`, `MetadataExtractor`, `Thumbnail` and `SoundPool` | `MediaEvent` |
 | `tizenforge-system` | `Information`, `SystemSettings`, `Display`, `PowerLock`, `StorageManager`, `ConnectionManager`, `AvOutput`, `TvSetting`, `Inputs`, `Cec`, `TvPower`, `UiSounds`, `Vconf` and the module `bus` | `SystemEvent` |
 | `tizenforge-gamepad` | `Gamepads`, `GamepadReader`, `GamepadService`, `Controller`, `Battery`, `GamepadLed` and the module `input` | `GamepadsEvent` |
 | `tizenforge-speech` | `TtsClient` and `SttClient` | `SpeechEvent` |

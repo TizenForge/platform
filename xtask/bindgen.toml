@@ -534,13 +534,26 @@ packages = [
 ]
 
 [[library]]
+name = "capi-media-tool"
+soname = ["libcapi-media-tool.so.0"]
+devel = "capi-media-tool-devel"
+headers = ["media/media_format.h", "media/media_packet.h"]
+packages = [
+    "capi-base-common-devel",
+    "capi-media-tool-devel",
+    "glibc-devel",
+    "libtbm-devel",
+    "linux-glibc-devel",
+]
+
+[[library]]
 name = "capi-media-player"
 soname = ["libcapi-media-player.so.0"]
 devel = "capi-media-player-devel"
 headers = ["media/player.h", "tv/media/player.h"]
 internal = ["media/player_internal.h"]
 own = ["player_tv.h"]
-depends = ["capi-media-sound-manager"]
+depends = ["capi-media-sound-manager", "capi-media-tool"]
 packages = [
     "capi-base-common-devel",
     "capi-media-player-devel",

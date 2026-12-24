@@ -241,6 +241,11 @@ impl SecurePacket {
         SecurePacket { handle, size }
     }
 
+    /// The handle in the TrustZone.
+    pub(crate) fn handle(&self) -> u32 {
+        self.handle
+    }
+
     /// The number of bytes of the packet.
     pub fn size(&self) -> u32 {
         self.size
@@ -348,19 +353,19 @@ pub enum EsPlayerEvent {
 
 /// The number of an `EsPlayer`. Its events have the same number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct EsPlayerId(usize);
+pub struct EsPlayerId(pub(crate) usize);
 
-type Listener = Arc<dyn Fn(EsPlayerEvent) + Send + Sync>;
+pub(crate) type Listener = Arc<dyn Fn(EsPlayerEvent) + Send + Sync>;
 
 #[derive(Clone)]
-enum Sink {
+pub(crate) enum Sink {
     Queue(EventSink),
     Listener(Listener),
 }
 
-static PLAYERS: Listeners<Sink> = Listeners::new();
+pub(crate) static PLAYERS: Listeners<Sink> = Listeners::new();
 
-fn push(key: *mut c_void, event: EsPlayerEvent) {
+pub(crate) fn push(key: *mut c_void, event: EsPlayerEvent) {
     // The listener runs outside the lock, so that it can call into other players.
     match PLAYERS.with(key, |sink| sink.clone()) {
         Some(Sink::Queue(shared)) => shared.push(MediaEvent::EsPlayer { player: EsPlayerId(key as usize), event }),

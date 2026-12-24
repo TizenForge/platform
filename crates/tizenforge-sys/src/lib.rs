@@ -75,6 +75,9 @@ pub mod capi_media_sound_pool;
 #[cfg(feature = "capi-media-thumbnail-util")]
 pub mod capi_media_thumbnail_util;
 
+#[cfg(feature = "capi-media-tool")]
+pub mod capi_media_tool;
+
 #[cfg(feature = "capi-network-bluetooth")]
 pub mod capi_network_bluetooth;
 

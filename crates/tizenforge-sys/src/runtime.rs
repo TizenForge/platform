@@ -167,6 +167,12 @@ impl Library {
         self.handle().map(|(name, _)| *name)
     }
 
+    /// True if the library opens and has this function or variable. Use it to select between two interfaces of the TV.
+    pub fn has(&'static self, symbol: &str) -> bool {
+        // SAFETY: the code reads only if the symbol exists, and does not use its value.
+        self.handle().is_ok_and(|(_, library)| unsafe { library.get::<*mut std::ffi::c_void>(symbol.as_bytes()) }.is_ok())
+    }
+
     fn handle(&'static self) -> Result<&'static (&'static str, libloading::Library), Error> {
         let handle = self.handle.get_or_init(|| {
             let mut first = None;
@@ -303,6 +309,14 @@ mod tests {
         // SAFETY: cos of libm takes one double and reads no pointer.
         assert_eq!(unsafe { cos(0.0) }, Ok(Returned { function: "cos", value: 1.0 }));
         assert_eq!(LIBRARY.open(), Ok("libm.so.6"));
+    }
+
+    #[test]
+    fn a_library_tells_which_functions_it_has() {
+        static NONE: Library = Library::new(&["libtizenforge-none.so.0"]);
+        assert!(LIBRARY.has("cos"));
+        assert!(!LIBRARY.has("tizenforge_none"));
+        assert!(!NONE.has("cos"));
     }
 
     #[test]

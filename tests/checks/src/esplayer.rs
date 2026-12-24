@@ -106,14 +106,47 @@ fn feed(player: &EsPlayer, source: &mut Source, track: &mut Track, until: Durati
     Ok(())
 }
 
-fn open(suite: &Suite) -> Result<(EsPlayer, Source, Vec<Track>), Error> {
+/// The stream infos of the clip.
+pub(crate) struct Clip {
+    pub(crate) width: u32,
+    pub(crate) height: u32,
+    pub(crate) framerate: (u32, u32),
+    audio_config: [u8; 2],
+    bitrate: u32,
+    channels: u32,
+    sample_rate: u32,
+}
+
+impl Clip {
+    pub(crate) fn video(&self) -> VideoStreamInfo<'_> {
+        VideoStreamInfo {
+            codec: VideoCodec::H264,
+            codec_data: &[],
+            width: self.width,
+            height: self.height,
+            max_width: self.width,
+            max_height: self.height,
+            framerate: self.framerate,
+        }
+    }
+
+    pub(crate) fn audio(&self) -> AudioStreamInfo<'_> {
+        AudioStreamInfo {
+            codec: AudioCodec::Aac,
+            codec_data: &self.audio_config,
+            bitrate: self.bitrate,
+            channels: self.channels,
+            sample_rate: self.sample_rate,
+        }
+    }
+}
+
+fn load(suite: &Suite) -> Result<(Source, Vec<Track>, Clip), Error> {
     let path = suite.app.directory_info().resource.join("test.mp4");
     let size = std::fs::metadata(&path)?.len();
     let reader = Mp4Reader::read_header(BufReader::new(File::open(&path)?), size)?;
-    let player = EsPlayer::new(&suite.app)?;
-    player.set_display(suite.resource, 0, 0, WIDTH, HEIGHT)?;
-    player.set_display_mode(PlayerDisplayMode::LetterBox)?;
     let mut source = Source { reader, video_config: Vec::new(), adts: [0; 7] };
+    let mut clip = Clip { width: 0, height: 0, framerate: (0, 1), audio_config: [0; 2], bitrate: 0, channels: 0, sample_rate: 0 };
     let mut tracks = Vec::new();
     for track in source.reader.tracks().values() {
         let (stream, count) = (track.media_type()?, track.sample_count());
@@ -124,32 +157,19 @@ fn open(suite: &Suite) -> Result<(EsPlayer, Source, Vec<Track>), Error> {
                     source.video_config.extend_from_slice(set);
                 }
                 let rate = track.frame_rate();
-                player.set_video_stream_info(&VideoStreamInfo {
-                    codec: VideoCodec::H264,
-                    codec_data: &[],
-                    width: track.width() as u32,
-                    height: track.height() as u32,
-                    max_width: track.width() as u32,
-                    max_height: track.height() as u32,
-                    framerate: ((rate * 1000.0).round() as u32, 1000),
-                })?;
+                (clip.width, clip.height) = (track.width() as u32, track.height() as u32);
+                clip.framerate = ((rate * 1000.0).round() as u32, 1000);
                 log::info!("checks: esplayer: H.264 {}x{} at {rate:.2} fps, {count} frames", track.width(), track.height());
                 tracks.push((EsStream::Video, track.track_id(), track.timescale(), count));
             }
             MediaType::AAC => {
                 let (profile, rate, channels) =
                     (track.audio_profile()? as u8, track.sample_freq_index()? as u8, track.channel_config()? as u8);
-                let config = [(profile << 3) | (rate >> 1), ((rate & 1) << 7) | (channels << 3)];
+                clip.audio_config = [(profile << 3) | (rate >> 1), ((rate & 1) << 7) | (channels << 3)];
                 source.adts = [0xff, 0xf1, ((profile - 1) << 6) | (rate << 2) | (channels >> 2), (channels & 3) << 6, 0, 0x1f, 0xfc];
-                let sample_rate = track.sample_freq_index()?.freq();
-                player.set_audio_stream_info(&AudioStreamInfo {
-                    codec: AudioCodec::Aac,
-                    codec_data: &config,
-                    bitrate: track.bitrate(),
-                    channels: channels as u32,
-                    sample_rate,
-                })?;
-                log::info!("checks: esplayer: AAC {sample_rate} Hz, {channels} channels, {count} frames");
+                clip.sample_rate = track.sample_freq_index()?.freq();
+                (clip.bitrate, clip.channels) = (track.bitrate(), channels.into());
+                log::info!("checks: esplayer: AAC {} Hz, {channels} channels, {count} frames", clip.sample_rate);
                 tracks.push((EsStream::Audio, track.track_id(), track.timescale(), count));
             }
             other => log::info!("checks: esplayer: skip a {other} track"),
@@ -170,6 +190,33 @@ fn open(suite: &Suite) -> Result<(EsPlayer, Source, Vec<Track>), Error> {
             full: 0,
         })
         .collect();
+    Ok((source, tracks, clip))
+}
+
+/// All packets of the clip: the data, the time and the duration.
+pub(crate) type Packets = Vec<(Vec<u8>, Duration, Duration)>;
+
+pub(crate) fn packets(suite: &Suite) -> Result<(Clip, Vec<(EsStream, Packets)>), Error> {
+    let (mut source, tracks, clip) = load(suite)?;
+    let mut streams = Vec::new();
+    for mut track in tracks {
+        let mut packets = Vec::new();
+        while let Some(packet) = source.packet(&track)? {
+            track.next += 1;
+            packets.push(packet);
+        }
+        streams.push((track.stream, packets));
+    }
+    Ok((clip, streams))
+}
+
+fn open(suite: &Suite) -> Result<(EsPlayer, Source, Vec<Track>), Error> {
+    let (source, tracks, clip) = load(suite)?;
+    let player = EsPlayer::new(&suite.app)?;
+    player.set_display(suite.resource, 0, 0, WIDTH, HEIGHT)?;
+    player.set_display_mode(PlayerDisplayMode::LetterBox)?;
+    player.set_video_stream_info(&clip.video())?;
+    player.set_audio_stream_info(&clip.audio())?;
     Ok((player, source, tracks))
 }
 

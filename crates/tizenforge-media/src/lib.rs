@@ -8,6 +8,7 @@ mod es_player;
 mod media_session;
 mod metadata_extractor;
 mod output_rate;
+mod packet_player;
 mod player;
 mod sound;
 mod sound_pool;
@@ -27,6 +28,7 @@ pub use media_session::{
     SessionMetadata, SessionReply, SessionState,
 };
 pub use metadata_extractor::{ExtractedData, MetadataExtractor, MetadataKey};
+pub use packet_player::PacketPlayer;
 pub use player::{AdaptiveVariant, Player, PlayerDisplayMode, PlayerId, PlayerState, TrackKind};
 pub use sound::{
     AudioDevice, AudioDeviceIoDirection, AudioDeviceType, AudioFocusChange, AudioManager, AudioStreamFocusChangedReason,

@@ -2,136 +2,12 @@
 
 use super::capi_base_common::*;
 use super::capi_media_sound_manager::*;
+use super::capi_media_tool::*;
 
 pub static LIBRARY: crate::Library = crate::Library::new(&["libcapi-media-player.so.0"]);
 
 pub const PLAYER_ERROR_CLASS: i32 = -26476512;
 pub const PLAYER_CUSTOM_ERROR_CLASS: i32 = -26472448;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct media_format_s {
-    _unused: [u8; 0],
-}
-pub type media_format_h = *mut media_format_s;
-impl media_format_mimetype_e {
-    pub const MEDIA_FORMAT_L16: media_format_mimetype_e = media_format_mimetype_e(285216784);
-    pub const MEDIA_FORMAT_ALAW: media_format_mimetype_e = media_format_mimetype_e(285216800);
-    pub const MEDIA_FORMAT_ULAW: media_format_mimetype_e = media_format_mimetype_e(285216816);
-    pub const MEDIA_FORMAT_AMR: media_format_mimetype_e = media_format_mimetype_e(285216832);
-    pub const MEDIA_FORMAT_AMR_NB: media_format_mimetype_e = media_format_mimetype_e(285216832);
-    pub const MEDIA_FORMAT_AMR_WB: media_format_mimetype_e = media_format_mimetype_e(285216833);
-    pub const MEDIA_FORMAT_G729: media_format_mimetype_e = media_format_mimetype_e(285216848);
-    pub const MEDIA_FORMAT_AAC: media_format_mimetype_e = media_format_mimetype_e(285216864);
-    pub const MEDIA_FORMAT_AAC_LC: media_format_mimetype_e = media_format_mimetype_e(285216864);
-    pub const MEDIA_FORMAT_AAC_HE: media_format_mimetype_e = media_format_mimetype_e(285216865);
-    pub const MEDIA_FORMAT_AAC_HE_PS: media_format_mimetype_e = media_format_mimetype_e(285216866);
-    pub const MEDIA_FORMAT_MP3: media_format_mimetype_e = media_format_mimetype_e(285216880);
-    pub const MEDIA_FORMAT_MP2: media_format_mimetype_e = media_format_mimetype_e(285216881);
-    pub const MEDIA_FORMAT_VORBIS: media_format_mimetype_e = media_format_mimetype_e(285216896);
-    pub const MEDIA_FORMAT_FLAC: media_format_mimetype_e = media_format_mimetype_e(285216912);
-    pub const MEDIA_FORMAT_WMAV1: media_format_mimetype_e = media_format_mimetype_e(285216928);
-    pub const MEDIA_FORMAT_WMAV2: media_format_mimetype_e = media_format_mimetype_e(285216929);
-    pub const MEDIA_FORMAT_WMAPRO: media_format_mimetype_e = media_format_mimetype_e(285216930);
-    pub const MEDIA_FORMAT_WMALSL: media_format_mimetype_e = media_format_mimetype_e(285216931);
-    pub const MEDIA_FORMAT_AC3: media_format_mimetype_e = media_format_mimetype_e(285216945);
-    pub const MEDIA_FORMAT_EAC3: media_format_mimetype_e = media_format_mimetype_e(285216946);
-    pub const MEDIA_FORMAT_DTS: media_format_mimetype_e = media_format_mimetype_e(285216961);
-    pub const MEDIA_FORMAT_OPUS: media_format_mimetype_e = media_format_mimetype_e(285216977);
-    pub const MEDIA_FORMAT_PCM: media_format_mimetype_e = media_format_mimetype_e(553653520);
-    pub const MEDIA_FORMAT_PCM_S16LE: media_format_mimetype_e = media_format_mimetype_e(553653520);
-    pub const MEDIA_FORMAT_PCM_S24LE: media_format_mimetype_e = media_format_mimetype_e(553653521);
-    pub const MEDIA_FORMAT_PCM_S32LE: media_format_mimetype_e = media_format_mimetype_e(553653522);
-    pub const MEDIA_FORMAT_PCM_S16BE: media_format_mimetype_e = media_format_mimetype_e(553653523);
-    pub const MEDIA_FORMAT_PCM_S24BE: media_format_mimetype_e = media_format_mimetype_e(553653524);
-    pub const MEDIA_FORMAT_PCM_S32BE: media_format_mimetype_e = media_format_mimetype_e(553653525);
-    pub const MEDIA_FORMAT_PCM_F32LE: media_format_mimetype_e = media_format_mimetype_e(553653526);
-    pub const MEDIA_FORMAT_PCM_F32BE: media_format_mimetype_e = media_format_mimetype_e(553653527);
-    pub const MEDIA_FORMAT_PCM_U16LE: media_format_mimetype_e = media_format_mimetype_e(553653528);
-    pub const MEDIA_FORMAT_PCM_U24LE: media_format_mimetype_e = media_format_mimetype_e(553653529);
-    pub const MEDIA_FORMAT_PCM_U32LE: media_format_mimetype_e = media_format_mimetype_e(553653530);
-    pub const MEDIA_FORMAT_PCM_U16BE: media_format_mimetype_e = media_format_mimetype_e(553653531);
-    pub const MEDIA_FORMAT_PCM_U24BE: media_format_mimetype_e = media_format_mimetype_e(553653532);
-    pub const MEDIA_FORMAT_PCM_U32BE: media_format_mimetype_e = media_format_mimetype_e(553653533);
-    pub const MEDIA_FORMAT_PCMA: media_format_mimetype_e = media_format_mimetype_e(553653536);
-    pub const MEDIA_FORMAT_PCMU: media_format_mimetype_e = media_format_mimetype_e(553653552);
-    pub const MEDIA_FORMAT_H261: media_format_mimetype_e = media_format_mimetype_e(301998096);
-    pub const MEDIA_FORMAT_H263: media_format_mimetype_e = media_format_mimetype_e(301998112);
-    pub const MEDIA_FORMAT_H263P: media_format_mimetype_e = media_format_mimetype_e(301998113);
-    pub const MEDIA_FORMAT_H263_BLP: media_format_mimetype_e = media_format_mimetype_e(301998114);
-    pub const MEDIA_FORMAT_H263_H320_CEP: media_format_mimetype_e = media_format_mimetype_e(301998115);
-    pub const MEDIA_FORMAT_H263_BCP: media_format_mimetype_e = media_format_mimetype_e(301998116);
-    pub const MEDIA_FORMAT_H263_ISW2P: media_format_mimetype_e = media_format_mimetype_e(301998117);
-    pub const MEDIA_FORMAT_H263_ISW3P: media_format_mimetype_e = media_format_mimetype_e(301998118);
-    pub const MEDIA_FORMAT_H263_CHCP: media_format_mimetype_e = media_format_mimetype_e(301998119);
-    pub const MEDIA_FORMAT_H263_C_INTERNETP: media_format_mimetype_e = media_format_mimetype_e(301998120);
-    pub const MEDIA_FORMAT_H263_C_INTERLACEP: media_format_mimetype_e = media_format_mimetype_e(301998121);
-    pub const MEDIA_FORMAT_H263_HLP: media_format_mimetype_e = media_format_mimetype_e(301998122);
-    pub const MEDIA_FORMAT_H264_SP: media_format_mimetype_e = media_format_mimetype_e(301998128);
-    pub const MEDIA_FORMAT_H264_MP: media_format_mimetype_e = media_format_mimetype_e(301998129);
-    pub const MEDIA_FORMAT_H264_HP: media_format_mimetype_e = media_format_mimetype_e(301998130);
-    pub const MEDIA_FORMAT_H264_EXTP: media_format_mimetype_e = media_format_mimetype_e(301998131);
-    pub const MEDIA_FORMAT_H264_H10P: media_format_mimetype_e = media_format_mimetype_e(301998132);
-    pub const MEDIA_FORMAT_H264_H422P: media_format_mimetype_e = media_format_mimetype_e(301998133);
-    pub const MEDIA_FORMAT_H264_H444P: media_format_mimetype_e = media_format_mimetype_e(301998134);
-    pub const MEDIA_FORMAT_H264_C444P: media_format_mimetype_e = media_format_mimetype_e(301998135);
-    pub const MEDIA_FORMAT_MJPEG: media_format_mimetype_e = media_format_mimetype_e(301998144);
-    pub const MEDIA_FORMAT_MPEG1: media_format_mimetype_e = media_format_mimetype_e(301998160);
-    pub const MEDIA_FORMAT_MPEG2_SP: media_format_mimetype_e = media_format_mimetype_e(301998176);
-    pub const MEDIA_FORMAT_MPEG2_MP: media_format_mimetype_e = media_format_mimetype_e(301998177);
-    pub const MEDIA_FORMAT_MPEG2_HP: media_format_mimetype_e = media_format_mimetype_e(301998178);
-    pub const MEDIA_FORMAT_MPEG4_SP: media_format_mimetype_e = media_format_mimetype_e(301998192);
-    pub const MEDIA_FORMAT_MPEG4_ASP: media_format_mimetype_e = media_format_mimetype_e(301998193);
-    pub const MEDIA_FORMAT_HEVC: media_format_mimetype_e = media_format_mimetype_e(301998208);
-    pub const MEDIA_FORMAT_HEVC_MP: media_format_mimetype_e = media_format_mimetype_e(301998209);
-    pub const MEDIA_FORMAT_HEVC_M10P: media_format_mimetype_e = media_format_mimetype_e(301998210);
-    pub const MEDIA_FORMAT_VP8: media_format_mimetype_e = media_format_mimetype_e(301998224);
-    pub const MEDIA_FORMAT_VP9: media_format_mimetype_e = media_format_mimetype_e(301998240);
-    pub const MEDIA_FORMAT_VC1: media_format_mimetype_e = media_format_mimetype_e(301998256);
-    pub const MEDIA_FORMAT_DIVX4: media_format_mimetype_e = media_format_mimetype_e(301998276);
-    pub const MEDIA_FORMAT_DIVX5: media_format_mimetype_e = media_format_mimetype_e(301998277);
-    pub const MEDIA_FORMAT_XVID: media_format_mimetype_e = media_format_mimetype_e(301998288);
-    pub const MEDIA_FORMAT_AV1: media_format_mimetype_e = media_format_mimetype_e(301998304);
-    pub const MEDIA_FORMAT_I420: media_format_mimetype_e = media_format_mimetype_e(570434832);
-    pub const MEDIA_FORMAT_NV12: media_format_mimetype_e = media_format_mimetype_e(570434848);
-    pub const MEDIA_FORMAT_NV12T: media_format_mimetype_e = media_format_mimetype_e(570434864);
-    pub const MEDIA_FORMAT_YV12: media_format_mimetype_e = media_format_mimetype_e(570434880);
-    pub const MEDIA_FORMAT_NV21: media_format_mimetype_e = media_format_mimetype_e(570434896);
-    pub const MEDIA_FORMAT_NV16: media_format_mimetype_e = media_format_mimetype_e(570434912);
-    pub const MEDIA_FORMAT_YUYV: media_format_mimetype_e = media_format_mimetype_e(570434928);
-    pub const MEDIA_FORMAT_UYVY: media_format_mimetype_e = media_format_mimetype_e(570434944);
-    pub const MEDIA_FORMAT_422P: media_format_mimetype_e = media_format_mimetype_e(570434960);
-    pub const MEDIA_FORMAT_RGB565: media_format_mimetype_e = media_format_mimetype_e(570434976);
-    pub const MEDIA_FORMAT_RGB888: media_format_mimetype_e = media_format_mimetype_e(570434992);
-    pub const MEDIA_FORMAT_BGR888: media_format_mimetype_e = media_format_mimetype_e(570434993);
-    pub const MEDIA_FORMAT_RGBA: media_format_mimetype_e = media_format_mimetype_e(570435008);
-    pub const MEDIA_FORMAT_ARGB: media_format_mimetype_e = media_format_mimetype_e(570435024);
-    pub const MEDIA_FORMAT_BGRA: media_format_mimetype_e = media_format_mimetype_e(570435040);
-    pub const MEDIA_FORMAT_Y8: media_format_mimetype_e = media_format_mimetype_e(570435056);
-    pub const MEDIA_FORMAT_CONTAINER_MP4: media_format_mimetype_e = media_format_mimetype_e(67121168);
-    pub const MEDIA_FORMAT_CONTAINER_AVI: media_format_mimetype_e = media_format_mimetype_e(67121184);
-    pub const MEDIA_FORMAT_CONTAINER_MPEG2TS: media_format_mimetype_e = media_format_mimetype_e(67121200);
-    pub const MEDIA_FORMAT_CONTAINER_MPEG2PS: media_format_mimetype_e = media_format_mimetype_e(67121216);
-    pub const MEDIA_FORMAT_CONTAINER_MATROSKA: media_format_mimetype_e = media_format_mimetype_e(67121232);
-    pub const MEDIA_FORMAT_CONTAINER_WEBM: media_format_mimetype_e = media_format_mimetype_e(67121248);
-    pub const MEDIA_FORMAT_CONTAINER_3GP: media_format_mimetype_e = media_format_mimetype_e(67121264);
-    pub const MEDIA_FORMAT_CONTAINER_WAV: media_format_mimetype_e = media_format_mimetype_e(67125264);
-    pub const MEDIA_FORMAT_CONTAINER_OGG: media_format_mimetype_e = media_format_mimetype_e(67125280);
-    pub const MEDIA_FORMAT_CONTAINER_AAC_ADTS: media_format_mimetype_e = media_format_mimetype_e(67125296);
-    pub const MEDIA_FORMAT_CONTAINER_AAC_ADIF: media_format_mimetype_e = media_format_mimetype_e(67125297);
-    pub const MEDIA_FORMAT_NATIVE_VIDEO: media_format_mimetype_e = media_format_mimetype_e(570454016);
-    pub const MEDIA_FORMAT_TEXT_MP4: media_format_mimetype_e = media_format_mimetype_e(318799888);
-    pub const MEDIA_FORMAT_TEXT_3GP: media_format_mimetype_e = media_format_mimetype_e(318799904);
-    pub const MEDIA_FORMAT_MAX: media_format_mimetype_e = media_format_mimetype_e(318799905);
-}
-#[repr(transparent)]
-#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
-pub struct media_format_mimetype_e(pub ::core::ffi::c_uint);
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct media_packet_s {
-    _unused: [u8; 0],
-}
-pub type media_packet_h = *mut media_packet_s;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct player_s {
@@ -1267,6 +1143,20 @@ crate::runtime::functions! {
         player: player_h,
         value: *mut ::core::ffi::c_void,
         type_: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_int;
+    /// Turns a stream of a player with media packets on or off. The other stream continues.
+    ///
+    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
+    /// No privilege information is known.
+    pub fn player_activate_stream(
+        player: player_h,
+        type_: player_stream_type_e,
+    ) -> ::core::ffi::c_int;
+    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
+    /// No privilege information is known.
+    pub fn player_deactivate_stream(
+        player: player_h,
+        type_: player_stream_type_e,
     ) -> ::core::ffi::c_int;
 }
 
