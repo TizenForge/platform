@@ -131,15 +131,21 @@ fn audio_mime(codec: AudioCodec) -> Option<mime> {
 }
 
 /// The pipeline `drm/eme` of the media server, which takes handles of packets that the TrustZone holds.
-const DRM_EME: u32 = 14;
+const DRM_EME: usize = 14;
 
-/// The private structure of `media_format_set_extra` in 32-bit words. The word 6 of the video and the word 2 of the audio
-/// are the kind of the DRM, and the words of this player that are 0 keep the values of the format.
-type FormatExtra = [u32; 12];
+/// The private structure of `media_format_set_extra` in words of the pointer size. The first two words of the audio are the
+/// configuration of the decoder and its size. The word 6 of the video and the word 2 of the audio are the kind of the DRM.
+type FormatExtra = [usize; 12];
 
-fn secure_format(stream: EsStream) -> FormatExtra {
+fn format_extra(stream: EsStream, config: &[u8], secure: bool) -> FormatExtra {
     let mut extra = FormatExtra::default();
-    extra[if stream == EsStream::Video { 6 } else { 2 }] = DRM_EME;
+    if stream == EsStream::Audio && !config.is_empty() {
+        extra[0] = config.as_ptr() as usize;
+        extra[1] = config.len();
+    }
+    if secure {
+        extra[if stream == EsStream::Video { 6 } else { 2 }] = DRM_EME;
+    }
     extra
 }
 
@@ -152,8 +158,8 @@ fn secure_packet(handle: u32) -> PacketExtra {
     extra
 }
 
-/// A `media_format_h` that this value owns, with the structure that it points to.
-struct Format(media_format_h, Option<Box<FormatExtra>>);
+/// A `media_format_h` that this value owns, with the structure and the configuration of the decoder that it points to.
+struct Format(media_format_h, Option<(Box<FormatExtra>, Vec<u8>)>);
 
 impl Format {
     fn new() -> Result<Format> {
@@ -203,8 +209,9 @@ impl Format {
 }
 
 impl Format {
-    fn set_secure(&mut self, stream: EsStream) -> Result<()> {
-        let extra = self.1.insert(Box::new(secure_format(stream)));
+    fn set_extra(&mut self, stream: EsStream, config: &[u8], secure: bool) -> Result<()> {
+        let config = config.to_vec();
+        let (extra, _) = self.1.insert((Box::new(format_extra(stream, &config, secure)), config));
         // SAFETY: the format is live, and self keeps the structure as long as the format.
         unsafe { tool::media_format_set_extra(self.0, std::ptr::from_mut(&mut **extra).cast()) }?.code()
     }
@@ -385,22 +392,25 @@ impl PacketPlayer {
 
     pub fn set_video_stream_info(&self, info: &VideoStreamInfo) -> Result<()> {
         *self.config.borrow_mut() = info.codec_data.to_vec();
-        self.set_format(EsStream::Video, Format::video(info)?, Some(video_status), Some(seek_video))
+        self.set_format(EsStream::Video, Format::video(info)?, &[], Some(video_status), Some(seek_video))
     }
 
+    /// AAC needs no `codec_data`, because its packets have an ADTS header. Opus needs its identification header there.
     pub fn set_audio_stream_info(&self, info: &AudioStreamInfo) -> Result<()> {
-        self.set_format(EsStream::Audio, Format::audio(info)?, Some(audio_status), Some(seek_audio))
+        let config = if info.codec == AudioCodec::Aac { &[] } else { info.codec_data };
+        self.set_format(EsStream::Audio, Format::audio(info)?, config, Some(audio_status), Some(seek_audio))
     }
 
     fn set_format(
         &self,
         stream: EsStream,
         mut format: Format,
+        config: &[u8],
         status: player_media_stream_buffer_status_cb,
         seek: player_media_stream_seek_cb,
     ) -> Result<()> {
-        if self.secure.get() {
-            format.set_secure(stream)?;
+        if self.secure.get() || !config.is_empty() {
+            format.set_extra(stream, config, self.secure.get())?;
         }
         let data = self.key as *mut c_void;
         // SAFETY: the handles are live, the player takes its own reference of the format, and the user data is a key.
@@ -590,8 +600,17 @@ mod tests {
         // player_push_media_stream of Tizen 5.0 and 7.0 reads the handle at 0x4c, and takes a value at 0x48 as other data.
         assert_eq!(secure_packet(7).iter().position(|word| *word == 7), Some(0x4c / 4));
         // _mmplayer_set_video_info reads the kind at 24, and _mmplayer_set_audio_info at 8.
-        assert_eq!(secure_format(EsStream::Video)[24 / 4], DRM_EME);
-        assert_eq!(secure_format(EsStream::Audio)[8 / 4], DRM_EME);
+        assert_eq!(format_extra(EsStream::Video, &[], true)[24 / 4], DRM_EME);
+        assert_eq!(format_extra(EsStream::Audio, &[], true)[8 / 4], DRM_EME);
+    }
+
+    #[test]
+    fn the_configuration_of_the_sound_is_in_front_of_the_kind_of_the_drm() {
+        // player_set_media_stream_info of Tizen 4.0, 5.0 and 7.0 reads the pointer at 0 and the size at 4.
+        let config = b"OpusHead";
+        let extra = format_extra(EsStream::Audio, config, false);
+        assert_eq!(extra[..3], [config.as_ptr() as usize, config.len(), 0]);
+        assert_eq!(format_extra(EsStream::Video, config, false), FormatExtra::default());
     }
 
     #[test]
