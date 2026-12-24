@@ -38,6 +38,9 @@ pub struct drm_cipher_data {
     pub iv_length: ::core::ffi::c_uint,
     pub subsamples: *const drm_subsample_list,
     pub split: *const ::core::ffi::c_void,
+    pub use_pattern: bool,
+    pub crypt_byte_block: ::core::ffi::c_uint,
+    pub skip_byte_block: ::core::ffi::c_uint,
 }
 
 crate::runtime::functions! {
@@ -53,6 +56,11 @@ crate::runtime::functions! {
         extra_length: ::core::ffi::c_uint,
         handle: *mut *mut drm_secure_handle,
     ) -> ::core::ffi::c_int;
+    /// The size of drm_cipher_data in the library. Tizen 5.0 does not have this function.
+    ///
+    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
+    /// No privilege information is known.
+    pub fn get_size_of_msd_cipher_param_s() -> ::core::ffi::c_int;
     /// Frees a handle that no player took. Any process with access to the TrustZone can call it. Gives 0, or -1.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
