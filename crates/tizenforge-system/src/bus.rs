@@ -125,6 +125,17 @@ impl Bus {
         }
         Ok(Bus(bus.value))
     }
+
+    /// The name of the connection on the bus, for example `:1.42`. It disappears when the last `Bus` of the process drops.
+    pub fn unique_name(&self) -> Result<CString> {
+        // SAFETY: the connection is valid, and it owns the name.
+        let name = unsafe { gio::g_dbus_connection_get_unique_name(self.0) }?;
+        if name.value.is_null() {
+            return Err(crate::call_error(name.function, 0));
+        }
+        // SAFETY: the name is a C string that lives as long as the connection.
+        Ok(unsafe { CStr::from_ptr(name.value) }.to_owned())
+    }
 }
 
 impl Drop for Bus {
