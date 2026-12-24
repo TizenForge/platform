@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs the tests with the name tizen_5 on the libraries of a Tizen 5.0 firmware. use: tests/firmware/run <root of the firmware>
+set -eu
+root=$(realpath "$1")
+cd "$(dirname "$0")/../.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+python3 -I tests/firmware/prefix.py "$root" "$work/tv"
+export work
+nix develop -c sh -eu -c '
+  "$CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_LINKER" -O2 -shared -fPIC -nostdlib -Wl,--hash-style=both tests/firmware/shim.c -o "$work/shim.so"
+  qemu=${CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER%% *}
+  export CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER="$qemu -E LD_PRELOAD=$work/shim.so -L $work/tv"
+  cargo test -p tizenforge-media -p tizenforge-packages -p tizenforge-system --all-features --lib -- --ignored --test-threads=1 tizen_5
+'

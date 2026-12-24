@@ -67,4 +67,15 @@ crate::runtime::functions! {
         height: *mut ::core::ffi::c_int,
         framerate: *mut ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
+    /// Gives the resource category of a stream, or -1 when no decoder has it. Also in Tizen 5.0. sampling_format 1 is 4:2:0.
+    ///
+    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
+    /// No privilege information is known.
+    pub fn ri_get_video_category_id(
+        codec: *const ::core::ffi::c_char,
+        color_depth: ::core::ffi::c_int,
+        width: ::core::ffi::c_int,
+        framerate: ::core::ffi::c_int,
+        sampling_format: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_int;
 }

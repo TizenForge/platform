@@ -26,3 +26,6 @@ const char *ri_vcodec_get_name(ri_video_codec *codec);
 
 /* Writes the largest size of a frame and the frame rate at that size, and gives 0, or gives -1. */
 int ri_vcodec_get_max_resolution(ri_video_codec *codec, int *width, int *height, int *framerate);
+
+/* Gives the resource category of a stream, or -1 when no decoder has it. Also in Tizen 5.0. sampling_format 1 is 4:2:0. */
+int ri_get_video_category_id(const char *codec, int color_depth, int width, int framerate, int sampling_format);

@@ -18,6 +18,16 @@ After a change of `tizenforge-dialog`, run `tests/dialog/run <out folder> [icon 
 
 The root crates are in the `root` repository under `../root/crates`, and the SDB crate is in `../sdb/crates`. Run their tests, clippy and rustfmt in their repositories. The root crates are tested with `cargo test`. The service and bootstrap crates do not embed a payload.
 
+### Old Tizen versions
+
+The tests with the name `tizen_5` call the libraries of a Tizen 5.0 TV in qemu. The script makes the folder for qemu, with the files that only a running TV has: the index of the resource table and the database of the operations. It takes the root of an unpacked firmware:
+
+```sh
+tests/firmware/run /path/to/rootfs
+```
+
+The firmware is not public, so CI does not run these tests.
+
 ### Image formats
 
 `crates/tizenforge-image/tests/formats.rs` decodes one file of each format and compares the pixels. The script `tests/images/generate.py` of the crate makes the files, except `layers.xcf`, which `layers.py` makes in GIMP 3. The tests with `#[ignore = "needs the TV firmware"]` call the libraries of the TV. They run on the PC with `qemu-arm-static` and a folder that holds the `lib` and `usr/lib` of a TV:
