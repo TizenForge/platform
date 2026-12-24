@@ -46,7 +46,10 @@ The calls that a newer engine added give an error of the kind `Missing` on an
 older TV: `set_offscreen_rendering` before Tizen 5.0 and
 `InterceptRequest::view` before Tizen 7.0.
 
+`chromium` gives the Chromium version of the engine from the files of the TV,
+without a start of the engine. `chromium_major` reads only a small file.
+
 A handler of `Web::set_intercept` runs on threads of the engine, which wait
-for its answer. A navigation callback of `View::on_navigation` must decide
+for its answer. Up to Chromium 69 this is the IO thread, so all requests wait. A navigation callback of `View::on_navigation` must decide
 at once on the engine thread. A `prompt()` of the page waits until
 `ViewRef::reply_prompt`, which can come later from another task.

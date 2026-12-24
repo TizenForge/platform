@@ -1,5 +1,6 @@
 #![doc = include_str!("../README.md")]
 
+mod chromium;
 mod intercept;
 mod view;
 
@@ -12,6 +13,7 @@ use std::time::Duration;
 use tizenforge_app::{Error, ErrorKind, Failed, Result};
 use tizenforge_sys::{chromium_efl as ewk, ecore, eina, elementary as elm, evas};
 
+pub use chromium::{Chromium, chromium, chromium_major};
 pub use intercept::{InterceptRequest, Response};
 pub use view::{Decision, FindOptions, History, HistoryItem, HttpMethod, LoadError, NavigationType, Screenshot, View, ViewId, ViewRef};
 
