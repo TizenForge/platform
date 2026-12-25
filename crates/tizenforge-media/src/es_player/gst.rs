@@ -237,11 +237,12 @@ impl Element {
 
     /// Sets the position where a source starts. The source must be in the state `READY`.
     pub fn start_at(&self, rate: f64, position: Duration) -> Result<()> {
+        // A flush would start the running time of the whole pipeline again at 0.
         let (start, none) = (nanoseconds(position) as i64, GstSeekType::GST_SEEK_TYPE_NONE);
-        let (format, flush, set) = (GstFormat::GST_FORMAT_TIME, GstSeekFlags::GST_SEEK_FLAG_FLUSH, GstSeekType::GST_SEEK_TYPE_SET);
+        let (format, flags, set) = (GstFormat::GST_FORMAT_TIME, GstSeekFlags::GST_SEEK_FLAG_NONE, GstSeekType::GST_SEEK_TYPE_SET);
         // SAFETY: the source is live and takes the event. It gives no answer before its start.
         unsafe {
-            let event: *mut GstEvent = sys::gst_event_new_seek(rate, format, flush, set, start, none, -1)?.value;
+            let event: *mut GstEvent = sys::gst_event_new_seek(rate, format, flags, set, start, none, -1)?.value;
             let _ = sys::gst_element_send_event(self.0, event)?;
         }
         Ok(())

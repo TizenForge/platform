@@ -30,6 +30,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "compressed audio after a short use of PCM", after_pcm),
     ("Sound DSP", "PCM with a change before the start", before_start),
+    ("Streams", "sound change in a pause", change_in_pause),
     ("Digital output", "formats with Dolby audio", digital_output),
     ("Streams", "preview next to a video", preview),
     ("Streams", "Player, tracks and subtitles", tracks),
@@ -731,6 +732,68 @@ fn switch_from_ac3(suite: &Suite, info: &AudioStreamInfo, second: Vec<Packet>) -
     let time = start.elapsed();
     ensure!(second.is_none() && time > Duration::from_secs(4), "the switch ended after {time:?}");
     Ok(time)
+}
+
+/// Changes the sound of a video in a pause, with the first packets of the new sound before and after the end of the pause.
+fn change_in_pause(suite: &Suite) -> Outcome {
+    let (stereo, surround) = (AudioStreamInfo { codec: AudioCodec::Aac, channels: 2, sample_rate: 48_000 }, audio_info(AudioCodec::Ac3));
+    let opus = AudioStreamInfo { codec: AudioCodec::Opus, channels: 2, sample_rate: 48_000 };
+    let (tone, frame) = (read(suite, "tone2.opus")?, Duration::from_millis(20));
+    let tone = chunks(&tone)?;
+    // The first chunk is the header.
+    let opus_packets = tone.iter().skip(1).enumerate();
+    let opus_packets = opus_packets.map(|(index, data)| Packet { data: data.to_vec(), time: frame * index as u32, duration: frame });
+    let sounds = [
+        ("AAC", stereo, adts(&read(suite, "tone.aac")?)),
+        ("AC-3", surround, audio(&read(suite, "tone.ac3")?, Duration::ZERO)),
+        ("Opus", opus, opus_packets.collect()),
+    ];
+    let pictures = video(&read(suite, "640x360.h264")?, H264, PAL, Duration::ZERO);
+    let mut lines = Vec::new();
+    for (from, to, early) in [(0, 1, true), (1, 0, false), (2, 1, true), (2, 1, false), (1, 2, true), (0, 2, false)] {
+        let ((old, info, packets), (new, new_info, new_packets)) = (&sounds[from], &sounds[to]);
+        let player = player(suite, FULL)?;
+        player.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
+        player.set_audio_stream_info(info)?;
+        let mut feeds = [Feed::new(EsStream::Video, pictures.clone()), Feed::new(EsStream::Audio, packets.clone())];
+        player.prepare_async()?;
+        let mut run = |feeds: &mut [Feed; 2], time: Duration| -> Result<(), Error> {
+            let start = Instant::now();
+            while start.elapsed() < time {
+                for event in suite.wait(Duration::from_millis(10))? {
+                    let Some(MediaEvent::EsPlayer { player: id, event }) = MediaEvent::from_event(&event).cloned() else { continue };
+                    match event {
+                        EsPlayerEvent::ReadyToPrepare(_) if id == player.id() => feeds.iter_mut().for_each(|feed| feed.ready = true),
+                        EsPlayerEvent::Prepared { success } if id == player.id() => {
+                            ensure!(success, "the player did not prepare");
+                            player.start()?;
+                        }
+                        _ => {}
+                    }
+                }
+                let until = player.playing_time()? + AHEAD;
+                for feed in feeds.iter_mut() {
+                    feed.give(&player, until)?;
+                }
+            }
+            Ok(())
+        };
+        run(&mut feeds, Duration::from_millis(1_500))?;
+        player.pause()?;
+        let paused = player.playing_time()?;
+        player.switch_audio_stream(new_info)?;
+        feeds[1] = Feed::new(EsStream::Audio, new_packets.iter().filter(|packet| packet.time >= paused).cloned().collect());
+        feeds[1].ready = early;
+        run(&mut feeds, Duration::from_millis(200))?;
+        player.resume()?;
+        feeds[1].ready = true;
+        run(&mut feeds, Duration::from_millis(1_000))?;
+        let played = player.playing_time()?.saturating_sub(paused);
+        let line = format!("{old} to {new}, packets {} the resume: {} ms", if early { "before" } else { "after" }, played.as_millis());
+        ensure!((800..1_200).contains(&played.as_millis()), "the video does not play for 1 s after {line}");
+        lines.push(line);
+    }
+    Ok(lines.join("; "))
 }
 
 /// Plays 4 s of 440 Hz in stereo and in 5.1, and changes from AC-3 to Opus.
