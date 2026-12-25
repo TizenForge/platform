@@ -18,9 +18,13 @@ use tizenforge_sys::{glib, gobject};
 pub(super) fn init() -> Result<()> {
     static STARTED: OnceLock<Result<(), String>> = OnceLock::new();
     let started = STARTED.get_or_init(|| {
+        // All programs of the TV share one list of the plugins. An app cannot load each plugin, for example the one for HLS. An
+        // app that updates the list blocks these plugins for the whole TV.
+        let mut arguments = [c"app", c"--gst-disable-registry-update"].map(|argument| argument.as_ptr().cast_mut());
+        let (mut count, mut list) = (arguments.len() as c_int, arguments.as_mut_ptr());
         // GStreamer handles SIGSEGV during its start by default, and the .NET runtime of the app needs this signal.
-        // SAFETY: the functions accept a missing argument list and a missing error.
-        let started = unsafe { sys::gst_segtrap_set_enabled(0).and_then(|_| sys::gst_init_check(null_mut(), null_mut(), null_mut())) };
+        // SAFETY: the arguments are valid during the call and GStreamer does not write to their text. It accepts a missing error.
+        let started = unsafe { sys::gst_segtrap_set_enabled(0).and_then(|_| sys::gst_init_check(&mut count, &mut list, null_mut())) };
         match started {
             Ok(started) if started.value != 0 => Ok(()),
             Ok(_) => Err("GStreamer does not start".to_owned()),
