@@ -414,7 +414,7 @@ impl Buffer {
 
     /// Adds the handle of a packet in the TrustZone.
     pub fn attach_secure(&self, handle: u32, size: u32) -> Result<()> {
-        let text = cstring(&format!("GstTzHandleData, packet_handle=(uint){handle}, packet_size=(uint){size};"))?;
+        let text = cstring(&format!("GstTzHandleData, packet_handle=(uint){handle}, packet_size=(uint){size}, secure=(boolean)true;"))?;
         // SAFETY: the text is valid during the call, and the function accepts a missing end.
         let structure = unsafe { sys::gst_structure_from_string(text.as_ptr(), null_mut()) }?.value;
         if structure.is_null() {
