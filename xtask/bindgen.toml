@@ -517,6 +517,7 @@ items = [
     "gst_element_get_base_time",
     "gst_clock_get_time",
     "gst_element_get_start_time",
+    "gst_element_get_state",
     "gst_element_sync_state_with_parent",
     "gst_pad_send_event",
     "gst_pad_set_offset",
@@ -1186,6 +1187,12 @@ own = ["avoc.h"]
 name = "drmdecrypt"
 soname = ["libdrmdecrypt.so.0"]
 own = ["drmdecrypt.h"]
+
+[[library]]
+name = "dns-sd"
+soname = ["libdns_sd.so", "libdns_sd.so.1"]
+own = ["dns_sd.h"]
+packages = ["glibc-devel", "linux-glibc-devel"]
 
 [[library]]
 name = "dummydrm"

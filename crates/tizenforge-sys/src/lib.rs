@@ -117,6 +117,9 @@ pub mod dali_toolkit;
 #[cfg(feature = "dlog")]
 pub mod dlog;
 
+#[cfg(feature = "dns-sd")]
+pub mod dns_sd;
+
 #[cfg(feature = "drmdecrypt")]
 pub mod drmdecrypt;
 
