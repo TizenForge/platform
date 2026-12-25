@@ -44,12 +44,13 @@ H.264 and HEVC packets are Annex B with start codes, and a key frame starts with
 |---|---|
 | Video | `appsrc`, or `tzappsrc` for protected packets, the decoder, `directvideosink` |
 | Compressed sound | `appsrc`, or `tzappsrc` for protected packets, the decoder, `mmaudiosink` |
-| PCM with one or two channels | `appsrc`, `audioconvert`, `audioresample`, `mmaudiosink` |
+| PCM with one or two channels | `appsrc`, `audioconvert`, `audioresample`, `scaletempo`, `pulsesink` |
 | PCM with more channels | `appsrc`, `audioconvert`, `audioresample`, `mmpcmsink` |
 
 - Each video decoder has its own element, for example `omx_uhd_videodec`. The resource manager of the TV, `libtv-resource-manager.so.1`, gives a free decoder to the player and takes it back when another app needs it.
 - A player with sound registers at `avocd`, the output service of the TV, with `libavoc.so`. Without this, the driver of the S90C does not open PCM with more than two channels until another player registered after the start of the TV. A test of such sound must thus run after a restart.
-- `mmpcmsink` exists since Tizen 7.0. On an earlier TV the player mixes PCM to stereo.
+- `mmaudiosink` plays only the output of the hardware decoder. For other PCM, the sound driver refuses each write with `EPERM`, and the element gives no error. The later compressed streams of the same app were then silent too.
+- `mmpcmsink` exists since Tizen 7.0. On an earlier TV the player mixes PCM to stereo. The player sets its property `fast-rendering` to 80 ms, as `libtrackrenderer` does. Without this reserve in the driver, 5.1 sound had gaps of 50 to 110 ms or did not start.
 - Opus goes through `opusdec`, which exists since Tizen 6.0, and then as PCM. `EsPlayer::has_opus` tells if the TV has it. An app must decode Opus itself on an earlier TV.
 - The decoder of a protected stream takes only handles of the TrustZone. The start of such a stream often is clear, so the player copies a clear packet into the TrustZone with `libdummydrm.so.0`. This takes 1 to 2 ms for 100 KB and needs no key. The copy happens between the queue and the decoder, because the TrustZone has only about 25 MB for such packets. When they are full, the programs in the TrustZone fail until the TV restarts.
 - PCM and Opus have no secure decoder, so `submit_secure_packet` gives `NotSupported` for them.
@@ -59,6 +60,8 @@ All programs of the TV share the list of the GStreamer plugins in `GST_REGISTRY_
 `tests/firmware/run` makes each element with the libraries of TVs with Tizen 4.0, 5.0, 5.5, 6.0, 6.5, 7.0, 8.0, 9.0 and 10.0. It checks only the names of the decoders, because their plugin needs the hardware. The player ran only on the S90C with Tizen 7.0.
 
 On 2026-12-25, `checks` played H.264 with AAC, VP9 with HDR10 and HDR10+, AC-3, E-AC-3 and PCM on the S90C with `libesplusplayer.so` and with this player. Both played each stream to its end and dropped no frame. The start took 278 ms with the library and 249 to 325 ms with this player. Without preroll it took 112 ms and 18 ms.
+
+A player that gives no sound still has a correct playing time. So the sound checks of `checks` record the capture device `hw:0,5` of the TV, which has the sound after the DSP and before the volume, and they fail if the tone is missing. An app of the owner can open this device. On 2026-12-25, the loopback of the USB output, PulseAudio source `alsa_input.hw_3_2`, gave the same result.
 
 Two calls before `prepare_async` change how the TV shows the video. `set_filmmaker_mode` lets the TV switch to Filmmaker Mode for the video if the user turned on Filmmaker Mode Auto. It has no effect before Tizen 5.5. `set_low_latency_mode` takes `LowLatency` options, for example `LowLatency::VIDEO | LowLatency::GAME` for cloud gaming. Each call adds to the earlier options. Both calls depend on the Home state of `tizenforge_system::AvOutput`.
 

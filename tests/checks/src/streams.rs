@@ -3,6 +3,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
+use std::process::Command;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -38,6 +39,8 @@ pub(crate) const CHECKS: &[Check] = &[
 ];
 
 const LIMIT: Duration = Duration::from_secs(25);
+/// The tones last 4 s.
+const LONG: Duration = Duration::from_millis(3_500);
 const AHEAD: Duration = Duration::from_secs(2);
 pub(crate) const FILM: (u32, u32) = (24_000, 1_001);
 const PAL: (u32, u32) = (25, 1);
@@ -209,6 +212,46 @@ fn play(suite: &Suite, players: &mut [(&EsPlayer, Vec<Feed>)], mut each: impl Fn
         started.iter().map(Option::is_some).collect::<Vec<_>>()
     )
     .into())
+}
+
+/// The sound that `heard` recorded.
+struct Heard {
+    length: Duration,
+    /// The frequency of the sound in hertz.
+    tone: f64,
+}
+
+/// Records the sound output of the TV during `run`. The device is after the sound DSP, but before the volume of the TV. Gives
+/// `None` for the sound if the TV does not have it.
+fn heard<T>(suite: &Suite, run: impl FnOnce() -> Result<T, Error>) -> Result<(T, Option<Heard>), Error> {
+    const WINDOW: usize = 480;
+    let file = suite.app.directory_info().data.join("heard.raw");
+    let _ = std::fs::remove_file(&file);
+    let recorder = Command::new("/usr/bin/arecord").args("-q -D hw:0,5 -f S16_LE -c 2 -r 48000 -t raw".split(' ')).arg(&file).spawn();
+    let result = run();
+    // The last samples of the player are still on their way to the output.
+    suite.pause(Duration::from_millis(400))?;
+    let Ok(mut recorder) = recorder else { return Ok((result?, None)) };
+    if recorder.try_wait()?.is_some() {
+        return Ok((result?, None));
+    }
+    recorder.kill()?;
+    recorder.wait()?;
+    let data = std::fs::read(&file)?;
+    std::fs::remove_file(&file)?;
+    let left: Vec<i16> = data.as_chunks::<4>().0.iter().map(|frame| i16::from_le_bytes([frame[0], frame[1]])).collect();
+    let loud: Vec<&[i16; WINDOW]> =
+        left.as_chunks::<WINDOW>().0.iter().filter(|window| window.iter().any(|sample| sample.unsigned_abs() > 100)).collect();
+    let rises: usize = loud.iter().map(|window| window.windows(2).filter(|pair| pair[0] < 0 && pair[1] >= 0).count()).sum();
+    let length = Duration::from_millis(10) * loud.len() as u32;
+    Ok((result?, Some(Heard { length, tone: rises as f64 / length.as_secs_f64().max(0.1) })))
+}
+
+/// Checks that the TV gave at least `shortest` of sound, and describes it.
+fn sounds(name: &str, heard: Option<Heard>, shortest: Duration) -> Result<String, Error> {
+    let Some(Heard { length, tone }) = heard else { return Ok("sound not recorded".into()) };
+    ensure!(length >= shortest, "{name} gave {} ms of sound, expected {} ms", length.as_millis(), shortest.as_millis());
+    Ok(format!("sound for {} ms with {tone:.0} Hz", length.as_millis()))
 }
 
 fn output() -> Outcome {
@@ -398,22 +441,24 @@ fn lossless(suite: &Suite) -> Outcome {
     ];
     let (mut lines, mut failed) = (Vec::new(), Vec::new());
     for (codec, channels, sample_rate, packets) in streams {
-        let played = || -> Result<Duration, Error> {
+        let played = || -> Result<(Duration, Option<Heard>), Error> {
             let player = EsPlayer::new(&suite.app)?;
             player.set_audio_stream_info(&AudioStreamInfo { codec, channels, sample_rate })?;
-            let mut first = None;
-            play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
-                first.get_or_insert_with(Instant::now);
-                Ok(())
-            })?;
-            Ok(first.map(|first: Instant| first.elapsed()).unwrap_or_default())
+            heard(suite, || {
+                let mut first = None;
+                play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
+                    first.get_or_insert_with(Instant::now);
+                    Ok(())
+                })?;
+                Ok(first.map(|first: Instant| first.elapsed()).unwrap_or_default())
+            })
         };
-        let line = match played() {
-            Ok(length) => {
+        let line = match played().and_then(|(length, sound)| Ok((length, sounds("PCM", sound, LONG)?))) {
+            Ok((length, sound)) => {
                 if !(3_500..6_000).contains(&length.as_millis()) {
                     failed.push(format!("{codec:?}, {channels} channels, {sample_rate} Hz: 4 s ended after {length:?}"));
                 }
-                format!("{codec:?} with {channels} channels and {sample_rate} Hz {} ms", length.as_millis())
+                format!("{codec:?} with {channels} channels and {sample_rate} Hz {} ms, {sound}", length.as_millis())
             }
             Err(e) => {
                 let line = format!("{codec:?}, {channels} channels, {sample_rate} Hz: {e}");
@@ -517,15 +562,18 @@ fn decoded(suite: &Suite) -> Outcome {
         let player = EsPlayer::new(&suite.app)?;
         let info = AudioStreamInfo { codec: AudioCodec::PcmS32, channels: 6, sample_rate: 48_000 };
         player.set_audio_stream_info(&info)?;
-        let mut first = None;
-        play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
-            first.get_or_insert_with(Instant::now);
-            Ok(())
+        let (length, sound) = heard(suite, || {
+            let mut first = None;
+            play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
+                first.get_or_insert_with(Instant::now);
+                Ok(())
+            })?;
+            Ok(first.map(|first: Instant| first.elapsed()).unwrap_or_default())
         })?;
-        let length = first.map(|first: Instant| first.elapsed()).unwrap_or_default();
         ensure!((3_500..6_000).contains(&length.as_millis()), "{name} of 4 s ended after {length:?}");
+        let sound = sounds(name, sound, LONG)?;
         lines.push(format!(
-            "{codec:?} {seconds:.2} s decoded in {} ms, each tone in its channel, played in {} ms",
+            "{codec:?} {seconds:.2} s decoded in {} ms, each tone in its channel, played in {} ms, {sound}",
             took.as_millis(),
             length.as_millis()
         ));
@@ -533,8 +581,6 @@ fn decoded(suite: &Suite) -> Outcome {
     Ok(lines.join("; "))
 }
 
-/// Drops a player of 5.1 PCM before its start, first in its preparation and then after it. The next AC-3 player must
-/// prepare, which it does not while the DSP of the TV stays in its PCM mode.
 /// Prepares a player with PCM of 5.1 channels and 4 s. It has a video without packets if its preparation must not end.
 fn surround(suite: &Suite, prepared: bool) -> Result<(EsPlayer, Feed), Error> {
     let player = player(suite, FULL)?;
@@ -566,6 +612,8 @@ fn surround(suite: &Suite, prepared: bool) -> Result<(EsPlayer, Feed), Error> {
 
 type Use = fn(&EsPlayer, &mut Feed) -> Result<(), Error>;
 
+/// Drops a player of 5.1 PCM in different states. The next player must play its sound, which it does not while the DSP of the
+/// TV stays in its PCM mode.
 fn after_pcm(suite: &Suite) -> Outcome {
     let mut lines = Vec::new();
     let stereo = AudioStreamInfo { codec: AudioCodec::Aac, channels: 2, sample_rate: 48_000 };
@@ -613,19 +661,24 @@ fn after_pcm(suite: &Suite) -> Outcome {
         let player = EsPlayer::new(&suite.app)?;
         player.set_audio_stream_info(&info)?;
         let (start, mut first) = (Instant::now(), None);
-        play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
-            first.get_or_insert_with(|| start.elapsed());
-            Ok(())
+        let (time, sound) = heard(suite, || {
+            play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
+                first.get_or_insert_with(|| start.elapsed());
+                Ok(())
+            })?;
+            Ok(start.elapsed())
         })?;
         let first = first.ok_or_else(|| format!("the {name} player did not play"))?;
         // A player with the DSP in the PCM mode drops the sound and ends at once. The tone lasts 4 s.
-        let played = start.elapsed() - first;
-        faults += usize::from(first > Duration::from_secs(1) || played < Duration::from_secs(3));
+        let played = time - first;
+        let sound = sounds(name, sound, LONG);
+        faults += usize::from(first > Duration::from_secs(1) || played < Duration::from_secs(3) || sound.is_err());
         lines.push(format!(
-            "drop {state} in {} ms, {name} starts after {} ms and plays {} ms",
+            "drop {state} in {} ms, {name} starts after {} ms and plays {} ms, {}",
             dropped.as_millis(),
             first.as_millis(),
-            played.as_millis()
+            played.as_millis(),
+            sound.unwrap_or_else(|e| e.to_string())
         ));
     }
     let lines = lines.join("; ");
@@ -648,18 +701,21 @@ fn before_start(suite: &Suite) -> Outcome {
     for (name, expected, change) in changes {
         let (player, mut feed) = surround(suite, true)?;
         change(&player, &mut feed)?;
-        player.start()?;
-        let (start, mut ended) = (Instant::now(), false);
-        while !ended {
-            ensure!(start.elapsed() < LIMIT && !suite.app.stopped(), "{name}: the PCM player does not end");
-            feed.give(&player, Duration::MAX)?;
-            for event in suite.wait(Duration::from_millis(10))? {
-                ended |= matches!(MediaEvent::from_event(&event), Some(MediaEvent::EsPlayer { player: id, event: EsPlayerEvent::EndOfStream }) if *id == player.id());
+        let (time, sound) = heard(suite, || {
+            player.start()?;
+            let (start, mut ended) = (Instant::now(), false);
+            while !ended {
+                ensure!(start.elapsed() < LIMIT && !suite.app.stopped(), "{name}: the PCM player does not end");
+                feed.give(&player, Duration::MAX)?;
+                for event in suite.wait(Duration::from_millis(10))? {
+                    ended |= matches!(MediaEvent::from_event(&event), Some(MediaEvent::EsPlayer { player: id, event: EsPlayerEvent::EndOfStream }) if *id == player.id());
+                }
             }
-        }
-        let time = start.elapsed();
+            Ok(start.elapsed())
+        })?;
+        let sound = sounds(name, sound, expected * 3 / 4)?;
         ensure!(time.abs_diff(expected) < Duration::from_millis(400), "{name}: the sound ends after {time:?}, expected {expected:?}");
-        lines.push(format!("{name}: ends after {} ms", time.as_millis()));
+        lines.push(format!("{name}: ends after {} ms, {sound}", time.as_millis()));
     }
     Ok(lines.join("; "))
 }
@@ -670,22 +726,25 @@ fn dolby(suite: &Suite) -> Outcome {
         let player = EsPlayer::new(&suite.app)?;
         player.set_audio_stream_info(&audio_info(codec))?;
         let packets = audio(&read(suite, name)?, Duration::ZERO);
-        let count = packets.len();
-        let (mut first, mut last) = (None, Duration::ZERO);
-        play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |time| {
-            first.get_or_insert_with(Instant::now);
-            last = time;
-            Ok(())
+        let (count, mut last) = (packets.len(), Duration::ZERO);
+        let (length, sound) = heard(suite, || {
+            let mut first = None;
+            play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |time| {
+                first.get_or_insert_with(Instant::now);
+                last = time;
+                Ok(())
+            })?;
+            Ok(first.map(|first: Instant| first.elapsed()).unwrap_or_default())
         })?;
-        // A player that drops the sound ends at once, and a player that plays it needs the 4 s of the tone.
-        let length = first.map(|first| first.elapsed()).unwrap_or_default();
+        let sound = sounds(name, sound, LONG)?;
         ensure!((3_500..6_000).contains(&length.as_millis()), "{name} of 4 s ended after {length:?}");
         ensure!(last > Duration::from_millis(3_500), "the playing time of {name} ended at {last:?}");
-        lines.push(format!("{codec:?} {count} packets in {} ms, playing time {} ms", length.as_millis(), last.as_millis()));
+        lines.push(format!("{codec:?} {count} packets in {} ms, playing time {} ms, {sound}", length.as_millis(), last.as_millis()));
     }
     let second = audio(&read(suite, "tone.eac3")?, Duration::from_millis(32 * 40));
-    let time = switch_from_ac3(suite, &audio_info(AudioCodec::Eac3), second)?;
-    lines.push(format!("AC-3 to E-AC-3 without a stop in {} ms", time.as_millis()));
+    let (time, sound) = heard(suite, || switch_from_ac3(suite, &audio_info(AudioCodec::Eac3), second))?;
+    let sound = sounds("AC-3 to E-AC-3", sound, Duration::from_secs(4))?;
+    lines.push(format!("AC-3 to E-AC-3 without a stop in {} ms, {sound}", time.as_millis()));
     Ok(format!("{}; output {:?}", lines.join(", "), AvOutput::audio_format()?))
 }
 
@@ -734,7 +793,7 @@ fn switch_from_ac3(suite: &Suite, info: &AudioStreamInfo, second: Vec<Packet>) -
     Ok(time)
 }
 
-/// Changes the sound of a video in a pause, with the first packets of the new sound before and after the end of the pause.
+/// Changes the codec of the sound in a pause of a video, with the first packets of the new sound before and after the end of the pause.
 fn change_in_pause(suite: &Suite) -> Outcome {
     let (stereo, surround) = (AudioStreamInfo { codec: AudioCodec::Aac, channels: 2, sample_rate: 48_000 }, audio_info(AudioCodec::Ac3));
     let opus = AudioStreamInfo { codec: AudioCodec::Opus, channels: 2, sample_rate: 48_000 };
@@ -743,21 +802,25 @@ fn change_in_pause(suite: &Suite) -> Outcome {
     // The first chunk is the header.
     let opus_packets = tone.iter().skip(1).enumerate();
     let opus_packets = opus_packets.map(|(index, data)| Packet { data: data.to_vec(), time: frame * index as u32, duration: frame });
-    let sounds = [
+    let codecs = [
         ("AAC", stereo, adts(&read(suite, "tone.aac")?)),
         ("AC-3", surround, audio(&read(suite, "tone.ac3")?, Duration::ZERO)),
         ("Opus", opus, opus_packets.collect()),
+        ("AAC 5.1", audio_info(AudioCodec::Aac), adts(&read(suite, "tone6.aac")?)),
+        ("E-AC-3", audio_info(AudioCodec::Eac3), audio(&read(suite, "tone.eac3")?, Duration::ZERO)),
     ];
     let pictures = video(&read(suite, "640x360.h264")?, H264, PAL, Duration::ZERO);
     let mut lines = Vec::new();
-    for (from, to, early) in [(0, 1, true), (1, 0, false), (2, 1, true), (2, 1, false), (1, 2, true), (0, 2, false)] {
-        let ((old, info, packets), (new, new_info, new_packets)) = (&sounds[from], &sounds[to]);
+    for (from, to, early) in
+        [(0, 1, true), (1, 0, false), (2, 1, true), (2, 1, false), (1, 2, true), (0, 2, false), (4, 3, true), (3, 1, true)]
+    {
+        let ((old, info, packets), (new, new_info, new_packets)) = (&codecs[from], &codecs[to]);
         let player = player(suite, FULL)?;
         player.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
         player.set_audio_stream_info(info)?;
         let mut feeds = [Feed::new(EsStream::Video, pictures.clone()), Feed::new(EsStream::Audio, packets.clone())];
         player.prepare_async()?;
-        let mut run = |feeds: &mut [Feed; 2], time: Duration| -> Result<(), Error> {
+        let run = |feeds: &mut [Feed; 2], time: Duration| -> Result<(), Error> {
             let start = Instant::now();
             while start.elapsed() < time {
                 for event in suite.wait(Duration::from_millis(10))? {
@@ -768,6 +831,7 @@ fn change_in_pause(suite: &Suite) -> Outcome {
                             ensure!(success, "the player did not prepare");
                             player.start()?;
                         }
+                        EsPlayerEvent::Error(e) if id == player.id() => return Err(format!("{old} to {new} gave the error {e:?}").into()),
                         _ => {}
                     }
                 }
@@ -785,13 +849,16 @@ fn change_in_pause(suite: &Suite) -> Outcome {
         feeds[1] = Feed::new(EsStream::Audio, new_packets.iter().filter(|packet| packet.time >= paused).cloned().collect());
         feeds[1].ready = early;
         run(&mut feeds, Duration::from_millis(200))?;
-        player.resume()?;
-        feeds[1].ready = true;
-        run(&mut feeds, Duration::from_millis(1_000))?;
-        let played = player.playing_time()?.saturating_sub(paused);
+        let (played, sound) = heard(suite, || {
+            player.resume()?;
+            feeds[1].ready = true;
+            run(&mut feeds, Duration::from_millis(1_000))?;
+            Ok(player.playing_time()?.saturating_sub(paused))
+        })?;
         let line = format!("{old} to {new}, packets {} the resume: {} ms", if early { "before" } else { "after" }, played.as_millis());
         ensure!((800..1_200).contains(&played.as_millis()), "the video does not play for 1 s after {line}");
-        lines.push(line);
+        let sound = sounds(&line, sound, Duration::from_millis(700))?;
+        lines.push(format!("{line}, {sound}"));
     }
     Ok(lines.join("; "))
 }
@@ -812,15 +879,29 @@ fn opus(suite: &Suite) -> Outcome {
         player.set_audio_stream_info(&info(channels))?;
         let feed = Feed::new(EsStream::Audio, packets(&format!("tone{channels}.opus"), Duration::ZERO)?);
         let mut last = Duration::ZERO;
-        play(suite, &mut [(&player, vec![feed])], |time| {
-            last = time;
-            Ok(())
+        let ((), sound) = heard(suite, || {
+            play(suite, &mut [(&player, vec![feed])], |time| {
+                last = time;
+                Ok(())
+            })
         })?;
         ensure!(last > Duration::from_millis(3_500), "the playing time with {channels} channels ended at {last:?}");
-        lines.push(format!("{channels} channels to {} ms", last.as_millis()));
+        lines.push(format!("{channels} channels to {} ms, {}", last.as_millis(), sounds("Opus", sound, LONG)?));
     }
-    let time = switch_from_ac3(suite, &info(2), packets("tone2.opus", Duration::from_millis(32 * 40))?)?;
-    lines.push(format!("AC-3 to Opus in {} ms", time.as_millis()));
+    let player = EsPlayer::new(&suite.app)?;
+    player.set_audio_stream_info(&info(2))?;
+    let feed = Feed::new(EsStream::Audio, packets("tone2.opus", Duration::ZERO)?);
+    let ((), sound) = heard(suite, || play(suite, &mut [(&player, vec![feed])], |_| Ok(player.set_playback_rate(2.0)?)))?;
+    if let Some(sound) = &sound {
+        // The speed must not change the pitch.
+        ensure!((1_800..2_800).contains(&sound.length.as_millis()), "4 s of Opus with the rate 2 gave {:?} of sound", sound.length);
+        ensure!((sound.tone - 440.0).abs() < 40.0, "Opus with the rate 2 has {:.0} Hz", sound.tone);
+    }
+    lines.push(format!("rate 2: {}", sounds("Opus", sound, Duration::ZERO)?));
+    drop(player);
+    // The packets of AC-3 end at the change, because other elements play Opus.
+    let (time, sound) = heard(suite, || switch_from_ac3(suite, &info(2), packets("tone2.opus", Duration::from_millis(32 * 40))?))?;
+    lines.push(format!("AC-3 to Opus in {} ms, {}", time.as_millis(), sounds("AC-3 to Opus", sound, LONG)?));
     Ok(lines.join(", "))
 }
 

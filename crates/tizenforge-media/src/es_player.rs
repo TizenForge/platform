@@ -7,7 +7,7 @@ mod types;
 use crate::PlayerDisplayMode;
 use crate::{ErrorKind, MediaEvent, Result, message};
 use clear::ClearPackets;
-use elements::{Elements, Limits, Multichannel, StreamOptions};
+use elements::{Elements, Limits, Multichannel, SoundSink, StreamOptions};
 use gst::{Buffer, Element};
 use lease::{AudioOutput, DecoderLease};
 use std::cell::RefCell;
@@ -163,6 +163,8 @@ impl Packet {
 struct Stream {
     bin: Element,
     source: Element,
+    /// The element that takes a segment with another rate.
+    tempo: Element,
     sink: Element,
     elements: Elements,
     color: Option<String>,
@@ -487,6 +489,10 @@ impl EsPlayer {
             }
             stream => stream,
         }?;
+        if stream.elements.sound == Some(SoundSink::Mixer) {
+            // PulseAudio has its own registration at the output service.
+            return Ok(stream);
+        }
         match AudioOutput::new(&self.application_id, self.key, state.display.surface) {
             Ok(output) => {
                 stream.sink.set("mls-player-id", &output.player.to_string())?;
@@ -758,6 +764,7 @@ impl Stream {
     fn new(elements: Elements, lease: Option<DecoderLease>) -> Result<Stream> {
         let bin = Element::parse(&elements.text)?;
         let (source, sink) = (bin.child("source")?, bin.child("sink")?);
+        let tempo = if elements.sound == Some(SoundSink::Mixer) { bin.child("tempo")? } else { sink.clone() };
         source.set("caps", &elements.caps)?;
         if elements.secure {
             let mut clear = ClearPackets::new();
@@ -770,6 +777,7 @@ impl Stream {
         Ok(Stream {
             bin,
             source,
+            tempo,
             sink,
             elements,
             color: None,
@@ -785,7 +793,7 @@ impl Stream {
 impl Drop for Stream {
     fn drop(&mut self) {
         // The registration of the sound output ends after this function.
-        if self.elements.text.contains("mmpcmsink")
+        if self.elements.sound == Some(SoundSink::Surround)
             && let Err(e) = play_silence()
         {
             log::warn!("es player: the sound DSP stays in the PCM mode: {e}");
@@ -844,14 +852,23 @@ impl State {
     }
 
     fn apply_sound(&self) -> Result<()> {
-        let Ok(sink) = self.sink(EsStream::Audio) else { return Ok(()) };
-        sink.set("device-volume", &self.volume.to_string())?;
-        self.set_sound_rate()
+        let Some(stream) = &self.streams[EsStream::Audio as usize] else { return Ok(()) };
+        match stream.elements.sound {
+            Some(SoundSink::Mixer) => stream.sink.set("volume", &(f64::from(self.volume) / 100.0).to_string()),
+            _ => {
+                stream.sink.set("device-volume", &self.volume.to_string())?;
+                self.set_sound_rate()
+            }
+        }
     }
 
     fn set_sound_rate(&self) -> Result<()> {
-        let Ok(sink) = self.sink(EsStream::Audio) else { return Ok(()) };
-        sink.set("playback-rate", &((self.rate * 100.0).round() as i32).to_string())
+        match &self.streams[EsStream::Audio as usize] {
+            Some(stream) if stream.elements.sound != Some(SoundSink::Mixer) => {
+                stream.sink.set("playback-rate", &((self.rate * 100.0).round() as i32).to_string())
+            }
+            _ => Ok(()),
+        }
     }
 
     /// Gives the sinks a segment with the new rate from the current position, so no packet is lost.
@@ -860,7 +877,7 @@ impl State {
         let (position, running) = (pipeline.position()?, pipeline.running_time(true)?);
         self.set_sound_rate()?;
         for stream in self.streams.iter().flatten() {
-            stream.sink.send_segment(self.rate, position, running)?;
+            stream.tempo.send_segment(self.rate, position, running)?;
         }
         self.rate_due = false;
         Ok(())

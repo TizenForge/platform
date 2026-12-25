@@ -80,8 +80,20 @@ fn channel_mask(channels: u32) -> u32 {
 pub(super) struct Elements {
     pub text: String,
     pub caps: String,
+    pub sound: Option<SoundSink>,
     /// The decoder takes only packets in the TrustZone.
     pub secure: bool,
+}
+
+/// Where the sound of a stream goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum SoundSink {
+    /// `mmaudiosink` plays the output of the hardware decoder. The sound driver refuses other PCM from it.
+    Decoder,
+    /// `mmpcmsink` plays PCM with more than two channels.
+    Surround,
+    /// `pulsesink` plays PCM with one or two channels. It has no speed of its own, so `scaletempo` changes it.
+    Mixer,
 }
 
 /// How a TV plays PCM with more than two channels.
@@ -143,23 +155,25 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOpti
             }
         };
     }
-    let elements = if info.codec.gives_pcm() {
-        // `mmaudiosink` takes PCM only with one or two channels.
-        let (channels, sink) = match multichannel {
-            Multichannel::Pcm if info.channels > 2 => (info.channels, "mmpcmsink"),
-            _ => (2, "mmaudiosink"),
-        };
+    let (elements, sound) = if info.codec.gives_pcm() {
         // The hardware decoder needs the header of an Opus file.
         let decoder = if info.codec == AudioCodec::Opus { "opusdec ! " } else { "" };
-        format!("{decoder}audioconvert ! audio/x-raw,format=S16LE,channels={channels} ! audioresample ! audio/x-raw,rate=48000 ! {sink}")
+        let (channels, sink, sound) = match multichannel {
+            // Without a reserve of 80 ms in the driver, the sound has gaps or does not start.
+            Multichannel::Pcm if info.channels > 2 => (info.channels, "mmpcmsink fast-rendering=80000000", SoundSink::Surround),
+            // The clock of the sink would end with the stream, and the video continues after a change of the sound.
+            _ => (2, "scaletempo name=tempo ! pulsesink provide-clock=false", SoundSink::Mixer),
+        };
+        let pcm = format!("audioconvert ! audio/x-raw,format=S16LE,channels={channels} ! audioresample ! audio/x-raw,rate=48000");
+        (format!("{decoder}{pcm} ! {sink}"), sound)
     } else {
         let decoder = if secure { "omx_tz_audiodec" } else { "omx_audiodec" };
         let (decoding, latency) =
             if low_latency.contains(LowLatency::AUDIO) { (" decoding-type=1", " device-latency=0") } else { ("", "") };
-        format!("{decoder}{decoding} ! mmaudiosink{latency}")
+        (format!("{decoder}{decoding} ! mmaudiosink{latency}"), SoundSink::Decoder)
     };
     let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure)), sink_options(low_latency));
-    Elements { text, caps, secure }
+    Elements { text, caps, sound: Some(sound), secure }
 }
 
 fn video_caps(info: &VideoStreamInfo, secure: bool) -> String {
@@ -210,7 +224,7 @@ pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: StreamOpti
     let text = format!(
         "{source} ! {decoder} device-id={device}{decoding} ! directvideosink name=sink seamless-resolution-change=true{scaler}{quality}{sink}"
     );
-    Ok(Elements { text, caps: video_caps(info, secure), secure })
+    Ok(Elements { text, caps: video_caps(info, secure), sound: None, secure })
 }
 
 /// The decoder element of an OpenMAX component, for example `OMX.SDP.video_decoder.dvde0`.
