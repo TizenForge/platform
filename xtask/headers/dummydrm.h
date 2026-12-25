@@ -9,5 +9,5 @@ dummydrm_client *dummydrm_client_create(void);
 /* Copies clear data into the TrustZone. release_handle of libdrmdecrypt frees the handle. Gives 0, 1 or -1. */
 int dummydrm_client_decrypt(dummydrm_client *client, const void *data, int size, unsigned int *handle);
 
-/* Closes the connection. The handles stay. Gives 0, or -1. */
+/* Closes the connection. Gives 0, or -1. */
 int dummydrm_client_destroy(dummydrm_client **client);

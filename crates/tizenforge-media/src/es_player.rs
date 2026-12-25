@@ -1,3 +1,4 @@
+mod clear;
 mod dsp;
 mod elements;
 mod gst;
@@ -6,6 +7,7 @@ mod types;
 
 use crate::PlayerDisplayMode;
 use crate::{ErrorKind, MediaEvent, Result, message};
+use clear::ClearPackets;
 use dsp::{DspExit, DspMode};
 use elements::{Elements, Limits, Multichannel, StreamOptions};
 use gst::{Buffer, Element};
@@ -18,7 +20,6 @@ use std::time::{Duration, Instant};
 use tizenforge_app::support::Listeners;
 use tizenforge_app::{Application, EventSink};
 use tizenforge_sys::gstreamer::{GstBus, GstBusSyncReply, GstElement, GstMessage, GstMessageType, GstState, gst_mini_object_unref};
-use types::ClearPackets;
 pub use types::{
     AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayerEvent, EsPlayerId, EsStream, LowLatency, MasteringDisplay,
     SecurePacket, Submit, SubmitSecure, VideoCodec, VideoColor, VideoStreamInfo,
@@ -143,6 +144,10 @@ struct Packet {
 }
 
 impl Packet {
+    fn clear(data: &[u8], pts: Duration, duration: Duration) -> Result<Packet> {
+        Ok(Packet { buffer: Buffer::new(data, pts, duration)?, secure: None, bytes: data.len() as u64 })
+    }
+
     fn secure(secure: SecurePacket, pts: Duration, duration: Duration) -> Result<Packet> {
         let buffer = Buffer::secure(secure.handle, secure.size, pts, duration)?;
         Ok(Packet { buffer, bytes: secure.size.into(), secure: Some(secure) })
@@ -202,7 +207,6 @@ struct State {
     limits: [Limits; 2],
     display: Display,
     options: StreamOptions,
-    clear_packets: Option<ClearPackets>,
     filmmaker: bool,
     volume: u32,
     rate: f64,
@@ -280,7 +284,6 @@ impl EsPlayer {
             limits: [limits(10 << 20), limits(70 << 20)],
             display: Display { surface: 0, area: (0, 0, 0, 0), mode: PlayerDisplayMode::LetterBox, destination: None, visible: true },
             options: StreamOptions::default(),
-            clear_packets: None,
             filmmaker: false,
             volume: 100,
             rate: 1.0,
@@ -540,7 +543,7 @@ impl EsPlayer {
         if state.full(stream)? {
             return Ok(Submit::Full);
         }
-        let packet = state.packet(stream, data, pts, duration)?;
+        let packet = Packet::clear(data, pts, duration)?;
         self.submit(state, stream, packet)
     }
 
@@ -567,7 +570,7 @@ impl EsPlayer {
             entry.sink.set("video-color-info", &caps)?;
             entry.color = Some(color);
         }
-        let packet = state.packet(EsStream::Video, data, pts, duration)?;
+        let packet = Packet::clear(data, pts, duration)?;
         if !hdr10_plus.is_empty() {
             packet.buffer.attach_hdr10_plus(hdr10_plus)?;
         }
@@ -601,7 +604,7 @@ impl EsPlayer {
         if state.full(stream)? {
             return Ok(SubmitSecure::Full(secure));
         }
-        if !state.secure(stream)? {
+        if !state.streams[stream as usize].as_ref().is_some_and(|stream| stream.elements.secure) {
             return Err(message(ErrorKind::NotSupported, "this stream has no secure decoder"));
         }
         self.submit(state, stream, Packet::secure(secure, pts, duration)?)?;
@@ -784,6 +787,14 @@ impl Stream {
         let bin = Element::parse(&elements.text)?;
         let (source, sink) = (bin.child("source")?, bin.child("sink")?);
         source.set("caps", &elements.caps)?;
+        if elements.secure {
+            let mut clear = ClearPackets::new();
+            source.each_packet(move |packet| {
+                if let Err(e) = clear.protect(packet) {
+                    log::error!("es player: {e}");
+                }
+            })?;
+        }
         Ok(Stream { bin, source, sink, elements, color: None, waiting: Vec::new(), ended: false, joined: false, _lease: lease })
     }
 }
@@ -796,22 +807,6 @@ impl State {
     fn full(&self, stream: EsStream) -> Result<bool> {
         let (bytes, time) = self.streams[stream as usize].as_ref().ok_or_else(no_stream)?.level()?;
         Ok(self.limits[stream as usize].reached(bytes, time))
-    }
-
-    fn secure(&self, stream: EsStream) -> Result<bool> {
-        Ok(self.streams[stream as usize].as_ref().ok_or_else(no_stream)?.elements.secure)
-    }
-
-    /// A packet of clear data for the decoder of the stream.
-    fn packet(&mut self, stream: EsStream, data: &[u8], pts: Duration, duration: Duration) -> Result<Packet> {
-        if !self.secure(stream)? {
-            return Ok(Packet { buffer: Buffer::new(data, pts, duration)?, secure: None, bytes: data.len() as u64 });
-        }
-        let clear = match &mut self.clear_packets {
-            Some(clear) => clear,
-            none => none.insert(ClearPackets::new()?),
-        };
-        Packet::secure(clear.secure(data)?, pts, duration)
     }
 
     fn remove(&mut self, stream: EsStream) -> Result<()> {

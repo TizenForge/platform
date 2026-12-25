@@ -2,13 +2,14 @@
 
 use crate::{ErrorKind, Result, cstring, message};
 use std::ffi::{CStr, c_char, c_int, c_void};
+use std::mem::ManuallyDrop;
 use std::ptr::null_mut;
 use std::sync::OnceLock;
 use std::time::Duration;
 use tizenforge_sys::gst_video;
 use tizenforge_sys::gstreamer::{
-    self as sys, GstBuffer, GstElement, GstEvent, GstFlowReturn, GstFormat, GstMessage, GstMiniObject, GstSeekFlags, GstSeekType,
-    GstSegment, GstState, GstStateChangeReturn,
+    self as sys, GstBuffer, GstElement, GstEvent, GstFlowReturn, GstFormat, GstMapFlags, GstMapInfo, GstMessage, GstMiniObject, GstPad,
+    GstPadProbeInfo, GstPadProbeReturn, GstPadProbeType, GstSeekFlags, GstSeekType, GstSegment, GstState, GstStateChangeReturn,
 };
 use tizenforge_sys::{glib, gobject};
 
@@ -312,6 +313,31 @@ impl Element {
         Ok(())
     }
 
+    /// Calls `change` with each packet that leaves a source, on the thread of its stream.
+    pub fn each_packet<F: FnMut(&Buffer) + Send + 'static>(&self, change: F) -> Result<()> {
+        unsafe extern "C" fn packet<F: FnMut(&Buffer)>(
+            _: *mut GstPad,
+            info: *mut GstPadProbeInfo,
+            change: *mut c_void,
+        ) -> GstPadProbeReturn {
+            // SAFETY: GStreamer gives a live buffer, which it keeps, and calls one probe of a pad at a time.
+            unsafe { (*change.cast::<F>())(&ManuallyDrop::new(Buffer((*info).data.cast()))) };
+            GstPadProbeReturn::GST_PAD_PROBE_OK
+        }
+        unsafe extern "C" fn free<F>(change: *mut c_void) {
+            // SAFETY: the probe owned the function, and the probe ends.
+            drop(unsafe { Box::from_raw(change.cast::<F>()) });
+        }
+        // SAFETY: the source is live and has the pad, which owns the function. The reference to the pad ends here.
+        unsafe {
+            let pad = sys::gst_element_get_static_pad(self.0, c"src".as_ptr())?.value;
+            let change = Box::into_raw(Box::new(change)).cast();
+            let _ = sys::gst_pad_add_probe(pad, GstPadProbeType::GST_PAD_PROBE_TYPE_BUFFER, Some(packet::<F>), change, Some(free::<F>))?;
+            unref(pad);
+        }
+        Ok(())
+    }
+
     /// Calls `handler` with each message of a pipeline, on the thread that sends it. `None` removes the handler.
     pub fn set_messages(&self, handler: sys::GstBusSyncHandler, data: usize) -> Result<()> {
         // SAFETY: the pipeline is live, and the reference to its bus ends here.
@@ -331,6 +357,8 @@ fn accepted(flow: GstFlowReturn) -> Result<()> {
         flow => Err(message(ErrorKind::InvalidOperation, format!("GStreamer refuses a packet: {}", flow.0))),
     }
 }
+
+const TZ_HANDLE: &CStr = c"GstTzHandleData";
 
 /// One packet of a stream.
 #[derive(Debug)]
@@ -368,14 +396,43 @@ impl Buffer {
     /// A packet in the TrustZone. The decoder reads its handle and not its memory, but it ignores a buffer without memory.
     pub fn secure(handle: u32, size: u32, pts: Duration, duration: Duration) -> Result<Buffer> {
         let buffer = Buffer::allocate(size, pts, duration)?;
+        buffer.attach_secure(handle, size)?;
+        Ok(buffer)
+    }
+
+    pub fn is_secure(&self) -> Result<bool> {
+        // SAFETY: the buffer is live, and the name is static.
+        let data = unsafe {
+            let name = glib::g_quark_from_static_string(TZ_HANDLE.as_ptr())?.value;
+            sys::gst_mini_object_get_qdata(self.0.cast::<GstMiniObject>(), name)
+        }?;
+        Ok(!data.value.is_null())
+    }
+
+    /// Calls `read` with the data of the packet.
+    pub fn read<T>(&self, read: impl FnOnce(&[u8]) -> T) -> Result<T> {
+        // SAFETY: the buffer is live, the map is a plain structure, and the data is valid until the unmap.
+        unsafe {
+            let mut map = std::mem::zeroed::<GstMapInfo>();
+            if sys::gst_buffer_map(self.0, &mut map, GstMapFlags::GST_MAP_READ)?.value == 0 {
+                return Err(message(ErrorKind::InvalidOperation, "GStreamer does not give the data of a packet"));
+            }
+            let data = if map.data.is_null() { &[] } else { std::slice::from_raw_parts(map.data, map.size as usize) };
+            let result = read(data);
+            let _ = sys::gst_buffer_unmap(self.0, &mut map)?;
+            Ok(result)
+        }
+    }
+
+    /// Adds a handle of the TrustZone in the form that the secure decoder reads.
+    pub fn attach_secure(&self, handle: u32, size: u32) -> Result<()> {
         let text = cstring(&format!("GstTzHandleData, packet_handle=(uint){handle}, packet_size=(uint){size}, secure=(boolean)true;"))?;
         // SAFETY: the text is valid during the call, and the function accepts a missing end.
         let structure = unsafe { sys::gst_structure_from_string(text.as_ptr(), null_mut()) }?.value;
         if structure.is_null() {
             return Err(message(ErrorKind::InvalidParameter, "GStreamer does not make the handle of a packet"));
         }
-        buffer.attach(c"GstTzHandleData", structure.cast(), free_structure)?;
-        Ok(buffer)
+        self.attach(TZ_HANDLE, structure.cast(), free_structure)
     }
 
     fn allocate(size: u32, pts: Duration, duration: Duration) -> Result<Buffer> {
@@ -447,5 +504,34 @@ mod tests {
         assert_eq!(references(&bin), 2);
         drop(pipeline);
         assert_eq!(references(&bin), 1);
+    }
+
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn firmware_gives_each_packet_before_the_decoder() {
+        init().unwrap();
+        let bin = Element::parse("appsrc name=source ! fakesink sync=false async=false").unwrap();
+        let source = bin.child("source").unwrap();
+        let (sender, packets) = std::sync::mpsc::channel();
+        source
+            .each_packet(move |packet| {
+                let before = packet.is_secure().unwrap();
+                if !before {
+                    packet.attach_secure(7, 3).unwrap();
+                }
+                sender.send((before, packet.is_secure().unwrap(), packet.read(<[u8]>::to_vec).unwrap())).unwrap();
+            })
+            .unwrap();
+        bin.set_state(GstState::GST_STATE_PLAYING).unwrap();
+        source.push(&Buffer::new(&[1, 2, 3], Duration::ZERO, Duration::ZERO).unwrap()).unwrap();
+        source.push(&Buffer::secure(9, 1, Duration::ZERO, Duration::ZERO).unwrap()).unwrap();
+        let next = || packets.recv_timeout(Duration::from_secs(20)).unwrap();
+        assert_eq!(next(), (false, true, vec![1, 2, 3]));
+        let (before, after, data) = next();
+        assert_eq!((before, after, data.len()), (true, true, 1));
+        bin.set_state(GstState::GST_STATE_NULL).unwrap();
+        drop((source, bin));
+        // The probe ends with its element.
+        assert_eq!(packets.recv_timeout(Duration::from_secs(20)), Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
     }
 }

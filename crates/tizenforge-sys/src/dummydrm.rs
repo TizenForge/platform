@@ -24,7 +24,7 @@ crate::runtime::functions! {
         size: ::core::ffi::c_int,
         handle: *mut ::core::ffi::c_uint,
     ) -> ::core::ffi::c_int;
-    /// Closes the connection. The handles stay. Gives 0, or -1.
+    /// Closes the connection. Gives 0, or -1.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.

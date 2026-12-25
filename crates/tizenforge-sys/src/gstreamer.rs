@@ -103,6 +103,7 @@ pub struct _GstPadPrivate {
     _unused: [u8; 0],
 }
 pub type GstPadPrivate = _GstPadPrivate;
+pub type GstPadProbeInfo = _GstPadProbeInfo;
 impl GstPadDirection {
     pub const GST_PAD_UNKNOWN: GstPadDirection = GstPadDirection(0);
     pub const GST_PAD_SRC: GstPadDirection = GstPadDirection(1);
@@ -605,6 +606,65 @@ pub type GstPadQueryFunction =
 pub type GstPadLinkFunction =
     ::core::option::Option<unsafe extern "C" fn(pad: *mut GstPad, parent: *mut GstObject, peer: *mut GstPad) -> GstPadLinkReturn>;
 pub type GstPadUnlinkFunction = ::core::option::Option<unsafe extern "C" fn(pad: *mut GstPad, parent: *mut GstObject)>;
+impl GstPadProbeType {
+    pub const GST_PAD_PROBE_TYPE_INVALID: GstPadProbeType = GstPadProbeType(0);
+    pub const GST_PAD_PROBE_TYPE_IDLE: GstPadProbeType = GstPadProbeType(1);
+    pub const GST_PAD_PROBE_TYPE_BLOCK: GstPadProbeType = GstPadProbeType(2);
+    pub const GST_PAD_PROBE_TYPE_BUFFER: GstPadProbeType = GstPadProbeType(16);
+    pub const GST_PAD_PROBE_TYPE_BUFFER_LIST: GstPadProbeType = GstPadProbeType(32);
+    pub const GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM: GstPadProbeType = GstPadProbeType(64);
+    pub const GST_PAD_PROBE_TYPE_EVENT_UPSTREAM: GstPadProbeType = GstPadProbeType(128);
+    pub const GST_PAD_PROBE_TYPE_EVENT_FLUSH: GstPadProbeType = GstPadProbeType(256);
+    pub const GST_PAD_PROBE_TYPE_QUERY_DOWNSTREAM: GstPadProbeType = GstPadProbeType(512);
+    pub const GST_PAD_PROBE_TYPE_QUERY_UPSTREAM: GstPadProbeType = GstPadProbeType(1024);
+    pub const GST_PAD_PROBE_TYPE_PUSH: GstPadProbeType = GstPadProbeType(4096);
+    pub const GST_PAD_PROBE_TYPE_PULL: GstPadProbeType = GstPadProbeType(8192);
+    pub const GST_PAD_PROBE_TYPE_BLOCKING: GstPadProbeType = GstPadProbeType(3);
+    pub const GST_PAD_PROBE_TYPE_DATA_DOWNSTREAM: GstPadProbeType = GstPadProbeType(112);
+    pub const GST_PAD_PROBE_TYPE_DATA_UPSTREAM: GstPadProbeType = GstPadProbeType(128);
+    pub const GST_PAD_PROBE_TYPE_DATA_BOTH: GstPadProbeType = GstPadProbeType(240);
+    pub const GST_PAD_PROBE_TYPE_BLOCK_DOWNSTREAM: GstPadProbeType = GstPadProbeType(114);
+    pub const GST_PAD_PROBE_TYPE_BLOCK_UPSTREAM: GstPadProbeType = GstPadProbeType(130);
+    pub const GST_PAD_PROBE_TYPE_EVENT_BOTH: GstPadProbeType = GstPadProbeType(192);
+    pub const GST_PAD_PROBE_TYPE_QUERY_BOTH: GstPadProbeType = GstPadProbeType(1536);
+    pub const GST_PAD_PROBE_TYPE_ALL_BOTH: GstPadProbeType = GstPadProbeType(1776);
+    pub const GST_PAD_PROBE_TYPE_SCHEDULING: GstPadProbeType = GstPadProbeType(12288);
+}
+#[repr(transparent)]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub struct GstPadProbeType(pub ::core::ffi::c_uint);
+impl GstPadProbeReturn {
+    pub const GST_PAD_PROBE_DROP: GstPadProbeReturn = GstPadProbeReturn(0);
+    pub const GST_PAD_PROBE_OK: GstPadProbeReturn = GstPadProbeReturn(1);
+    pub const GST_PAD_PROBE_REMOVE: GstPadProbeReturn = GstPadProbeReturn(2);
+    pub const GST_PAD_PROBE_PASS: GstPadProbeReturn = GstPadProbeReturn(3);
+    pub const GST_PAD_PROBE_HANDLED: GstPadProbeReturn = GstPadProbeReturn(4);
+}
+#[repr(transparent)]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub struct GstPadProbeReturn(pub ::core::ffi::c_uint);
+#[repr(C)]
+pub struct _GstPadProbeInfo {
+    pub type_: GstPadProbeType,
+    pub id: gulong,
+    pub data: gpointer,
+    pub offset: guint64,
+    pub size: guint,
+    pub ABI: _GstPadProbeInfo__bindgen_ty_1,
+}
+#[repr(C)]
+pub struct _GstPadProbeInfo__bindgen_ty_1 {
+    pub _gst_reserved: __BindgenUnionField<[gpointer; 4usize]>,
+    pub abi: __BindgenUnionField<_GstPadProbeInfo__bindgen_ty_1__bindgen_ty_1>,
+    pub bindgen_union_field: [u32; 4usize],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _GstPadProbeInfo__bindgen_ty_1__bindgen_ty_1 {
+    pub flow_ret: GstFlowReturn,
+}
+pub type GstPadProbeCallback =
+    ::core::option::Option<unsafe extern "C" fn(pad: *mut GstPad, info: *mut GstPadProbeInfo, user_data: gpointer) -> GstPadProbeReturn>;
 #[repr(C)]
 pub struct _GstPad {
     pub object: GstObject,
@@ -777,6 +837,10 @@ crate::runtime::functions! {
         data: gpointer,
         destroy: GDestroyNotify,
     );
+    pub fn gst_mini_object_get_qdata(
+        object: *mut GstMiniObject,
+        quark: GQuark,
+    ) -> gpointer;
     pub fn gst_structure_free(structure: *mut GstStructure);
     pub fn gst_structure_get_name(structure: *const GstStructure) -> *const gchar;
     pub fn gst_structure_from_string(
@@ -794,6 +858,12 @@ crate::runtime::functions! {
         src: gconstpointer,
         size: gsize,
     ) -> gsize;
+    pub fn gst_buffer_map(
+        buffer: *mut GstBuffer,
+        info: *mut GstMapInfo,
+        flags: GstMapFlags,
+    ) -> gboolean;
+    pub fn gst_buffer_unmap(buffer: *mut GstBuffer, info: *mut GstMapInfo);
     pub fn gst_segment_init(segment: *mut GstSegment, format: GstFormat);
     pub fn gst_message_get_structure(message: *mut GstMessage) -> *const GstStructure;
     pub fn gst_message_parse_error(
@@ -811,6 +881,13 @@ crate::runtime::functions! {
         stop_type: GstSeekType,
         stop: gint64,
     ) -> *mut GstEvent;
+    pub fn gst_pad_add_probe(
+        pad: *mut GstPad,
+        mask: GstPadProbeType,
+        callback: GstPadProbeCallback,
+        user_data: gpointer,
+        destroy_data: GDestroyNotify,
+    ) -> gulong;
     pub fn gst_pad_set_offset(pad: *mut GstPad, offset: gint64);
     pub fn gst_pad_send_event(pad: *mut GstPad, event: *mut GstEvent) -> gboolean;
     pub fn gst_bus_set_sync_handler(

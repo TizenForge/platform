@@ -50,7 +50,7 @@ H.264 and HEVC packets are Annex B with start codes, and a key frame starts with
 - Each video decoder has its own element, for example `omx_uhd_videodec`. The resource manager of the TV, `libtv-resource-manager.so.1`, gives a free decoder to the player and takes it back when another app needs it.
 - `mmpcmsink` exists since Tizen 7.0. On an earlier TV the player mixes PCM to stereo.
 - Opus goes through `opusdec`, which exists since Tizen 6.0, and then as PCM. `EsPlayer::has_opus` tells if the TV has it. An app must decode Opus itself on an earlier TV.
-- The decoder of a protected stream takes only handles of the TrustZone. The start of such a stream often is clear, so `submit_packet` copies a clear packet into the TrustZone with `libdummydrm.so.0`. This takes 1 to 2 ms for 100 KB and needs no key.
+- The decoder of a protected stream takes only handles of the TrustZone. The start of such a stream often is clear, so the player copies a clear packet into the TrustZone with `libdummydrm.so.0`. This takes 1 to 2 ms for 100 KB and needs no key. The copy happens between the queue and the decoder, because the TrustZone has only about 25 MB for such packets. When they are full, the programs in the TrustZone fail until the TV restarts.
 - PCM and Opus have no secure decoder, so `submit_secure_packet` gives `NotSupported` for them.
 
 `tests/firmware/run` makes each element with the libraries of TVs with Tizen 4.0, 5.0, 5.5, 6.0, 6.5, 7.0, 8.0, 9.0 and 10.0. It checks only the names of the decoders, because their plugin needs the hardware. The player ran only on the S90C with Tizen 7.0.
