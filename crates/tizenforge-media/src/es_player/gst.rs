@@ -359,18 +359,34 @@ unsafe extern "C" fn free_structure(structure: *mut c_void) {
 impl Buffer {
     pub fn new(data: &[u8], pts: Duration, duration: Duration) -> Result<Buffer> {
         let size = u32::try_from(data.len()).map_err(|_| message(ErrorKind::InvalidParameter, "the packet is too large"))?;
+        let buffer = Buffer::allocate(size, pts, duration)?;
+        // SAFETY: the buffer is live, has the size of the data, and no other thread knows it.
+        let _ = unsafe { sys::gst_buffer_fill(buffer.0, 0, data.as_ptr().cast(), size) }?;
+        Ok(buffer)
+    }
+
+    /// A packet in the TrustZone. The decoder reads its handle and not its memory, but it ignores a buffer without memory.
+    pub fn secure(handle: u32, size: u32, pts: Duration, duration: Duration) -> Result<Buffer> {
+        let buffer = Buffer::allocate(size, pts, duration)?;
+        let text = cstring(&format!("GstTzHandleData, packet_handle=(uint){handle}, packet_size=(uint){size}, secure=(boolean)true;"))?;
+        // SAFETY: the text is valid during the call, and the function accepts a missing end.
+        let structure = unsafe { sys::gst_structure_from_string(text.as_ptr(), null_mut()) }?.value;
+        if structure.is_null() {
+            return Err(message(ErrorKind::InvalidParameter, "GStreamer does not make the handle of a packet"));
+        }
+        buffer.attach(c"GstTzHandleData", structure.cast(), free_structure)?;
+        Ok(buffer)
+    }
+
+    fn allocate(size: u32, pts: Duration, duration: Duration) -> Result<Buffer> {
         // SAFETY: the function accepts a missing allocator and missing parameters.
         let buffer = unsafe { sys::gst_buffer_new_allocate(null_mut(), size, null_mut()) }?.value;
         if buffer.is_null() {
             return Err(message(ErrorKind::OutOfMemory, "no memory for a packet"));
         }
-        let buffer = Buffer(buffer);
-        // SAFETY: the buffer is live, has the size of the data, and no other thread knows it.
-        unsafe {
-            let _ = sys::gst_buffer_fill(buffer.0, 0, data.as_ptr().cast(), size)?;
-            ((*buffer.0).pts, (*buffer.0).duration) = (nanoseconds(pts), nanoseconds(duration));
-        }
-        Ok(buffer)
+        // SAFETY: the buffer is live, and no other thread knows it.
+        unsafe { ((*buffer).pts, (*buffer).duration) = (nanoseconds(pts), nanoseconds(duration)) };
+        Ok(Buffer(buffer))
     }
 
     pub fn pts(&self) -> Duration {
@@ -410,17 +426,6 @@ impl Buffer {
             self.attach(name, copy, free_data)?;
         }
         Ok(())
-    }
-
-    /// Adds the handle of a packet in the TrustZone.
-    pub fn attach_secure(&self, handle: u32, size: u32) -> Result<()> {
-        let text = cstring(&format!("GstTzHandleData, packet_handle=(uint){handle}, packet_size=(uint){size}, secure=(boolean)true;"))?;
-        // SAFETY: the text is valid during the call, and the function accepts a missing end.
-        let structure = unsafe { sys::gst_structure_from_string(text.as_ptr(), null_mut()) }?.value;
-        if structure.is_null() {
-            return Err(message(ErrorKind::InvalidParameter, "GStreamer does not make the handle of a packet"));
-        }
-        self.attach(c"GstTzHandleData", structure.cast(), free_structure)
     }
 }
 

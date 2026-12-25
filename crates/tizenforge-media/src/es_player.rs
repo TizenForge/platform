@@ -591,8 +591,7 @@ impl EsPlayer {
         if stream == EsStream::Audio && state.audio.as_ref().is_some_and(|info| info.codec.gives_pcm()) {
             return Err(message(ErrorKind::NotSupported, "the TV has no secure decoder for this sound"));
         }
-        let buffer = Buffer::new(&[], pts, duration)?;
-        buffer.attach_secure(secure.handle, secure.size)?;
+        let buffer = Buffer::secure(secure.handle, secure.size, pts, duration)?;
         let bytes = secure.size.into();
         self.submit(state, stream, Packet { buffer, secure: Some(secure), bytes })?;
         Ok(SubmitSecure::Accepted)
