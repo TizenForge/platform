@@ -280,6 +280,11 @@ impl EsPlayer {
         Ok(EsPlayer { application_id: application_id.to_owned(), key, shared, dsp: DspMode::default(), state: RefCell::new(state) })
     }
 
+    /// False before Tizen 6.0, where the app must decode Opus itself.
+    pub fn has_opus() -> bool {
+        std::path::Path::new("/usr/lib/gstreamer-1.0/libgstopus.so").exists()
+    }
+
     /// The number in the events of this player.
     pub fn id(&self) -> EsPlayerId {
         EsPlayerId(self.key)
