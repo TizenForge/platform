@@ -7,7 +7,6 @@ mod alarm;
 mod app_control;
 mod application;
 mod aul;
-mod auto_restart;
 mod bundle;
 mod error;
 pub mod event_manager;
@@ -26,7 +25,6 @@ pub use app_control::{
 };
 pub(crate) use application::Shared;
 pub use application::{ABI, Application, DirectoryInfo, Event, EventSink, Extension, FdWatch, Host, Source, Waker, WatchId, run};
-pub use auto_restart::AutoRestart;
 pub use bundle::{Bundle, BundleValue};
 pub use error::{Error, ErrorKind, Failed, Result};
 pub(crate) use error::{call_error, cstring, message};

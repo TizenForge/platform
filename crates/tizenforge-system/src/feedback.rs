@@ -8,7 +8,7 @@ use tizenforge_sys::feedback::{feedback_deinitialize, feedback_initialize, feedb
 
 const END_WAIT: Duration = Duration::from_millis(100);
 
-/// A sound of the TV menus or of the on-screen keyboard.
+/// A sound of the TV menus or of the on-screen keyboard. The S90C has no file for the sounds of the keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UiSound {
     /// The focus moved.

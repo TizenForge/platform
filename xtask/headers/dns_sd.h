@@ -1,6 +1,6 @@
 /* tizenforge declares these functions of libdns_sd, the client library of the mDNS daemon. The Tizen repositories have no
- * header for it. The interface comes from Bonjour and is stable: the libraries of the TVs with Tizen 4.0 to 9.0 and the
- * library of Avahi have the same functions. */
+ * header for it. The interface comes from Bonjour and is stable: the TVs with Tizen 4.0 to 10.0 have the same
+ * functions. The library of Avahi on a PC has no DNSServiceGetAddrInfo. */
 
 #include <stdint.h>
 #include <sys/socket.h>

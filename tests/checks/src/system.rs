@@ -9,7 +9,7 @@ use tizenforge_media::{AudioDeviceType, AudioManager};
 use tizenforge_packages::HomeApp;
 use tizenforge_system::{
     AddressFamily, AvOutput, Cec, ConnectionManager, Display, Information, InputSource, Inputs, PictureMode, PowerLock, SleepTimer,
-    SoundOutput, StorageManager, SystemEvent, SystemSettings, SystemSettingsKey, TvSetting, Vconf, VconfType,
+    SoundOutput, StorageManager, SystemEvent, SystemSettings, SystemSettingsKey, TvSetting, UiSound, UiSounds, Vconf, VconfType,
 };
 
 pub(crate) const CHECKS: &[Check] = &[
@@ -27,11 +27,23 @@ pub(crate) const CHECKS: &[Check] = &[
     ("System", "TV settings", |_| tv_settings()),
     ("System", "sound output", sound_output),
     ("System", "sleep timer", sleep_timer),
+    ("System", "menu sounds", |_| menu_sounds()),
     ("System", "panel off", panel_off),
 ];
 
 // The check leaves the app and comes back, so it runs last.
 pub(crate) const INPUT_CHECKS: &[Check] = &[("System", "input switch", input_switch)];
+
+/// The TV plays the sounds only if the user turned on the sound feedback. The log has the sounds that failed.
+fn menu_sounds() -> Outcome {
+    let sounds = UiSounds::new()?;
+    use UiSound::{Back, Backspace, Blocked, Enter, Key, Move, Select, Space};
+    for sound in [Move, Select, Back, Blocked, Key, Space, Backspace, Enter] {
+        sounds.play(sound);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+    Ok("8 sounds".into())
+}
 
 fn settings(app: &Application) -> Outcome {
     let first = SystemSettings::watch(app, &[SystemSettingsKey::LocaleLanguage, SystemSettingsKey::LocaleTimeZone])?;
