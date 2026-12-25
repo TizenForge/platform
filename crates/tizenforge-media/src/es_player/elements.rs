@@ -89,6 +89,16 @@ pub(super) enum Multichannel {
     Stereo,
 }
 
+fn source(secure: bool) -> &'static str {
+    if secure { "tzappsrc" } else { "appsrc" }
+}
+
+/// The decoders of protected packets have their own media types.
+fn secure_caps(caps: &str) -> String {
+    let (kind, fields) = caps.split_once(',').unwrap_or((caps, ""));
+    format!("{kind}_tz,secure=true{}{fields}", if fields.is_empty() { "" } else { "," })
+}
+
 fn sink_options(low_latency: LowLatency) -> &'static str {
     match (low_latency.contains(LowLatency::DISABLE_SYNC), low_latency.contains(LowLatency::DISABLE_PREROLL)) {
         (false, false) => "",
@@ -98,7 +108,10 @@ fn sink_options(low_latency: LowLatency) -> &'static str {
     }
 }
 
-pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, low_latency: LowLatency, multichannel: Multichannel) -> Elements {
+pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOptions, multichannel: Multichannel) -> Elements {
+    let low_latency = options.low_latency;
+    // Only the CPU makes PCM, and it cannot read a protected packet.
+    let secure = options.secure && !info.codec.gives_pcm();
     let kind = match info.codec {
         AudioCodec::Aac => "audio/mpeg,mpegversion=4,stream-format=adts,framed=true",
         AudioCodec::Mp2 => "audio/mpeg,mpegversion=1,layer=2,parsed=true",
@@ -108,7 +121,8 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, low_latency: LowLat
         AudioCodec::Opus => "audio/x-opus",
         AudioCodec::PcmS16 | AudioCodec::PcmS24 | AudioCodec::PcmS32 => "audio/x-raw,layout=interleaved",
     };
-    let mut caps = format!("{kind},rate={},channels={}", info.sample_rate, info.channels);
+    let mut caps =
+        format!("{},rate={},channels={}", if secure { secure_caps(kind) } else { kind.to_owned() }, info.sample_rate, info.channels);
     if let Some(format) = info.codec.pcm_format() {
         caps += &format!(",format={format}");
         if info.channels > 2 {
@@ -132,29 +146,30 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, low_latency: LowLat
         // The hardware decoder needs the header of an Opus file.
         let decoder = if info.codec == AudioCodec::Opus { "opusdec ! " } else { "" };
         format!("{decoder}audioconvert ! audio/x-raw,format=S16LE,channels={channels} ! audioresample ! audio/x-raw,rate=48000 ! {sink}")
-    } else if low_latency.contains(LowLatency::AUDIO) {
-        "omx_audiodec decoding-type=1 ! mmaudiosink device-latency=0".to_owned()
     } else {
-        "omx_audiodec ! mmaudiosink".to_owned()
+        let decoder = if secure { "omx_tz_audiodec" } else { "omx_audiodec" };
+        let (decoding, latency) =
+            if low_latency.contains(LowLatency::AUDIO) { (" decoding-type=1", " device-latency=0") } else { ("", "") };
+        format!("{decoder}{decoding} ! mmaudiosink{latency}")
     };
-    let text = format!("{} ! {elements} name=sink{}", limits.source("appsrc"), sink_options(low_latency));
+    let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure)), sink_options(low_latency));
     Elements { text, caps }
 }
 
 fn video_caps(info: &VideoStreamInfo, secure: bool) -> String {
-    let (kind, options) = match info.codec {
-        VideoCodec::H264 => ("video/x-h264", ",stream-format=byte-stream,alignment=au"),
-        VideoCodec::Hevc => ("video/x-h265", ",stream-format=byte-stream,alignment=au"),
-        VideoCodec::Mpeg2 => ("video/mpeg", ",mpegversion=2,systemstream=false"),
-        VideoCodec::Mpeg4 => ("video/mpeg", ",mpegversion=4,systemstream=false"),
-        VideoCodec::Vp8 => ("video/x-vp8", ""),
-        VideoCodec::Vp9 => ("video/x-vp9", ""),
-        VideoCodec::Av1 => ("video/x-av1", ""),
+    let kind = match info.codec {
+        VideoCodec::H264 => "video/x-h264,stream-format=byte-stream,alignment=au",
+        VideoCodec::Hevc => "video/x-h265,stream-format=byte-stream,alignment=au",
+        VideoCodec::Mpeg2 => "video/mpeg,mpegversion=2,systemstream=false",
+        VideoCodec::Mpeg4 => "video/mpeg,mpegversion=4,systemstream=false",
+        VideoCodec::Vp8 => "video/x-vp8",
+        VideoCodec::Vp9 => "video/x-vp9",
+        VideoCodec::Av1 => "video/x-av1",
     };
-    let (secure, option) = if secure { ("_tz", ",secure=true") } else { ("", "") };
+    let kind = if secure { secure_caps(kind) } else { kind.to_owned() };
     let rate = if info.framerate.0 > 0 && info.framerate.1 > 0 { info.framerate } else { (30, 1) };
     format!(
-        "{kind}{secure}{options}{option},parsed=true,width={},height={},maxwidth={},maxheight={},framerate={}/{}",
+        "{kind},parsed=true,width={},height={},maxwidth={},maxheight={},framerate={}/{}",
         info.width,
         info.height,
         info.width.max(info.max_width),
@@ -164,17 +179,17 @@ fn video_caps(info: &VideoStreamInfo, secure: bool) -> String {
     )
 }
 
-/// How the TV plays a video, apart from its stream.
+/// How the TV plays the streams, apart from their formats.
 #[derive(Debug, Clone, Copy, Default)]
-pub(super) struct VideoOptions {
+pub(super) struct StreamOptions {
     pub secure: bool,
     pub sub_decoder: bool,
     pub low_latency: LowLatency,
 }
 
 /// `component` and `device` are the decoder of the resource manager.
-pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: VideoOptions, component: &str, device: c_int) -> Result<Elements> {
-    let VideoOptions { secure, sub_decoder, low_latency } = options;
+pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: StreamOptions, component: &str, device: c_int) -> Result<Elements> {
+    let StreamOptions { secure, sub_decoder, low_latency } = options;
     let decoder = video_decoder(component, info.codec, secure)?;
     let (decoding, quality) = if low_latency.contains(LowLatency::GAME) {
         (" decoding-type=16", " video-quality-mode=512")
@@ -184,7 +199,7 @@ pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: VideoOptio
         ("", "")
     };
     let scaler = if sub_decoder { " device-scaler=1" } else { "" };
-    let source = limits.source(if secure { "tzappsrc" } else { "appsrc" });
+    let source = limits.source(source(secure));
     let sink = sink_options(low_latency);
     let text = format!(
         "{source} ! {decoder} device-id={device}{decoding} ! directvideosink name=sink seamless-resolution-change=true{scaler}{quality}{sink}"
@@ -273,9 +288,19 @@ mod tests {
     fn the_caps_of_a_video_have_its_largest_size() {
         assert_eq!(
             video_caps(&video_info(VideoCodec::Hevc), true),
-            "video/x-h265_tz,stream-format=byte-stream,alignment=au,secure=true,parsed=true,width=1920,height=1080,\
+            "video/x-h265_tz,secure=true,stream-format=byte-stream,alignment=au,parsed=true,width=1920,height=1080,\
              maxwidth=3840,maxheight=2160,framerate=24000/1001"
         );
+    }
+
+    #[test]
+    fn a_protected_stream_uses_the_secure_elements() {
+        let options = StreamOptions { secure: true, ..StreamOptions::default() };
+        let elements = |codec| audio(&audio_info(codec, 2), &LIMITS, options, Multichannel::Pcm);
+        let aac = elements(AudioCodec::Aac);
+        assert!(aac.text.starts_with("tzappsrc ") && aac.text.contains(" omx_tz_audiodec "));
+        assert_eq!(aac.caps, "audio/mpeg_tz,secure=true,mpegversion=4,stream-format=adts,framed=true,rate=48000,channels=2");
+        assert!(elements(AudioCodec::PcmS16).text.starts_with("appsrc "));
     }
 
     #[test]
@@ -283,7 +308,7 @@ mod tests {
         for channels in 3..=8 {
             assert_eq!(channel_mask(channels).count_ones(), channels);
         }
-        let caps = |codec| audio(&audio_info(codec, 6), &LIMITS, LowLatency::default(), Multichannel::Pcm).caps;
+        let caps = |codec| audio(&audio_info(codec, 6), &LIMITS, StreamOptions::default(), Multichannel::Pcm).caps;
         assert!(caps(AudioCodec::PcmS32).ends_with("format=S32LE,channel-mask=(bitmask)0x3f"));
         assert!(!caps(AudioCodec::Ac3).contains("mask"));
         assert!(caps(AudioCodec::Opus).ends_with("stream-count=4,coupled-count=2,channel-mapping=(int)<0,4,1,2,3,5>"));
@@ -313,21 +338,21 @@ mod tests {
         };
         let modes = [LowLatency::default(), LowLatency::VIDEO | LowLatency::AUDIO, LowLatency::GAME | LowLatency::DISABLE_SYNC];
         for low_latency in modes {
-            for (codec, channels) in [(AudioCodec::Aac, 2), (AudioCodec::PcmS32, 2), (AudioCodec::PcmS32, 6)] {
-                check(audio(&audio_info(codec, channels), &LIMITS, low_latency, Multichannel::Stereo));
-            }
             for secure in [false, true] {
+                let options = StreamOptions { secure, sub_decoder: true, low_latency };
+                for (codec, channels) in [(AudioCodec::Aac, 2), (AudioCodec::PcmS32, 2), (AudioCodec::PcmS32, 6)] {
+                    check(audio(&audio_info(codec, channels), &LIMITS, options, Multichannel::Stereo));
+                }
                 for (component, codec) in
                     [("mfc0", VideoCodec::H264), ("dvde0", VideoCodec::Hevc), ("dvde0", VideoCodec::Vp9), ("dvde1", VideoCodec::Vp9)]
                 {
-                    let options = VideoOptions { secure, sub_decoder: true, low_latency };
                     check(video(&video_info(codec), &LIMITS, options, component, 0).unwrap());
                 }
             }
         }
         let version: f32 = std::env::var("TIZEN_VERSION").unwrap().parse().unwrap();
         let plays = |codec, channels| {
-            let elements = audio(&audio_info(codec, channels), &LIMITS, LowLatency::default(), Multichannel::Pcm);
+            let elements = audio(&audio_info(codec, channels), &LIMITS, StreamOptions::default(), Multichannel::Pcm);
             Element::parse(&elements.text).is_ok()
         };
         assert_eq!(plays(AudioCodec::PcmS32, 6), version >= 7.0);

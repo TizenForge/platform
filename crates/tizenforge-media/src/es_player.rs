@@ -7,7 +7,7 @@ mod types;
 use crate::PlayerDisplayMode;
 use crate::{ErrorKind, MediaEvent, Result, message};
 use dsp::{DspExit, DspMode};
-use elements::{Elements, Limits, Multichannel, VideoOptions};
+use elements::{Elements, Limits, Multichannel, StreamOptions};
 use gst::{Buffer, Element};
 use lease::DecoderLease;
 use std::cell::RefCell;
@@ -195,7 +195,7 @@ struct State {
     audio: Option<AudioStreamInfo>,
     limits: [Limits; 2],
     display: Display,
-    options: VideoOptions,
+    options: StreamOptions,
     filmmaker: bool,
     volume: u32,
     rate: f64,
@@ -267,7 +267,7 @@ impl EsPlayer {
             audio: None,
             limits: [limits(10 << 20), limits(70 << 20)],
             display: Display { surface: 0, area: (0, 0, 0, 0), mode: PlayerDisplayMode::LetterBox, destination: None, visible: true },
-            options: VideoOptions::default(),
+            options: StreamOptions::default(),
             filmmaker: false,
             volume: 100,
             rate: 1.0,
@@ -341,7 +341,7 @@ impl EsPlayer {
         state.audio = Some(info.clone());
         if let Some(stream) = &mut state.streams[EsStream::Audio as usize] {
             let limits = &state.limits[EsStream::Audio as usize];
-            let elements = elements::audio(info, limits, state.options.low_latency, Multichannel::Pcm);
+            let elements = elements::audio(info, limits, state.options, Multichannel::Pcm);
             if elements.text == stream.elements.text {
                 stream.source.set("caps", &elements.caps)?;
                 stream.elements = elements;
@@ -466,7 +466,7 @@ impl EsPlayer {
     fn open_audio(&self, state: &State) -> Result<Stream> {
         let info = state.audio.as_ref().ok_or_else(no_stream)?;
         let open = |multichannel| {
-            let elements = elements::audio(info, &state.limits[EsStream::Audio as usize], state.options.low_latency, multichannel);
+            let elements = elements::audio(info, &state.limits[EsStream::Audio as usize], state.options, multichannel);
             Stream::new(elements, None)
         };
         let stream = match open(Multichannel::Pcm) {
@@ -575,7 +575,7 @@ impl EsPlayer {
         Ok(Submit::Accepted)
     }
 
-    /// Lets the player take video packets with `submit_secure_packet`. Call it before `prepare_async`. The player then also
+    /// Lets the player take packets with `submit_secure_packet`. Call it before `prepare_async`. The player then also
     /// takes clear packets with `submit_packet`.
     pub fn set_secure_packets(&self) -> Result<()> {
         self.state.borrow_mut().options.secure = true;
@@ -587,6 +587,9 @@ impl EsPlayer {
         let state = &mut *self.state.borrow_mut();
         if state.full(stream)? {
             return Ok(SubmitSecure::Full(secure));
+        }
+        if stream == EsStream::Audio && state.audio.as_ref().is_some_and(|info| info.codec.gives_pcm()) {
+            return Err(message(ErrorKind::NotSupported, "the TV has no secure decoder for this sound"));
         }
         let buffer = Buffer::new(&[], pts, duration)?;
         buffer.attach_secure(secure.handle, secure.size)?;

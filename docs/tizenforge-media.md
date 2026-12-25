@@ -43,7 +43,7 @@ H.264 and HEVC packets are Annex B with start codes, and a key frame starts with
 | Stream | Elements |
 |---|---|
 | Video | `appsrc`, or `tzappsrc` for protected packets, the decoder, `directvideosink` |
-| Compressed sound | `appsrc`, `omx_audiodec`, `mmaudiosink` |
+| Compressed sound | `appsrc`, or `tzappsrc` for protected packets, the decoder, `mmaudiosink` |
 | PCM with one or two channels | `appsrc`, `audioconvert`, `audioresample`, `mmaudiosink` |
 | PCM with more channels | `appsrc`, `audioconvert`, `audioresample`, `mmpcmsink` |
 
