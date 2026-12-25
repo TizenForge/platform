@@ -1177,6 +1177,11 @@ own = ["avcodec_common.h"]
 depends = ["avutil-common"]
 
 [[library]]
+name = "avoc"
+soname = ["libavoc.so"]
+own = ["avoc.h"]
+
+[[library]]
 name = "drmdecrypt"
 soname = ["libdrmdecrypt.so.0"]
 own = ["drmdecrypt.h"]

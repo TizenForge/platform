@@ -22,6 +22,7 @@ workspace = true
 app-context-manager-common = []
 aul = ["bundle", "glib"]
 avcodec-common = ["avutil-common"]
+avoc = []
 avutil-common = []
 bundle = ["capi-base-common"]
 capi-appfw-alarm = ["capi-appfw-app-control"]

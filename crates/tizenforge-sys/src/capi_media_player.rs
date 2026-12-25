@@ -1135,7 +1135,7 @@ crate::runtime::functions! {
         width: *mut ::core::ffi::c_int,
         height: *mut ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
-    /// S90C player_product.c. With the type 23, value is a string that the HLS engine adds to the URI, for example * "|BITRATES=1~150000". Call it before the preparation. The type 8, a fixed bandwidth, has no effect on the S90C.
+    /// S90C player_product.c. With the type 23, value is a string that the HLS engine adds to the URI, for example "|BITRATES=1~150000". Call it before the preparation. The type 8, a fixed bandwidth, has no effect on the S90C.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.

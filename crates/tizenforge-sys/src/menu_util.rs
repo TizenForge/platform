@@ -3,7 +3,7 @@
 pub static LIBRARY: crate::Library = crate::Library::new(&["libmenu-util.so.0"]);
 
 crate::runtime::functions! {
-    /// Writes the text that the Samsung menu shows for the disabled item `id`, at most 511 bytes and a zero. Reads the vconf keys * and the picture settings of the TV for it. The buffer must have only zeros. Gives a bool without a use.
+    /// Writes the text that the Samsung menu shows for the disabled item `id`, at most 511 bytes and a zero. Reads the vconf keys and the picture settings of the TV for it. The buffer must have only zeros. Gives a bool without a use.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.

@@ -11,7 +11,7 @@ use clear::ClearPackets;
 use dsp::{DspExit, DspMode};
 use elements::{Elements, Limits, Multichannel, StreamOptions};
 use gst::{Buffer, Element};
-use lease::DecoderLease;
+use lease::{AudioOutput, DecoderLease};
 use std::cell::RefCell;
 use std::ffi::{c_int, c_uint, c_void};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -174,6 +174,7 @@ struct Stream {
     /// The stream joined a pipeline that already played, so its running time has an offset.
     joined: bool,
     _lease: Option<DecoderLease>,
+    _output: Option<AudioOutput>,
 }
 
 impl Stream {
@@ -485,7 +486,7 @@ impl EsPlayer {
             let elements = elements::audio(info, &state.limits[EsStream::Audio as usize], state.options, multichannel);
             Stream::new(elements, None)
         };
-        let stream = match open(Multichannel::Pcm) {
+        let mut stream = match open(Multichannel::Pcm) {
             Err(e) if info.channels > 2 && info.codec.gives_pcm() => {
                 log::info!("es player: {} channels play in stereo: {e}", info.channels);
                 open(Multichannel::Stereo)
@@ -493,6 +494,13 @@ impl EsPlayer {
             stream => stream,
         }?;
         self.dsp.set_stream(info);
+        match AudioOutput::new(&self.application_id, state.display.surface) {
+            Ok(output) => {
+                stream.sink.set("mls-player-id", &output.player.to_string())?;
+                stream._output = Some(output);
+            }
+            Err(e) => log::warn!("es player: no sound output: {e}"),
+        }
         Ok(stream)
     }
 
@@ -795,7 +803,18 @@ impl Stream {
                 }
             })?;
         }
-        Ok(Stream { bin, source, sink, elements, color: None, waiting: Vec::new(), ended: false, joined: false, _lease: lease })
+        Ok(Stream {
+            bin,
+            source,
+            sink,
+            elements,
+            color: None,
+            waiting: Vec::new(),
+            ended: false,
+            joined: false,
+            _lease: lease,
+            _output: None,
+        })
     }
 }
 

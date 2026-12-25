@@ -56,7 +56,8 @@ impl Docs {
             let text = fs::read_to_string(&path)?;
             docs.own.extend(declared(&text));
             for capture in commented.captures_iter(&text) {
-                let comment = capture[1].split_whitespace().collect::<Vec<_>>().join(" ");
+                let comment =
+                    capture[1].lines().map(|line| line.trim().trim_start_matches("* ")).collect::<Vec<_>>().join(" ").trim().to_string();
                 docs.own_comments.insert(capture[2].to_string(), comment);
             }
         }

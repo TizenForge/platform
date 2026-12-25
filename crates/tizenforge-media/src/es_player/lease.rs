@@ -2,17 +2,86 @@ use super::interrupt;
 use super::types::{VideoCodec, VideoStreamInfo};
 use crate::{ErrorKind, Result, call_error, cstring, message};
 use std::ffi::{CStr, c_int, c_void};
+use std::ptr::null_mut;
 use std::time::Duration;
 use tizenforge_app::support::Code;
+use tizenforge_sys::avoc;
 use tizenforge_sys::tv_resource_information as information;
 use tizenforge_sys::tv_resource_manager as sys;
 use tizenforge_sys::tv_resource_manager::{rm_category_request_s, rm_device_request_s, rm_device_return_s};
+
+/// A registration at the resource manager. Its number is different for each player of the TV.
+#[derive(Debug)]
+struct Client(c_int);
+
+impl Client {
+    fn new(application_id: &str, callback: sys::rm_resource_cb, key: usize) -> Result<Client> {
+        let mut handle = 0;
+        // SAFETY: the handle is a local value. The callback gets a key, not a pointer. No information about the app is valid.
+        unsafe { sys::rm_register(callback, key as *mut c_void, &mut handle, null_mut()) }?.code()?;
+        let client = Client(handle);
+        let application_id = cstring(application_id)?;
+        // SAFETY: the function only reads the text.
+        unsafe { sys::rm_set_app_id(handle, application_id.as_ptr().cast_mut()) }?.code()?;
+        Ok(client)
+    }
+}
+
+impl Drop for Client {
+    fn drop(&mut self) {
+        // SAFETY: `self` is the only owner of the handle.
+        warn(unsafe { sys::rm_unregister(self.0) });
+    }
+}
+
+fn warn(returned: std::result::Result<tizenforge_sys::Returned<c_int>, tizenforge_sys::Error>) {
+    if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
+        log::warn!("es player: {e}");
+    }
+}
+
+/// The sound output of the TV for one player. Without it, the driver does not know the decoder of PCM with more than two
+/// channels after a start of the TV.
+#[derive(Debug)]
+pub(super) struct AudioOutput {
+    pub player: c_int,
+    _client: Client,
+}
+
+impl AudioOutput {
+    pub fn new(application_id: &str, surface: u32) -> Result<AudioOutput> {
+        const SOURCE: c_int = avoc::AVOC_SOURCE_MULTIMEDIA as c_int;
+        let client = Client::new(application_id, None, 0)?;
+        if avoc::LIBRARY.has("avoc_player_register_m") {
+            // SAFETY: the functions take only numbers.
+            unsafe { avoc::avoc_player_register_m(surface, SOURCE, 0, client.0) }?.code()?;
+            let output = AudioOutput { player: client.0, _client: client };
+            // SAFETY: see above.
+            unsafe { avoc::avoc_play_request_m(output.player, SOURCE, 0) }?.code()?;
+            return Ok(output);
+        }
+        let (mut zone, mut player) = (0, 0);
+        // SAFETY: the results are local values.
+        unsafe { avoc::avoc_player_register(surface, SOURCE, &mut zone, &mut player) }?.code()?;
+        let output = AudioOutput { player, _client: client };
+        // SAFETY: the function takes only numbers.
+        unsafe { avoc::avoc_play_request(player, SOURCE) }?.code()?;
+        Ok(output)
+    }
+}
+
+impl Drop for AudioOutput {
+    fn drop(&mut self) {
+        // SAFETY: the function takes only a number.
+        warn(unsafe { avoc::avoc_player_unregister(self.player) });
+    }
+}
 
 /// A video decoder that the resource manager of the TV gave to one player. Without a lease, another app gets the same
 /// decoder and both players fail.
 #[derive(Debug)]
 pub(super) struct DecoderLease {
-    handle: c_int,
+    client: Client,
     device: Option<c_int>,
 }
 
@@ -26,13 +95,7 @@ impl DecoderLease {
     /// another app takes it.
     pub fn new(application_id: &str, key: usize, info: &VideoStreamInfo, sub: bool) -> Result<(DecoderLease, String)> {
         let option = category(info)?;
-        let mut handle = 0;
-        // SAFETY: the handle is a local value. The callback gets a key, not a pointer. No information about the app is valid.
-        unsafe { sys::rm_register(Some(conflict), key as *mut c_void, &mut handle, std::ptr::null_mut()) }?.code()?;
-        let mut lease = DecoderLease { handle, device: None };
-        let application_id = cstring(application_id)?;
-        // SAFETY: the function only reads the text.
-        unsafe { sys::rm_set_app_id(handle, application_id.as_ptr().cast_mut()) }?.code()?;
+        let mut lease = DecoderLease { client: Client::new(application_id, Some(conflict), key)?, device: None };
         // SAFETY: zero is valid for the numbers and the pointers of both structures.
         let (mut request, mut given) = unsafe { std::mem::zeroed::<(rm_category_request_s, rm_device_return_s)>() };
         request.request_num = 1;
@@ -42,7 +105,7 @@ impl DecoderLease {
         // The manager refuses a request while it takes the decoder from another player. The library of Samsung also asks again.
         for attempt in 0..5 {
             // SAFETY: the structures are live local values.
-            let returned = unsafe { sys::rm_allocate_resources(handle, &request, &mut given) }?;
+            let returned = unsafe { sys::rm_allocate_resources(lease.client.0, &request, &mut given) }?;
             match returned.value {
                 0 => break,
                 1 => return Err(call_error(returned.function, given.error_type)),
@@ -75,16 +138,11 @@ impl Drop for DecoderLease {
             request.request_num = 1;
             request.device_id[0] = device;
             // SAFETY: the structure is a live local value.
-            let returned = unsafe { sys::rm_deallocate_resources(self.handle, &mut request) };
+            let returned = unsafe { sys::rm_deallocate_resources(self.client.0, &mut request) };
             // The call fails after a conflict, because the other app has the decoder.
             if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
                 log::debug!("es player: {e}");
             }
-        }
-        // SAFETY: `self` is the only owner of the handle.
-        let returned = unsafe { sys::rm_unregister(self.handle) };
-        if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
-            log::warn!("es player: {e}");
         }
     }
 }
@@ -118,6 +176,16 @@ fn category(info: &VideoStreamInfo) -> Result<c_int> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn firmware_has_the_functions_of_the_sound_output() {
+        let has = |names: &[&str]| names.iter().all(|name| avoc::LIBRARY.has(name));
+        assert!(has(&["avoc_player_unregister"]));
+        let old = ["4.0", "5.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str());
+        assert_eq!(has(&["avoc_player_register_m", "avoc_play_request_m"]), !old);
+        assert!(has(&["avoc_player_register", "avoc_play_request"]) || !old);
+    }
 
     /// `tests/firmware/run` runs this with the files of a TV and the table index of a 4K model.
     #[test]

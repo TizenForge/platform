@@ -21,6 +21,9 @@ pub mod aul;
 #[cfg(feature = "avcodec-common")]
 pub mod avcodec_common;
 
+#[cfg(feature = "avoc")]
+pub mod avoc;
+
 #[cfg(feature = "avutil-common")]
 pub mod avutil_common;
 
