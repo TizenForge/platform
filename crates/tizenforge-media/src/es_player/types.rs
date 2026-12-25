@@ -203,7 +203,7 @@ pub enum EsPlayerEvent {
     /// The player played both streams to their end of stream packets. It also comes too early, without an error, if the
     /// sound DSP of the TV restarts. Compare the position with the time of the last packet.
     EndOfStream,
-    /// Another app or the TV took the video decoder. The player is stopped, and only `stop` and the drop have an effect.
+    /// Another player or the TV took a decoder. The player is stopped, and only `stop` and the drop have an effect.
     Interrupted,
     Error(i32),
 }

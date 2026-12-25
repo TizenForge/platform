@@ -5,6 +5,7 @@ pub static LIBRARY: crate::Library = crate::Library::new(&["libtv-resource-manag
 pub const RM_REQUEST_RESOURCE_MAX: u32 = 10;
 pub const RM_CATEGORY_VIDEO_DECODER: u32 = 3;
 pub const RM_CATEGORY_VIDEO_DECODER_SUB: u32 = 20;
+pub const RM_CATEGORY_AUDIO_DECODER: u32 = 1;
 pub const RM_STATE_EXCLUSIVE: u32 = 2;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]

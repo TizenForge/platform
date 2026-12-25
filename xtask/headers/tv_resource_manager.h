@@ -7,6 +7,8 @@
 #define RM_CATEGORY_VIDEO_DECODER 3
 /* The category of a second video decoder, for a picture in a picture. */
 #define RM_CATEGORY_VIDEO_DECODER_SUB 20
+/* The category of the audio decoder. */
+#define RM_CATEGORY_AUDIO_DECODER 1
 
 /* The state of a resource that no other app shares. */
 #define RM_STATE_EXCLUSIVE 2
@@ -39,8 +41,8 @@ typedef struct {
 
 typedef struct rm_consumer_info rm_consumer_info;
 
-/* The manager calls this function on its own thread when another app gets the resources. The app must release them before
- * it returns 0. */
+/* The library calls this function on its own thread when another app gets the resources. The app must release them with
+ * rm_deallocate_resources. The manager ignores the result, and it ends the process after 4 seconds without a release. */
 typedef int (*rm_resource_cb)(int handle, int event, rm_device_request_s *info, void *data);
 
 /* Writes a new handle into handle. Each function gives 0, or an error. consumer_info can be NULL. */

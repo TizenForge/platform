@@ -77,29 +77,43 @@ impl Drop for AudioOutput {
     }
 }
 
-/// A video decoder that the resource manager of the TV gave to one player. Without a lease, another app gets the same
-/// decoder and both players fail.
+/// A decoder that the resource manager of the TV gave to one player. Without a lease, another app gets the same video
+/// decoder and both players fail, or it cannot open the only audio decoder.
 #[derive(Debug)]
 pub(super) struct DecoderLease {
     client: Client,
     device: Option<c_int>,
 }
 
-unsafe extern "C" fn conflict(_: c_int, _: c_int, _: *mut rm_device_request_s, key: *mut c_void) -> c_int {
-    interrupt(key);
+/// The manager ends the process if the resources do not come back in 4 seconds. The app can be too slow for that.
+unsafe extern "C" fn conflict(client: c_int, _: c_int, resources: *mut rm_device_request_s, key: *mut c_void) -> c_int {
+    if interrupt(key) {
+        // SAFETY: the manager gives its own resources, which are live during this call.
+        warn(unsafe { sys::rm_deallocate_resources(client, resources) });
+    }
     0
 }
 
 impl DecoderLease {
     /// Gives a lease and the name of the OpenMAX component of its decoder. `key` is the player that loses the decoder when
     /// another app takes it.
-    pub fn new(application_id: &str, key: usize, info: &VideoStreamInfo, sub: bool) -> Result<(DecoderLease, String)> {
-        let option = category(info)?;
+    pub fn video(application_id: &str, key: usize, info: &VideoStreamInfo, sub: bool) -> Result<(DecoderLease, String)> {
+        let decoder = if sub { sys::RM_CATEGORY_VIDEO_DECODER_SUB } else { sys::RM_CATEGORY_VIDEO_DECODER };
+        let (lease, component) = DecoderLease::new(application_id, key, decoder, category(info)?)?;
+        Ok((lease, component.ok_or_else(|| message(ErrorKind::NotSupported, "the decoder has no component"))?))
+    }
+
+    pub fn audio(application_id: &str, key: usize) -> Result<DecoderLease> {
+        const ANY_CODEC: c_int = 0;
+        Ok(DecoderLease::new(application_id, key, sys::RM_CATEGORY_AUDIO_DECODER, ANY_CODEC)?.0)
+    }
+
+    fn new(application_id: &str, key: usize, category: u32, option: c_int) -> Result<(DecoderLease, Option<String>)> {
         let mut lease = DecoderLease { client: Client::new(application_id, key)?, device: None };
         // SAFETY: zero is valid for the numbers and the pointers of both structures.
         let (mut request, mut given) = unsafe { std::mem::zeroed::<(rm_category_request_s, rm_device_return_s)>() };
         request.request_num = 1;
-        request.category_id[0] = if sub { sys::RM_CATEGORY_VIDEO_DECODER_SUB } else { sys::RM_CATEGORY_VIDEO_DECODER } as c_int;
+        request.category_id[0] = category as c_int;
         request.category_option[0] = option;
         request.state[0] = sys::RM_STATE_EXCLUSIVE as c_int;
         // The manager refuses a request while it takes the decoder from another player. The library of Samsung also asks again.
@@ -121,7 +135,7 @@ impl DecoderLease {
             // SAFETY: the texts come from malloc, and nothing uses them after this call.
             unsafe { libc::free(text.cast()) };
         }
-        Ok((lease, name.ok_or_else(|| message(ErrorKind::NotSupported, "the decoder has no component"))?))
+        Ok((lease, name))
     }
 
     /// The number of the decoder for the property `device-id` of its element.
@@ -139,7 +153,7 @@ impl Drop for DecoderLease {
             request.device_id[0] = device;
             // SAFETY: the structure is a live local value.
             let returned = unsafe { sys::rm_deallocate_resources(self.client.0, &mut request) };
-            // The call fails after a conflict, because the other app has the decoder.
+            // The call fails after a conflict, because `conflict` gave the decoder back.
             if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
                 log::debug!("es player: {e}");
             }

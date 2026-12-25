@@ -29,6 +29,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "Opus audio", opus),
     ("Streams", "DTS and TrueHD audio", decoded),
     ("Streams", "speed and volume of the sound", speed_and_volume),
+    ("Streams", "sound of a second player", second_player),
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "compressed audio after a short use of PCM", after_pcm),
     ("Sound DSP", "PCM with a change before the start", before_start),
@@ -1262,4 +1263,32 @@ fn speed_and_volume(suite: &Suite) -> Outcome {
         lines.push(line);
     }
     Ok(lines.join("; "))
+}
+
+/// The TV has one audio decoder. A new player takes it from a player that still plays, for example of an app in the background.
+fn second_player(suite: &Suite) -> Outcome {
+    let packets = audio(&read(suite, "tone.ac3")?, Duration::ZERO);
+    let first = EsPlayer::new(&suite.app)?;
+    first.set_audio_stream_info(&audio_info(AudioCodec::Ac3))?;
+    let mut feed = Feed::new(EsStream::Audio, packets.clone());
+    first.prepare_async()?;
+    let (begin, mut start) = (Instant::now(), None::<Instant>);
+    while start.is_none_or(|start| start.elapsed() < Duration::from_secs(1)) {
+        ensure!(begin.elapsed() < LIMIT && !suite.app.stopped(), "the first player does not start");
+        for event in suite.wait(Duration::from_millis(10))? {
+            match MediaEvent::from_event(&event).cloned() {
+                Some(MediaEvent::EsPlayer { event: EsPlayerEvent::ReadyToPrepare(_), .. }) => feed.ready = true,
+                Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared { .. }, .. }) => {
+                    first.start()?;
+                    start = Some(Instant::now());
+                }
+                _ => {}
+            }
+        }
+        feed.give(&first, Duration::MAX)?;
+    }
+    let second = EsPlayer::new(&suite.app)?;
+    second.set_audio_stream_info(&audio_info(AudioCodec::Ac3))?;
+    let sound = heard(suite, || play(suite, &mut [(&second, vec![Feed::new(EsStream::Audio, packets)])], |_| Ok(())))?.1;
+    sounds("the second player", sound, LONG)
 }

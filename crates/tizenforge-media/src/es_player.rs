@@ -79,15 +79,17 @@ impl Shared {
     }
 }
 
-/// Stops the player of `key` before the resource manager gives its decoder to another app.
-fn interrupt(key: *mut c_void) {
-    let Some(shared) = player(key) else { return };
+/// Stops the player of `key` before the resource manager gives its decoder to another player. Gives false for a player
+/// that ends already.
+fn interrupt(key: *mut c_void) -> bool {
+    let Some(shared) = player(key) else { return false };
     if let Some(pipeline) = shared.pipeline().take()
         && let Err(e) = pipeline.set_state(GstState::GST_STATE_NULL)
     {
         log::error!("es player: {e}");
     }
     shared.push(key, EsPlayerEvent::Interrupted);
+    true
 }
 
 unsafe extern "C" fn message_arrived(_: *mut GstBus, message: *mut GstMessage, key: *mut c_void) -> GstBusSyncReply {
@@ -474,7 +476,13 @@ impl EsPlayer {
         let info = state.audio.as_ref().ok_or_else(no_stream)?;
         let open = |multichannel| {
             let elements = elements::audio(info, &state.limits[EsStream::Audio as usize], state.options, multichannel);
-            Stream::new(elements, None)
+            let lease = if elements.sound == Some(SoundSink::Decoder) {
+                let lease = DecoderLease::audio(&self.application_id, self.key);
+                lease.inspect_err(|e| log::warn!("es player: no lease of the audio decoder: {e}")).ok()
+            } else {
+                None
+            };
+            Stream::new(elements, lease)
         };
         let mut stream = match open(Multichannel::Pcm) {
             Err(e) if info.channels > 2 && info.codec.gives_pcm() => {
@@ -499,7 +507,7 @@ impl EsPlayer {
 
     fn open_video(&self, state: &State) -> Result<Stream> {
         let info = state.video.as_ref().ok_or_else(no_stream)?;
-        let (lease, component) = DecoderLease::new(&self.application_id, self.key, info, state.options.sub_decoder)?;
+        let (lease, component) = DecoderLease::video(&self.application_id, self.key, info, state.options.sub_decoder)?;
         let elements = elements::video(info, &state.limits[EsStream::Video as usize], state.options, &component, lease.device())?;
         log::info!("es player: {:?} {}x{} on {component}", info.codec, info.width, info.height);
         let stream = Stream::new(elements, Some(lease))?;
