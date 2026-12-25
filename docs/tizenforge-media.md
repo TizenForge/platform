@@ -49,7 +49,7 @@ H.264 and HEVC packets are Annex B with start codes, and a key frame starts with
 
 - Each video decoder has its own element, for example `omx_uhd_videodec`. The resource manager of the TV, `libtv-resource-manager.so.1`, gives a free decoder to the player and takes it back when another app needs it.
 - `mmpcmsink` exists since Tizen 7.0. On an earlier TV the player mixes PCM to stereo.
-- `omx_audiodec` decodes Opus since Tizen 6.0. An app must decode Opus itself on an earlier TV.
+- Opus goes through `opusdec`, which exists since Tizen 6.0, and then as PCM. An app must decode Opus itself on an earlier TV.
 
 `tests/firmware/run` makes each element with the libraries of TVs with Tizen 4.0, 5.0, 5.5, 6.0, 6.5, 7.0, 8.0, 9.0 and 10.0. It checks only the names of the decoders, because their plugin needs the hardware. The player ran only on the S90C with Tizen 7.0.
 

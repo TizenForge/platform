@@ -33,7 +33,12 @@ impl Limits {
 }
 
 impl AudioCodec {
-    pub(super) fn pcm_format(self) -> Option<&'static str> {
+    /// The CPU makes the PCM of these formats, and the sound sink plays the packets of the others.
+    pub(super) fn gives_pcm(self) -> bool {
+        self == AudioCodec::Opus || self.pcm_format().is_some()
+    }
+
+    fn pcm_format(self) -> Option<&'static str> {
         match self {
             AudioCodec::PcmS16 => Some("S16LE"),
             AudioCodec::PcmS24 => Some("S24LE"),
@@ -41,6 +46,19 @@ impl AudioCodec {
             _ => None,
         }
     }
+}
+
+/// The streams, the stereo streams and the channel order of Opus with more than two channels, from RFC 7845, 5.1.1.2.
+fn opus_mapping(channels: u32) -> Option<(u32, u32, &'static str)> {
+    Some(match channels {
+        3 => (2, 1, "0,2,1"),
+        4 => (2, 2, "0,1,2,3"),
+        5 => (3, 2, "0,4,1,2,3"),
+        6 => (4, 2, "0,4,1,2,3,5"),
+        7 => (4, 3, "0,4,1,2,3,5,6"),
+        8 => (5, 3, "0,6,1,2,3,4,5,7"),
+        _ => return None,
+    })
 }
 
 /// The positions of the channels in the order of WAVE, as the channel mask of GStreamer.
@@ -87,25 +105,37 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, low_latency: LowLat
         AudioCodec::Mp3 => "audio/mpeg,mpegversion=1,layer=3,parsed=true",
         AudioCodec::Ac3 => "audio/x-ac3,framed=true",
         AudioCodec::Eac3 => "audio/x-eac3,framed=true",
-        AudioCodec::Opus => "audio/x-opus,channel-mapping-family=0",
+        AudioCodec::Opus => "audio/x-opus",
         AudioCodec::PcmS16 | AudioCodec::PcmS24 | AudioCodec::PcmS32 => "audio/x-raw,layout=interleaved",
     };
     let mut caps = format!("{kind},rate={},channels={}", info.sample_rate, info.channels);
-    let elements = match info.codec.pcm_format() {
-        None if low_latency.contains(LowLatency::AUDIO) => "omx_audiodec decoding-type=1 ! mmaudiosink device-latency=0".to_owned(),
-        None => "omx_audiodec ! mmaudiosink".to_owned(),
-        Some(format) => {
-            caps += &format!(",format={format}");
-            if info.channels > 2 {
-                caps += &format!(",channel-mask=(bitmask){:#x}", channel_mask(info.channels));
-            }
-            // `mmaudiosink` takes PCM only with one or two channels.
-            let (channels, sink) = match multichannel {
-                Multichannel::Pcm if info.channels > 2 => (info.channels, "mmpcmsink"),
-                _ => (2, "mmaudiosink"),
-            };
-            format!("audioconvert ! audio/x-raw,format=S16LE,channels={channels} ! audioresample ! audio/x-raw,rate=48000 ! {sink}")
+    if let Some(format) = info.codec.pcm_format() {
+        caps += &format!(",format={format}");
+        if info.channels > 2 {
+            caps += &format!(",channel-mask=(bitmask){:#x}", channel_mask(info.channels));
         }
+    }
+    if info.codec == AudioCodec::Opus {
+        caps += &match opus_mapping(info.channels) {
+            None => ",channel-mapping-family=0".to_owned(),
+            Some((streams, coupled, order)) => {
+                format!(",channel-mapping-family=1,stream-count={streams},coupled-count={coupled},channel-mapping=(int)<{order}>")
+            }
+        };
+    }
+    let elements = if info.codec.gives_pcm() {
+        // `mmaudiosink` takes PCM only with one or two channels.
+        let (channels, sink) = match multichannel {
+            Multichannel::Pcm if info.channels > 2 => (info.channels, "mmpcmsink"),
+            _ => (2, "mmaudiosink"),
+        };
+        // The hardware decoder needs the header of an Opus file.
+        let decoder = if info.codec == AudioCodec::Opus { "opusdec ! " } else { "" };
+        format!("{decoder}audioconvert ! audio/x-raw,format=S16LE,channels={channels} ! audioresample ! audio/x-raw,rate=48000 ! {sink}")
+    } else if low_latency.contains(LowLatency::AUDIO) {
+        "omx_audiodec decoding-type=1 ! mmaudiosink device-latency=0".to_owned()
+    } else {
+        "omx_audiodec ! mmaudiosink".to_owned()
     };
     let text = format!("{} ! {elements} name=sink{}", limits.source("appsrc"), sink_options(low_latency));
     Elements { text, caps }
@@ -256,6 +286,7 @@ mod tests {
         let caps = |codec| audio(&audio_info(codec, 6), &LIMITS, LowLatency::default(), Multichannel::Pcm).caps;
         assert!(caps(AudioCodec::PcmS32).ends_with("format=S32LE,channel-mask=(bitmask)0x3f"));
         assert!(!caps(AudioCodec::Ac3).contains("mask"));
+        assert!(caps(AudioCodec::Opus).ends_with("stream-count=4,coupled-count=2,channel-mapping=(int)<0,4,1,2,3,5>"));
     }
 
     #[test]
@@ -295,7 +326,11 @@ mod tests {
             }
         }
         let version: f32 = std::env::var("TIZEN_VERSION").unwrap().parse().unwrap();
-        let multichannel = audio(&audio_info(AudioCodec::PcmS32, 6), &LIMITS, LowLatency::default(), Multichannel::Pcm);
-        assert_eq!(Element::parse(&multichannel.text).is_ok(), version >= 7.0);
+        let plays = |codec, channels| {
+            let elements = audio(&audio_info(codec, channels), &LIMITS, LowLatency::default(), Multichannel::Pcm);
+            Element::parse(&elements.text).is_ok()
+        };
+        assert_eq!(plays(AudioCodec::PcmS32, 6), version >= 7.0);
+        assert_eq!(plays(AudioCodec::Opus, 2), version >= 6.0);
     }
 }

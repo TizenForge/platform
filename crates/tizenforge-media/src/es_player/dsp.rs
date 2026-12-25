@@ -2,7 +2,7 @@ use super::types::AudioStreamInfo;
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
-/// PCM with more than two channels changes the sound DSP of the TV to a PCM mode when the player prepares. The DSP leaves
+/// PCM with more than two channels, also from the Opus decoder, changes the sound DSP of the TV to a PCM mode when the player prepares. The DSP leaves
 /// the mode only when a sink closes that wrote samples, and a sink writes its first samples after the start. In the PCM
 /// mode, the next AAC, AC-3 or E-AC-3 stream of any app does not prepare.
 #[derive(Default)]
@@ -27,7 +27,7 @@ impl DspMode {
     pub const PREPARE_LIMIT: Duration = Duration::from_secs(1);
 
     pub fn set_stream(&self, info: &AudioStreamInfo) {
-        self.multichannel_pcm.set(info.codec.pcm_format().is_some() && info.channels > 2);
+        self.multichannel_pcm.set(info.codec.gives_pcm() && info.channels > 2);
         self.packets.set(false);
         self.heard.set(None);
     }

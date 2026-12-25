@@ -37,7 +37,7 @@ os.symlink(resolve(root, f"{root}/usr/share"), f"{out}/usr/share")
 
 # The start of all GStreamer plugins takes a minute, and some of them end the process.
 os.makedirs(f"{out}/player")
-for name in ("app", "audioconvert", "audioresample", "coreelements", "directvideosink", "mmaudiosink", "mmpcmsink", "tzappsrc"):
+for name in ("app", "audioconvert", "audioresample", "coreelements", "directvideosink", "mmaudiosink", "mmpcmsink", "opus", "tzappsrc"):
     plugin = f"{root}/usr/lib/gstreamer-1.0/libgst{name}.so"
     if os.path.exists(plugin):
         os.symlink(resolve(root, plugin), f"{out}/player/libgst{name}.so")

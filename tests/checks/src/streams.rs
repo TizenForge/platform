@@ -24,6 +24,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "resolution change", resolution_change),
     ("Streams", "Dolby audio", dolby),
     ("Streams", "PCM audio", lossless),
+    ("Streams", "Opus audio", opus),
     ("Streams", "DTS and TrueHD audio", decoded),
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "Dolby audio after PCM without a start", after_pcm),
@@ -409,7 +410,7 @@ fn lossless(suite: &Suite) -> Outcome {
     Ok(lines.join("; "))
 }
 
-/// The codec data and the packets of `tone.alac` and `tone.vorbis`. Each one has its size in 4 bytes before it.
+/// The codec data and the packets of `tone.alac`, `tone.vorbis` and `tone2.opus`. Each one has its size in 4 bytes before it.
 fn chunks(file: &[u8]) -> Result<Vec<&[u8]>, Error> {
     let (mut rest, mut out) = (file, Vec::new());
     while let Some((size, tail)) = rest.split_first_chunk() {
@@ -583,11 +584,18 @@ fn dolby(suite: &Suite) -> Outcome {
         ensure!(last > Duration::from_millis(3_500), "the playing time of {name} ended at {last:?}");
         lines.push(format!("{codec:?} {count} packets in {} ms, playing time {} ms", length.as_millis(), last.as_millis()));
     }
+    let second = audio(&read(suite, "tone.eac3")?, Duration::from_millis(32 * 40));
+    let time = switch_from_ac3(suite, &audio_info(AudioCodec::Eac3), second)?;
+    lines.push(format!("AC-3 to E-AC-3 without a stop in {} ms", time.as_millis()));
+    Ok(format!("{}; output {:?}", lines.join(", "), AvOutput::audio_format()?))
+}
+
+/// Changes the codec of a player that got 1.28 s of AC-3, and plays both to the end.
+fn switch_from_ac3(suite: &Suite, info: &AudioStreamInfo, second: Vec<Packet>) -> Result<Duration, Error> {
     let player = EsPlayer::new(&suite.app)?;
     player.set_audio_stream_info(&audio_info(AudioCodec::Ac3))?;
     let first = audio(&read(suite, "tone.ac3")?[..1_536 * 40], Duration::ZERO);
     let mut feed = Feed { continues: true, ..Feed::new(EsStream::Audio, first) };
-    let second = audio(&read(suite, "tone.eac3")?, Duration::from_millis(32 * 40));
     player.prepare_async()?;
     let start = Instant::now();
     let (mut started, mut second) = (None::<Instant>, Some(second));
@@ -617,15 +625,42 @@ fn dolby(suite: &Suite) -> Outcome {
             && feed.next == feed.packets.len()
             && let Some(packets) = second.take()
         {
-            player.switch_audio_stream(&audio_info(AudioCodec::Eac3))?;
+            player.switch_audio_stream(info)?;
             feed = Feed { ready: true, ..Feed::new(EsStream::Audio, packets) };
         }
         feed.give(&player, started.map_or(Duration::MAX, |start| start.elapsed() + AHEAD))?;
     }
     let time = start.elapsed();
     ensure!(second.is_none() && time > Duration::from_secs(4), "the switch ended after {time:?}");
-    lines.push(format!("AC-3 to E-AC-3 without a stop in {} ms", time.as_millis()));
-    Ok(format!("{}; output {:?}", lines.join(", "), AvOutput::audio_format()?))
+    Ok(time)
+}
+
+/// Plays 4 s of 440 Hz in stereo and in 5.1, and changes from AC-3 to Opus.
+fn opus(suite: &Suite) -> Outcome {
+    let frame = Duration::from_millis(20);
+    let packets = |name: &str, start: Duration| -> Result<Vec<Packet>, Error> {
+        let file = read(suite, name)?;
+        // The first chunk is the header.
+        let frames = chunks(&file)?.into_iter().skip(1).enumerate();
+        Ok(frames.map(|(index, data)| Packet { data: data.to_vec(), time: start + frame * index as u32, duration: frame }).collect())
+    };
+    let info = |channels| AudioStreamInfo { codec: AudioCodec::Opus, channels, sample_rate: 48_000 };
+    let mut lines = Vec::new();
+    for channels in [2, 6] {
+        let player = EsPlayer::new(&suite.app)?;
+        player.set_audio_stream_info(&info(channels))?;
+        let feed = Feed::new(EsStream::Audio, packets(&format!("tone{channels}.opus"), Duration::ZERO)?);
+        let mut last = Duration::ZERO;
+        play(suite, &mut [(&player, vec![feed])], |time| {
+            last = time;
+            Ok(())
+        })?;
+        ensure!(last > Duration::from_millis(3_500), "the playing time with {channels} channels ended at {last:?}");
+        lines.push(format!("{channels} channels to {} ms", last.as_millis()));
+    }
+    let time = switch_from_ac3(suite, &info(2), packets("tone2.opus", Duration::from_millis(32 * 40))?)?;
+    lines.push(format!("AC-3 to Opus in {} ms", time.as_millis()));
+    Ok(lines.join(", "))
 }
 
 /// Plays silence in AC-3 and E-AC-3 to the digital output in each format, and reads the output from the kernel log.

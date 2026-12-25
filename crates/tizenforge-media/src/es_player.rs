@@ -155,7 +155,7 @@ struct Stream {
     bin: Element,
     source: Element,
     sink: Element,
-    caps: String,
+    elements: Elements,
     color: Option<String>,
     /// The packets that came before each stream had one. The player starts at the first of them.
     waiting: Vec<Packet>,
@@ -329,23 +329,22 @@ impl EsPlayer {
         Ok(())
     }
 
-    /// Changes the audio codec of a prepared player without a stop. The packets that the player already has play to their
-    /// end if both codecs are compressed.
+    /// Changes the audio codec of a prepared player without a stop of the video. The packets that the player already has
+    /// play to their end if the same elements play both codecs, for example AAC and AC-3.
     pub fn switch_audio_stream(&self, info: &AudioStreamInfo) -> Result<()> {
         let state = &mut *self.state.borrow_mut();
-        let old = state.audio.replace(info.clone());
-        let compressed = |info: &AudioStreamInfo| info.codec.pcm_format().is_none();
-        match &mut state.streams[EsStream::Audio as usize] {
-            Some(stream) if compressed(info) && old.as_ref().is_some_and(compressed) => {
-                let limits = &state.limits[EsStream::Audio as usize];
-                stream.caps = elements::audio(info, limits, state.options.low_latency, Multichannel::Pcm).caps;
-                stream.source.set("caps", &stream.caps)
-            }
-            _ => {
-                state.remove(EsStream::Audio)?;
-                self.add(state, EsStream::Audio)
+        state.audio = Some(info.clone());
+        if let Some(stream) = &mut state.streams[EsStream::Audio as usize] {
+            let limits = &state.limits[EsStream::Audio as usize];
+            let elements = elements::audio(info, limits, state.options.low_latency, Multichannel::Pcm);
+            if elements.text == stream.elements.text {
+                stream.source.set("caps", &elements.caps)?;
+                stream.elements = elements;
+                return Ok(());
             }
         }
+        state.remove(EsStream::Audio)?;
+        self.add(state, EsStream::Audio)
     }
 
     /// Starts a stream that the player got after the preparation, or that `deactivate` stopped. It plays from the position
@@ -466,7 +465,7 @@ impl EsPlayer {
             Stream::new(elements, None)
         };
         let stream = match open(Multichannel::Pcm) {
-            Err(e) if info.channels > 2 && info.codec.pcm_format().is_some() => {
+            Err(e) if info.channels > 2 && info.codec.gives_pcm() => {
                 log::info!("es player: {} channels play in stereo: {e}", info.channels);
                 open(Multichannel::Stereo)
             }
@@ -545,7 +544,7 @@ impl EsPlayer {
         let entry = state.streams[EsStream::Video as usize].as_mut().ok_or_else(no_stream)?;
         let color = color.caps(!hdr10_plus.is_empty());
         if entry.color.as_ref() != Some(&color) {
-            let caps = format!("{},{color}", entry.caps);
+            let caps = format!("{},{color}", entry.elements.caps);
             entry.source.set("caps", &caps)?;
             entry.sink.set("video-color-info", &caps)?;
             entry.color = Some(color);
@@ -767,8 +766,7 @@ impl Stream {
         let bin = Element::parse(&elements.text)?;
         let (source, sink) = (bin.child("source")?, bin.child("sink")?);
         source.set("caps", &elements.caps)?;
-        let caps = elements.caps;
-        Ok(Stream { bin, source, sink, caps, color: None, waiting: Vec::new(), ended: false, joined: false, _lease: lease })
+        Ok(Stream { bin, source, sink, elements, color: None, waiting: Vec::new(), ended: false, joined: false, _lease: lease })
     }
 }
 
