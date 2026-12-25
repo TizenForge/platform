@@ -45,7 +45,7 @@ typedef struct {
 int eme_decryptarray(void *decryptor, const drm_cipher_data *const *packets, int count, const void *extra,
                      unsigned int extra_length, drm_secure_handle **handle);
 
-/* The size of drm_cipher_data in the library. Tizen 5.0 does not have this function. */
+/* The size of drm_cipher_data in the library. Tizen 4.0 to 5.5 do not have this function. */
 int get_size_of_msd_cipher_param_s(void);
 
 /* Frees a handle that no player took. Any process with access to the TrustZone can call it. Gives 0, or -1. */

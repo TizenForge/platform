@@ -14,5 +14,6 @@ nix develop -c sh -eu -c '
   qemu=${CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER%% *}
   export CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER="$qemu -E LD_PRELOAD=$work/shim.so -L $work/tv"
   export GST_PLUGIN_SYSTEM_PATH="$work/tv/player" GST_REGISTRY="$work/registry" GST_REGISTRY_FORK=no
-  cargo test -p tizenforge-media -p tizenforge-packages -p tizenforge-system --all-features --lib -- --ignored --test-threads=1 firmware
+  cargo test -p tizenforge-media -p tizenforge-packages -p tizenforge-sys -p tizenforge-system -p tizenforge-window \
+    --all-features --lib --test drmdecrypt -- --ignored --test-threads=1 firmware
 '

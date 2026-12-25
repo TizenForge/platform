@@ -56,7 +56,7 @@ crate::runtime::functions! {
         extra_length: ::core::ffi::c_uint,
         handle: *mut *mut drm_secure_handle,
     ) -> ::core::ffi::c_int;
-    /// The size of drm_cipher_data in the library. Tizen 5.0 does not have this function.
+    /// The size of drm_cipher_data in the library. Tizen 4.0 to 5.5 do not have this function.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.

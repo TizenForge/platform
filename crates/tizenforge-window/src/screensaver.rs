@@ -22,7 +22,7 @@ struct WlInterface {
     method_count: c_int,
 }
 
-/// `override_reset` is the request 9. Tizen 5.0 has only the requests 0 to 8 in the same version 1 of the interface, and its
+/// `override_reset` is the request 9. Tizen 4.0 to 6.0 have only the requests 0 to 8 in the same version 1 of the interface, and its
 /// compositor ends the connection of a client that sends an unknown request. The client library of the TV has the same
 /// interface table as its compositor, so its number of requests tells if the TV has `override_reset`.
 fn has_override_reset(methods: Option<c_int>) -> bool {
@@ -252,12 +252,15 @@ mod tests {
         assert!(has_override_reset(None));
     }
 
-    /// The runner gives the files of a TV, for example `qemu-arm-static -L <rootfs>`. `SCREENSAVER_REQUESTS` is the number
-    /// of the requests in its compositor: 9 for Tizen 5.0 and 10 for Tizen 7.
     #[test]
     #[ignore = "needs the TV firmware"]
-    fn the_client_library_gives_the_number_of_requests() {
-        let expected = std::env::var("SCREENSAVER_REQUESTS").ok().and_then(|text| text.parse().ok()).unwrap_or(10);
-        assert_eq!(requests("libtizen-extension-tv-client.so.0"), Some(expected));
+    fn firmware_client_library_gives_the_number_of_requests() {
+        let expected = match std::env::var("TIZEN_VERSION").unwrap().as_str() {
+            "4.0" | "5.0" | "5.5" | "6.0" => Some(9),
+            "6.5" | "7.0" => Some(10),
+            "8.0" => Some(11),
+            _ => Some(13),
+        };
+        assert_eq!(requests("libtizen-extension-tv-client.so.0"), expected);
     }
 }

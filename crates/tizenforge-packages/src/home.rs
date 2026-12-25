@@ -99,6 +99,8 @@ impl HomeApp {
     /// Sets the default app for the main operation and checks that the TV keeps it. This changes only the
     /// operation. [`HomeApp::set`] writes the settings of the Home app too.
     ///
+    /// Tizen 4.0 does not have this function, so this and [`HomeApp::set`] give an error there.
+    ///
     /// Needs the platform privilege `systemsettings.admin`. The TV does not install a package with a public
     /// certificate that asks for it, and amd refuses the call without it with [`crate::ErrorKind::PermissionDenied`].
     pub fn set_operation(application_id: &str) -> Result<()> {

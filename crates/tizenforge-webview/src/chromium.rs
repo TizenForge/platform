@@ -125,7 +125,7 @@ mod tests {
         }
     }
 
-    /// `EXPECT_CHROMIUM` is the version that the test must find.
+    /// The TV mounts the engine from an image file, so `tests/firmware/run` does not have it. `EXPECT_CHROMIUM` is the version that the test must find.
     #[test]
     #[ignore = "needs the TV firmware"]
     fn the_engine_of_the_tv_has_a_version() {
