@@ -117,6 +117,9 @@ pub mod dlog;
 #[cfg(feature = "drmdecrypt")]
 pub mod drmdecrypt;
 
+#[cfg(feature = "dummydrm")]
+pub mod dummydrm;
+
 #[cfg(feature = "ecore")]
 pub mod ecore;
 

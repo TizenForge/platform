@@ -80,6 +80,8 @@ fn channel_mask(channels: u32) -> u32 {
 pub(super) struct Elements {
     pub text: String,
     pub caps: String,
+    /// The decoder takes only packets in the TrustZone.
+    pub secure: bool,
 }
 
 /// How a TV plays PCM with more than two channels.
@@ -153,7 +155,7 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOpti
         format!("{decoder}{decoding} ! mmaudiosink{latency}")
     };
     let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure)), sink_options(low_latency));
-    Elements { text, caps }
+    Elements { text, caps, secure }
 }
 
 fn video_caps(info: &VideoStreamInfo, secure: bool) -> String {
@@ -204,7 +206,7 @@ pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: StreamOpti
     let text = format!(
         "{source} ! {decoder} device-id={device}{decoding} ! directvideosink name=sink seamless-resolution-change=true{scaler}{quality}{sink}"
     );
-    Ok(Elements { text, caps: video_caps(info, secure) })
+    Ok(Elements { text, caps: video_caps(info, secure), secure })
 }
 
 /// The decoder element of an OpenMAX component, for example `OMX.SDP.video_decoder.dvde0`.
@@ -262,6 +264,7 @@ impl VideoColor {
 mod tests {
     use super::*;
     use crate::es_player::gst::{self, Element};
+    use tizenforge_sys::dummydrm;
 
     fn audio_info(codec: AudioCodec, channels: u32) -> AudioStreamInfo {
         AudioStreamInfo { codec, channels, sample_rate: 48_000 }
@@ -336,6 +339,9 @@ mod tests {
             }
             Element::parse(&others.join(" ! ")).unwrap();
         };
+        for name in ["dummydrm_client_create", "dummydrm_client_decrypt", "dummydrm_client_destroy"] {
+            assert!(dummydrm::LIBRARY.has(name), "no {name}");
+        }
         let modes = [LowLatency::default(), LowLatency::VIDEO | LowLatency::AUDIO, LowLatency::GAME | LowLatency::DISABLE_SYNC];
         for low_latency in modes {
             for secure in [false, true] {

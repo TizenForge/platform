@@ -1,5 +1,8 @@
+use crate::{ErrorKind, Result, message};
+use std::ptr::null_mut;
 use std::time::Duration;
 use tizenforge_sys::drmdecrypt::{self, drm_secure_handle};
+use tizenforge_sys::dummydrm::{self, dummydrm_client};
 
 /// One of the two elementary streams of an [`EsPlayer`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -151,6 +154,38 @@ impl Drop for SecurePacket {
             Ok(returned) => log::warn!("es player: release of a secure packet gives {}", returned.value),
             Err(e) => log::warn!("es player: {e}"),
         }
+    }
+}
+
+/// Copies the clear packets of a protected stream into the TrustZone, because the secure decoders take only handles.
+pub(super) struct ClearPackets(*mut dummydrm_client);
+
+impl ClearPackets {
+    pub fn new() -> Result<ClearPackets> {
+        // SAFETY: the function has no conditions.
+        let client = unsafe { dummydrm::dummydrm_client_create() }?.value;
+        if client.is_null() {
+            return Err(message(ErrorKind::NotSupported, "the TrustZone takes no clear packets"));
+        }
+        Ok(ClearPackets(client))
+    }
+
+    pub fn secure(&self, data: &[u8]) -> Result<SecurePacket> {
+        let size = i32::try_from(data.len()).map_err(|_| message(ErrorKind::InvalidParameter, "the packet is too large"))?;
+        let mut handle = 0;
+        // SAFETY: the client is live, and the data and the handle are valid during the call.
+        match unsafe { dummydrm::dummydrm_client_decrypt(self.0, data.as_ptr().cast(), size, &mut handle) }?.value {
+            0 => Ok(SecurePacket::from_raw(handle, data.len() as u32)),
+            code => Err(message(ErrorKind::InvalidOperation, format!("the TrustZone refuses a clear packet: {code}"))),
+        }
+    }
+}
+
+impl Drop for ClearPackets {
+    fn drop(&mut self) {
+        let mut client = std::mem::replace(&mut self.0, null_mut());
+        // SAFETY: `self` owns the client.
+        let _ = unsafe { dummydrm::dummydrm_client_destroy(&mut client) };
     }
 }
 

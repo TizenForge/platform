@@ -1178,6 +1178,11 @@ soname = ["libdrmdecrypt.so.0"]
 own = ["drmdecrypt.h"]
 
 [[library]]
+name = "dummydrm"
+soname = ["libdummydrm.so.0"]
+own = ["dummydrm.h"]
+
+[[library]]
 name = "evas"
 soname = ["libevas.so.1"]
 devel = "evas-devel"
