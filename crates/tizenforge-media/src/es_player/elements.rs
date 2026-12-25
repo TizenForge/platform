@@ -92,7 +92,7 @@ pub(super) enum SoundSink {
     Decoder,
     /// `mmpcmsink` plays PCM with more than two channels.
     Surround,
-    /// `pulsesink` plays PCM with one or two channels. It has no speed of its own, so `scaletempo` changes it.
+    /// `pulsesink` plays PCM with one or two channels.
     Mixer,
 }
 
@@ -162,10 +162,11 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOpti
             // Without a reserve of 80 ms in the driver, the sound has gaps or does not start.
             Multichannel::Pcm if info.channels > 2 => (info.channels, "mmpcmsink fast-rendering=80000000", SoundSink::Surround),
             // The clock of the sink would end with the stream, and the video continues after a change of the sound.
-            _ => (2, "scaletempo name=tempo ! pulsesink provide-clock=false", SoundSink::Mixer),
+            _ => (2, "pulsesink provide-clock=false", SoundSink::Mixer),
         };
         let pcm = format!("audioconvert ! audio/x-raw,format=S16LE,channels={channels} ! audioresample ! audio/x-raw,rate=48000");
-        (format!("{decoder}{pcm} ! {sink}"), sound)
+        // The sinks ignore the speed, and each has its own scale for the volume.
+        (format!("{decoder}{pcm} ! scaletempo name=tempo ! volume name=gain ! {sink}"), sound)
     } else {
         let decoder = if secure { "omx_tz_audiodec" } else { "omx_audiodec" };
         let (decoding, latency) =
@@ -174,6 +175,16 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOpti
     };
     let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure)), sink_options(low_latency));
     Elements { text, caps, sound: Some(sound), secure }
+}
+
+/// The `device-volume` for an amplitude in percent. On the S90C, the volumes from 90 give the full amplitude, 5 steps below are
+/// 2 dB, and the first 20 steps are about 0.2 % each.
+pub(super) fn device_volume(amplitude: u32) -> u32 {
+    match amplitude {
+        0..4 => amplitude * 5,
+        4..100 => (90.0 + 50.0 * (f64::from(amplitude) / 100.0).log10()).round() as u32,
+        _ => 100,
+    }
 }
 
 fn video_caps(info: &VideoStreamInfo, secure: bool) -> String {
@@ -333,6 +344,12 @@ mod tests {
         assert!(caps(AudioCodec::PcmS32).ends_with("format=S32LE,channel-mask=(bitmask)0x3f"));
         assert!(!caps(AudioCodec::Ac3).contains("mask"));
         assert!(caps(AudioCodec::Opus).ends_with("stream-count=4,coupled-count=2,channel-mapping=(int)<0,4,1,2,3,5>"));
+    }
+
+    #[test]
+    fn the_volume_of_the_driver_has_the_wanted_amplitude() {
+        let volumes = [0, 1, 3, 4, 10, 25, 50, 99, 100].map(device_volume);
+        assert_eq!(volumes, [0, 5, 15, 20, 40, 60, 75, 90, 100]);
     }
 
     #[test]

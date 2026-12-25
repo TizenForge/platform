@@ -165,6 +165,8 @@ struct Stream {
     source: Element,
     /// The element that takes a segment with another rate.
     tempo: Element,
+    /// The element with the volume.
+    gain: Element,
     sink: Element,
     elements: Elements,
     color: Option<String>,
@@ -740,7 +742,7 @@ impl EsPlayer {
         }
     }
 
-    /// The volume of this player from 0 to 100, on top of the volume of the TV.
+    /// The amplitude of the sound of this player in percent, on top of the volume of the TV.
     pub fn set_volume(&self, volume: u32) -> Result<()> {
         let state = &mut *self.state.borrow_mut();
         state.volume = volume.min(100);
@@ -756,7 +758,10 @@ impl Stream {
     fn new(elements: Elements, lease: Option<DecoderLease>) -> Result<Stream> {
         let bin = Element::parse(&elements.text)?;
         let (source, sink) = (bin.child("source")?, bin.child("sink")?);
-        let tempo = if elements.sound == Some(SoundSink::Mixer) { bin.child("tempo")? } else { sink.clone() };
+        let (tempo, gain) = match elements.sound {
+            Some(SoundSink::Surround | SoundSink::Mixer) => (bin.child("tempo")?, bin.child("gain")?),
+            _ => (sink.clone(), sink.clone()),
+        };
         source.set("caps", &elements.caps)?;
         if elements.secure {
             let mut clear = ClearPackets::new();
@@ -770,6 +775,7 @@ impl Stream {
             bin,
             source,
             tempo,
+            gain,
             sink,
             elements,
             color: None,
@@ -846,17 +852,17 @@ impl State {
     fn apply_sound(&self) -> Result<()> {
         let Some(stream) = &self.streams[EsStream::Audio as usize] else { return Ok(()) };
         match stream.elements.sound {
-            Some(SoundSink::Mixer) => stream.sink.set("volume", &(f64::from(self.volume) / 100.0).to_string()),
-            _ => {
-                stream.sink.set("device-volume", &self.volume.to_string())?;
+            Some(SoundSink::Decoder) => {
+                stream.gain.set("device-volume", &elements::device_volume(self.volume).to_string())?;
                 self.set_sound_rate()
             }
+            _ => stream.gain.set("volume", &(f64::from(self.volume) / 100.0).to_string()),
         }
     }
 
     fn set_sound_rate(&self) -> Result<()> {
         match &self.streams[EsStream::Audio as usize] {
-            Some(stream) if stream.elements.sound != Some(SoundSink::Mixer) => {
+            Some(stream) if stream.elements.sound == Some(SoundSink::Decoder) => {
                 stream.sink.set("playback-rate", &((self.rate * 100.0).round() as i32).to_string())
             }
             _ => Ok(()),

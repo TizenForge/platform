@@ -28,6 +28,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "PCM audio", lossless),
     ("Streams", "Opus audio", opus),
     ("Streams", "DTS and TrueHD audio", decoded),
+    ("Streams", "speed and volume of the sound", speed_and_volume),
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "compressed audio after a short use of PCM", after_pcm),
     ("Sound DSP", "PCM with a change before the start", before_start),
@@ -219,6 +220,8 @@ struct Heard {
     length: Duration,
     /// The frequency of the sound in hertz.
     tone: f64,
+    /// The largest sample.
+    peak: u16,
 }
 
 /// Records the sound output of the TV during `run`. The device is after the sound DSP, but before the volume of the TV. Gives
@@ -244,12 +247,13 @@ fn heard<T>(suite: &Suite, run: impl FnOnce() -> Result<T, Error>) -> Result<(T,
         left.as_chunks::<WINDOW>().0.iter().filter(|window| window.iter().any(|sample| sample.unsigned_abs() > 100)).collect();
     let rises: usize = loud.iter().map(|window| window.windows(2).filter(|pair| pair[0] < 0 && pair[1] >= 0).count()).sum();
     let length = Duration::from_millis(10) * loud.len() as u32;
-    Ok((result?, Some(Heard { length, tone: rises as f64 / length.as_secs_f64().max(0.1) })))
+    let peak = left.iter().map(|sample| sample.unsigned_abs()).max().unwrap_or_default();
+    Ok((result?, Some(Heard { length, tone: rises as f64 / length.as_secs_f64().max(0.1), peak })))
 }
 
 /// Checks that the TV gave at least `shortest` of sound, and describes it.
 fn sounds(name: &str, heard: Option<Heard>, shortest: Duration) -> Result<String, Error> {
-    let Some(Heard { length, tone }) = heard else { return Ok("sound not recorded".into()) };
+    let Some(Heard { length, tone, .. }) = heard else { return Ok("sound not recorded".into()) };
     ensure!(length >= shortest, "{name} gave {} ms of sound, expected {} ms", length.as_millis(), shortest.as_millis());
     Ok(format!("sound for {} ms with {tone:.0} Hz", length.as_millis()))
 }
@@ -1229,6 +1233,33 @@ fn hls(suite: &Suite) -> Outcome {
     let seen = seen.lock().unwrap_or_else(|e| e.into_inner());
     for header in ["tizenforge-checks", "check=1"] {
         ensure!(seen.iter().any(|line| line.contains(header)), "no request has {header}: {seen:?}");
+    }
+    Ok(lines.join("; "))
+}
+
+/// Plays 4 s of each kind of sound, and then again with the speed 2 and half of the volume.
+fn speed_and_volume(suite: &Suite) -> Outcome {
+    let stereo = AudioStreamInfo { codec: AudioCodec::PcmS16, channels: 2, sample_rate: 48_000 };
+    let sounds = [
+        ("AC-3", audio_info(AudioCodec::Ac3), audio(&read(suite, "tone.ac3")?, Duration::ZERO)),
+        ("5.1 PCM", audio_info(AudioCodec::PcmS32), pcm(6, 4, 48_000)),
+        ("stereo PCM", stereo, pcm(2, 2, 48_000)),
+    ];
+    let mut lines = Vec::new();
+    for (name, info, packets) in sounds {
+        let hear = |rate: f64, volume: u32| -> Result<Option<Heard>, Error> {
+            let player = EsPlayer::new(&suite.app)?;
+            player.set_audio_stream_info(&info)?;
+            player.set_playback_rate(rate)?;
+            player.set_volume(volume)?;
+            Ok(heard(suite, || play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets.clone())])], |_| Ok(())))?.1)
+        };
+        let (Some(normal), Some(changed)) = (hear(1.0, 100)?, hear(2.0, 50)?) else { return Ok("sound not recorded".into()) };
+        let level = f64::from(changed.peak) / f64::from(normal.peak);
+        let line = format!("{name}: {} ms, then {} ms with {level:.2} of the level", normal.length.as_millis(), changed.length.as_millis());
+        // The driver can have 0.4 s of sound before the change of the speed.
+        ensure!((1_800..2_300).contains(&changed.length.as_millis()) && (0.45..0.55).contains(&level), "wrong speed or volume, {line}");
+        lines.push(line);
     }
     Ok(lines.join("; "))
 }

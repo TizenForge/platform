@@ -44,13 +44,15 @@ H.264 and HEVC packets are Annex B with start codes, and a key frame starts with
 |---|---|
 | Video | `appsrc`, or `tzappsrc` for protected packets, the decoder, `directvideosink` |
 | Compressed sound | `appsrc`, or `tzappsrc` for protected packets, the decoder, `mmaudiosink` |
-| PCM with one or two channels | `appsrc`, `audioconvert`, `audioresample`, `scaletempo`, `pulsesink` |
-| PCM with more channels | `appsrc`, `audioconvert`, `audioresample`, `mmpcmsink` |
+| PCM with one or two channels | `appsrc`, `audioconvert`, `audioresample`, `scaletempo`, `volume`, `pulsesink` |
+| PCM with more channels | `appsrc`, `audioconvert`, `audioresample`, `scaletempo`, `volume`, `mmpcmsink` |
 
 - Each video decoder has its own element, for example `omx_uhd_videodec`. The resource manager of the TV, `libtv-resource-manager.so.1`, gives a free decoder to the player and takes it back when another app needs it.
 - A player with sound registers at `avocd`, the output service of the TV, with `libavoc.so`. Without this, the driver of the S90C does not open PCM with more than two channels until another player registered after the start of the TV. A test of such sound must thus run after a restart.
 - `mmaudiosink` plays only the output of the hardware decoder. For other PCM, the sound driver refuses each write with `EPERM`, and the element gives no error. The later compressed streams of the same app were then silent too.
 - `mmpcmsink` exists since Tizen 7.0. On an earlier TV the player mixes PCM to stereo. The player sets its property `fast-rendering` to 80 ms, as `libtrackrenderer` does. Without this reserve in the driver, 5.1 sound had gaps of 50 to 110 ms or did not start.
+- `pulsesink` and `mmpcmsink` play each speed as the normal speed, so `scaletempo` changes it. `mmaudiosink` has its own speed.
+- `set_volume` takes an amplitude in percent, as Android does. The sound driver of the S90C has another scale: 90 is the full amplitude, and 50 is 16 %. `device_volume` converts the value for `mmaudiosink`. For PCM, the element `volume` changes the samples.
 - Opus goes through `opusdec`, which exists since Tizen 6.0, and then as PCM. `EsPlayer::has_opus` tells if the TV has it. An app must decode Opus itself on an earlier TV.
 - The decoder of a protected stream takes only handles of the TrustZone. The start of such a stream often is clear, so the player copies a clear packet into the TrustZone with `libdummydrm.so.0`. This takes 1 to 2 ms for 100 KB and needs no key. The copy happens between the queue and the decoder, because the TrustZone has only about 25 MB for such packets. When they are full, the programs in the TrustZone fail until the TV restarts.
 - PCM and Opus have no secure decoder, so `submit_secure_packet` gives `NotSupported` for them.
