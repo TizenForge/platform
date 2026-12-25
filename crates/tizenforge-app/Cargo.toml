@@ -20,5 +20,5 @@ workspace = true
 [dependencies]
 libc.workspace = true
 log = { workspace = true, features = ["std"] }
-tizenforge-sys = { workspace = true, features = ["aul", "bundle", "capi-appfw-alarm", "capi-appfw-app-control", "capi-appfw-event", "capi-appfw-preference", "dlog", "ecore", "glib", "message-port", "notification", "tizen-5.5"] }
+tizenforge-sys = { workspace = true, features = ["aul", "bundle", "capi-appfw-alarm", "capi-appfw-app-control", "capi-appfw-event", "capi-appfw-preference", "dlog", "ecore", "glib", "message-port", "notification", "tizen-7.0"] }
 

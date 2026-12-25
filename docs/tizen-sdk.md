@@ -119,7 +119,7 @@ The lists come from a Samsung S90C with Tizen 7. "Members" counts the public and
 | `Tizen.System.SystemSettings` | 160 | Language, time format, font and other settings | `libcapi-system-system-settings.so.0` | `tizenforge_system::SystemSettings`, only the locale, the device name and the text-to-speech setting |
 | `Tizen.System.Storage` | 36 | Internal and USB storage | `libstorage.so.0.1` | `tizenforge_system::StorageManager` |
 | `Tizen.System.MediaKey` | 17 | Media keys in the background | `libcapi-system-media-key.so.0` | `tizenforge_window::Window::grab_keys` with `Grab::OverridableExclusive`, without this library |
-| `Tizen.System.Feedback` | 7 | System sounds and vibration | `libfeedback.so.0` | `tizenforge_system::UiSounds`, only four navigation sounds |
+| `Tizen.System.Feedback` | 7 | System sounds and vibration | `libfeedback.so.0` | `tizenforge_system::UiSounds`, only the sounds of the menus and of the keyboard |
 | `Tizen.System.PlatformConfig` | 0 | Folders of the platform | `libtzplatform-config-2.0.so.2` | – |
 | `Tizen.System.Resource` | 0 | CPU boost for an app | `libcapi-system-resource.so.1` | – |
 | `Tizen.Peripheral` | 101 | GPIO, I2C and SPI | `libcapi-system-peripheral-io.so.0.1.0` (absent) | – |

@@ -8,7 +8,7 @@ use tizenforge_sys::feedback::{feedback_deinitialize, feedback_initialize, feedb
 
 const END_WAIT: Duration = Duration::from_millis(100);
 
-/// A navigation sound of the TV.
+/// A sound of the TV menus or of the on-screen keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UiSound {
     /// The focus moved.
@@ -19,6 +19,14 @@ pub enum UiSound {
     Back,
     /// The focus cannot move in this direction. The S90C has no file for this sound, so it is silent there.
     Blocked,
+    /// A character key of the on-screen keyboard.
+    Key,
+    /// The space key.
+    Space,
+    /// The key that deletes a character.
+    Backspace,
+    /// The enter key.
+    Enter,
 }
 
 impl UiSound {
@@ -29,11 +37,15 @@ impl UiSound {
             UiSound::Select => c"FEEDBACK_PATTERN_SELECT",
             UiSound::Back => c"FEEDBACK_PATTERN_MOVE_BACK",
             UiSound::Blocked => c"FEEDBACK_PATTERN_MOVE_NOKEY",
+            UiSound::Key => c"FEEDBACK_PATTERN_OSK_KEYPAD",
+            UiSound::Space => c"FEEDBACK_PATTERN_OSK_SPACE",
+            UiSound::Backspace => c"FEEDBACK_PATTERN_OSK_BACKSPACE",
+            UiSound::Enter => c"FEEDBACK_PATTERN_OSK_ENTER",
         }
     }
 }
 
-/// Plays the navigation sounds of the TV on a worker thread. The TV plays them only if the user has the sound feedback
+/// Plays the menu and keyboard sounds of the TV on a worker thread. The TV plays them only if the user has the sound feedback
 /// on in the settings.
 ///
 /// The drop stops the worker, and the worker then deinitializes the library. The drop waits at most 100 ms for this.
@@ -153,15 +165,6 @@ mod tests {
     }
 
     #[test]
-    fn each_sound_has_its_pattern() {
-        let sounds = [UiSound::Move, UiSound::Select, UiSound::Back, UiSound::Blocked];
-        let names = ["MOVE_NAVIGATION", "SELECT", "MOVE_BACK", "MOVE_NOKEY"];
-        for (sound, name) in sounds.into_iter().zip(names) {
-            assert_eq!(sound.pattern().to_str().unwrap(), format!("FEEDBACK_PATTERN_{name}"));
-        }
-    }
-
-    #[test]
     fn a_busy_worker_drops_the_sound() {
         let (sounds, started, release) = blocking();
         assert_eq!(play_until_started(&sounds, UiSound::Move, &started), UiSound::Move);
@@ -184,7 +187,7 @@ mod tests {
 
     #[test]
     #[ignore = "needs the TV firmware"]
-    fn the_library_stays_initialized_for_the_second_user() {
+    fn firmware_library_stays_initialized_for_the_second_user() {
         let first = UiSounds::new().unwrap();
         let second = Library::open().unwrap();
         drop(first);

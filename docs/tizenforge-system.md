@@ -14,7 +14,7 @@ This page has the details of the crate `tizenforge-system`: the C# names, the TV
 | `StorageManager.Storages` and `Storage.StorageStateChanged` | `StorageManager::storages`, `StorageManager::watch` and `SystemEvent::StorageChanged` |
 | `ConnectionManager.CurrentConnection.Type`, `GetIPAddress`, `GetProxy` and `GetMacAddress` | `ConnectionManager::connection_type`, `ip_address`, `proxy` and `mac_address` |
 | `ConnectionManager.ConnectionTypeChanged` | `ConnectionManager::watch` and `SystemEvent::ConnectionTypeChanged` |
-| `Feedback.Play` with `FeedbackType.Sound` | `UiSounds::play`, only four sounds |
+| `Feedback.Play` with `FeedbackType.Sound` | `UiSounds::play`, only the sounds of the menus and of the keyboard |
 
 ## System
 
