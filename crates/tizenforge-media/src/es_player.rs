@@ -347,20 +347,12 @@ impl EsPlayer {
         Ok(())
     }
 
-    /// Changes the audio codec of a prepared player without a stop of the video. The packets that the player already has
-    /// play to their end if the same elements play both codecs, for example AAC and AC-3.
+    /// Changes the audio codec of a prepared player without a stop of the video. The player drops the audio packets that it
+    /// has, so the app gives the new audio from the playing time.
     pub fn switch_audio_stream(&self, info: &AudioStreamInfo) -> Result<()> {
         let state = &mut *self.state.borrow_mut();
         state.audio = Some(info.clone());
-        if let Some(stream) = &mut state.streams[EsStream::Audio as usize] {
-            let limits = &state.limits[EsStream::Audio as usize];
-            let elements = elements::audio(info, limits, state.options, Multichannel::Pcm);
-            if elements.text == stream.elements.text {
-                stream.source.set("caps", &elements.caps)?;
-                stream.elements = elements;
-                return Ok(());
-            }
-        }
+        // `omx_audiodec` ignores new caps and reads each packet as its first codec, so the stream needs new elements.
         state.remove(EsStream::Audio)?;
         self.add(state, EsStream::Audio)
     }

@@ -743,8 +743,8 @@ fn dolby(suite: &Suite) -> Outcome {
     }
     let second = audio(&read(suite, "tone.eac3")?, Duration::from_millis(32 * 40));
     let (time, sound) = heard(suite, || switch_from_ac3(suite, &audio_info(AudioCodec::Eac3), second))?;
-    let sound = sounds("AC-3 to E-AC-3", sound, Duration::from_secs(4))?;
-    lines.push(format!("AC-3 to E-AC-3 without a stop in {} ms, {sound}", time.as_millis()));
+    let sound = sounds("AC-3 to E-AC-3", sound, LONG)?;
+    lines.push(format!("AC-3 to E-AC-3 in {} ms, {sound}", time.as_millis()));
     Ok(format!("{}; output {:?}", lines.join(", "), AvOutput::audio_format()?))
 }
 
@@ -811,9 +811,18 @@ fn change_in_pause(suite: &Suite) -> Outcome {
     ];
     let pictures = video(&read(suite, "640x360.h264")?, H264, PAL, Duration::ZERO);
     let mut lines = Vec::new();
-    for (from, to, early) in
-        [(0, 1, true), (1, 0, false), (2, 1, true), (2, 1, false), (1, 2, true), (0, 2, false), (4, 3, true), (3, 1, true)]
-    {
+    for (from, to, early) in [
+        (0, 1, true),
+        (1, 0, false),
+        (2, 1, true),
+        (2, 1, false),
+        (1, 2, true),
+        (0, 2, false),
+        (4, 3, true),
+        (3, 1, true),
+        (0, 3, true),
+        (1, 4, true),
+    ] {
         let ((old, info, packets), (new, new_info, new_packets)) = (&codecs[from], &codecs[to]);
         let player = player(suite, FULL)?;
         player.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
@@ -852,12 +861,13 @@ fn change_in_pause(suite: &Suite) -> Outcome {
         let (played, sound) = heard(suite, || {
             player.resume()?;
             feeds[1].ready = true;
-            run(&mut feeds, Duration::from_millis(1_000))?;
+            // The player had packets of the old sound for the first 2 s.
+            run(&mut feeds, Duration::from_millis(2_500))?;
             Ok(player.playing_time()?.saturating_sub(paused))
         })?;
         let line = format!("{old} to {new}, packets {} the resume: {} ms", if early { "before" } else { "after" }, played.as_millis());
-        ensure!((800..1_200).contains(&played.as_millis()), "the video does not play for 1 s after {line}");
-        let sound = sounds(&line, sound, Duration::from_millis(700))?;
+        ensure!((2_300..2_700).contains(&played.as_millis()), "the video does not play for 2.5 s after {line}");
+        let sound = sounds(&line, sound, Duration::from_millis(2_200))?;
         lines.push(format!("{line}, {sound}"));
     }
     Ok(lines.join("; "))
