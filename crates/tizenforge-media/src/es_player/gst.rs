@@ -106,9 +106,16 @@ impl Element {
         if element.is_null() { Err(message(ErrorKind::NotSupported, format!("GStreamer has no {name}"))) } else { Ok(Element(element)) }
     }
 
+    /// Owns a new element. Its first reference is floating, so the bin that takes the element would also take it.
+    fn sink(self) -> Result<Element> {
+        // SAFETY: the element is live, and no other code owns its floating reference.
+        let _ = unsafe { gobject::g_object_ref_sink(self.0.cast()) }?;
+        Ok(self)
+    }
+
     pub fn pipeline() -> Result<Element> {
         // SAFETY: the function accepts a missing name.
-        Element::new(unsafe { sys::gst_pipeline_new(std::ptr::null()) }?.value, "pipeline")
+        Element::new(unsafe { sys::gst_pipeline_new(std::ptr::null()) }?.value, "pipeline")?.sink()
     }
 
     /// Makes a bin from a text in the form of `gst-launch-1.0`.
@@ -122,7 +129,7 @@ impl Element {
         };
         let bin = (!bin.is_null()).then(|| Element(bin.cast()));
         match (bin, error) {
-            (Some(bin), None) => Ok(bin),
+            (Some(bin), None) => bin.sink(),
             (_, error) => {
                 let reason = error.map(|(_, text)| text).unwrap_or_default();
                 Err(message(ErrorKind::NotSupported, format!("GStreamer does not make \"{description}\": {reason}")))
@@ -138,9 +145,8 @@ impl Element {
     }
 
     pub fn add(&self, child: &Element) -> Result<()> {
-        // The bin takes the floating reference of a new element, so the clone keeps the reference of `child`.
-        // SAFETY: both elements are live.
-        let added = unsafe { sys::gst_bin_add(self.0.cast(), child.clone().0) }?;
+        // SAFETY: both elements are live, and the bin takes its own reference.
+        let added = unsafe { sys::gst_bin_add(self.0.cast(), child.0) }?;
         if added.value == 0 { Err(message(ErrorKind::InvalidOperation, "GStreamer refuses an element")) } else { Ok(()) }
     }
 
@@ -415,5 +421,26 @@ impl Buffer {
             return Err(message(ErrorKind::InvalidParameter, "GStreamer does not make the handle of a packet"));
         }
         self.attach(c"GstTzHandleData", structure.cast(), free_structure)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `tests/firmware/run` runs this with the GStreamer of a TV.
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn firmware_keeps_an_element_after_its_pipeline() {
+        init().unwrap();
+        // SAFETY: each element of the test is live.
+        let references = |element: &Element| unsafe { (*element.0.cast::<gobject::GObject>()).ref_count };
+        let pipeline = Element::pipeline().unwrap();
+        let bin = Element::parse("appsrc name=source ! capsfilter").unwrap();
+        assert_eq!((references(&pipeline), references(&bin)), (1, 1));
+        pipeline.add(&bin).unwrap();
+        assert_eq!(references(&bin), 2);
+        drop(pipeline);
+        assert_eq!(references(&bin), 1);
     }
 }
