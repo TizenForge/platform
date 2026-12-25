@@ -1,9 +1,9 @@
 use crate::{Check, Error, Outcome, Skip, Suite};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -229,20 +229,25 @@ struct Heard {
 /// `None` for the sound if the TV does not have it.
 fn heard<T>(suite: &Suite, run: impl FnOnce() -> Result<T, Error>) -> Result<(T, Option<Heard>), Error> {
     const WINDOW: usize = 480;
-    let file = suite.app.directory_info().data.join("heard.raw");
-    let _ = std::fs::remove_file(&file);
-    let recorder = Command::new("/usr/bin/arecord").args("-q -D hw:0,5 -f S16_LE -c 2 -r 48000 -t raw".split(' ')).arg(&file).spawn();
+    // A file on the flash memory can block the recorder, which then loses sound.
+    let recorder =
+        Command::new("/usr/bin/arecord").args("-q -D hw:0,5 -f S16_LE -c 2 -r 48000 -t raw".split(' ')).stdout(Stdio::piped()).spawn();
+    let Ok(mut recorder) = recorder else { return Ok((run()?, None)) };
+    let mut output = recorder.stdout.take().ok_or("the recorder has no output")?;
+    let recorded = output.read_exact(&mut [0; 4]).is_ok();
+    let reader = thread::spawn(move || {
+        let mut data = Vec::new();
+        output.read_to_end(&mut data).map(|_| data)
+    });
     let result = run();
     // The last samples of the player are still on their way to the output.
     suite.pause(Duration::from_millis(400))?;
-    let Ok(mut recorder) = recorder else { return Ok((result?, None)) };
-    if recorder.try_wait()?.is_some() {
-        return Ok((result?, None));
-    }
     recorder.kill()?;
     recorder.wait()?;
-    let data = std::fs::read(&file)?;
-    std::fs::remove_file(&file)?;
+    let data = reader.join().map_err(|_| "the reader of the recorder failed")??;
+    if !recorded {
+        return Ok((result?, None));
+    }
     let left: Vec<i16> = data.as_chunks::<4>().0.iter().map(|frame| i16::from_le_bytes([frame[0], frame[1]])).collect();
     let loud: Vec<&[i16; WINDOW]> =
         left.as_chunks::<WINDOW>().0.iter().filter(|window| window.iter().any(|sample| sample.unsigned_abs() > 100)).collect();
@@ -1150,7 +1155,7 @@ fn serve(folder: PathBuf) -> Result<(u16, HeaderLines), Error> {
     let port = listener.local_addr()?.port();
     let seen = Arc::new(Mutex::new(Vec::new()));
     let lines = seen.clone();
-    std::thread::spawn(move || {
+    thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let (folder, lines) = (folder.clone(), lines.clone());
             std::thread::spawn(move || -> std::io::Result<()> {
