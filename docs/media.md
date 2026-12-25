@@ -7,7 +7,7 @@ This page records how the S90C with Tizen 7 plays media, and what an app can and
 The TV selects the HDR mode from the stream. No call of an app selects it. `AvOutput::hdr_type` tells the mode, and `AvOutput::watch` gives `SystemEvent::HdrModeChanged`.
 
 - An HEVC stream has the colors, the mastering display and the HDR10+ message in its packets. The app gives the packets to `EsPlayer::submit_packet` without a change.
-- A VP9 stream has only its matrix. The transfer, the primaries and the mastering display are in the Matroska or WebM container. The app gives them with `EsPlayer::submit_video_packet`. The library writes them as text into the caps of its GStreamer source, as `matroska_color_info`, and they stay there until the next call.
+- A VP9 stream has only its matrix. The transfer, the primaries and the mastering display are in the Matroska or WebM container. The app gives them with `EsPlayer::submit_video_packet`. The player writes them as text into the caps of its GStreamer source, as `matroska_color_info`, and they stay there until the next call.
 - `AvOutput::color_space` gives the color space of the picture settings. With `Auto` the TV selects it from the video.
 
 ## Refresh rate
@@ -22,16 +22,7 @@ The TV matches the rate of the display output to the video, and no call of an ap
 
 ## Two videos at the same time
 
-The TV has a main decoder and a sub decoder, and a main scaler and a sub scaler. `esplusplayer_set_alternative_video_resource` takes one of these numbers:
-
-| Number | Decoder | Scaler |
-|---|---|---|
-| 0 | main | main |
-| 1 | sub | sub |
-| 2 | sub | main |
-| 3 | main | sub |
-
-`EsPlayer::use_sub_decoder` uses the number 1.
+The TV has a main decoder and a sub decoder, and a main scaler and a sub scaler. `EsPlayer::use_sub_decoder` asks the resource manager for a sub decoder and gives the video to the sub scaler with the property `device-scaler` of `directvideosink`.
 
 ### A video over an HDMI input
 

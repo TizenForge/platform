@@ -10,7 +10,7 @@ The headers have these licences, from their comments and the License tag of
 their RPM packages:
 
 - Apache-2.0: the Tizen C API (capi-*, appfw, aul, bundle, vconf, notification,
-  message-port, stt, tts, esplusplayer, the others of Samsung).
+  message-port, stt, tts, the others of Samsung).
   LICENSE-APACHE has the text.
 - LGPL-2.1-or-later: glib, gio, eina, elementary, efl and pulseaudio.
 - LGPL-2.1 or BSD-2-Clause: chromium-efl (EWebKit.h).

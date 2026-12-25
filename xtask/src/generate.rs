@@ -1,6 +1,6 @@
 use crate::config::{Config, Library, Lock};
-use crate::fetch::include_dir;
 use crate::fetch::sha256;
+use crate::fetch::{LIBRARY_INCLUDES, include_dir};
 use anyhow::{Context, Result, anyhow, bail};
 use quote::ToTokens;
 use sha2::{Digest, Sha256};
@@ -73,7 +73,7 @@ fn base(config: &Config, version: &str, library: &Library) -> Result<bindgen::Bu
         .clang_arg(format!("--target={TARGET}"))
         .clang_arg("-nostdinc")
         .clang_arg(format!("-isystem{}/include", resource_dir()?));
-    for dir in include_dirs(&usr).into_iter().chain(include_dirs(&root.join("usr/lib/glib-2.0/include"))) {
+    for dir in include_dirs(&usr).into_iter().chain(LIBRARY_INCLUDES.iter().flat_map(|dir| include_dirs(&root.join(dir)))) {
         builder = builder.clang_arg(format!("-isystem{dir}"));
     }
     for dir in &library.include {

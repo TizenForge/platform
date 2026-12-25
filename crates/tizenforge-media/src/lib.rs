@@ -8,7 +8,6 @@ mod es_player;
 mod media_session;
 mod metadata_extractor;
 mod output_rate;
-mod packet_player;
 mod player;
 mod sound;
 mod sound_pool;
@@ -20,15 +19,14 @@ pub use audio_decoder::{AudioDecoder, AudioDecoderCodec, DecodedAudio};
 pub use audio_playback::{AudioChannel, AudioPlayback, AudioPlaybackState, AudioSampleType};
 pub use decoders::{VideoDecoderCodec, video_decoder_codecs};
 pub use es_player::{
-    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, CatchUpSpeed, EsPlayer, EsPlayerEvent, EsPlayerId, EsStream, Latency,
-    LowLatency, MasteringDisplay, SecurePacket, Submit, SubmitSecure, VideoCodec, VideoColor, VideoStreamInfo,
+    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayer, EsPlayerEvent, EsPlayerId, EsStream, LowLatency, MasteringDisplay,
+    SecurePacket, Submit, SubmitSecure, VideoCodec, VideoColor, VideoStreamInfo,
 };
 pub use media_session::{
     MediaController, MediaControllerEvent, MediaSession, SessionAction, SessionCommand, SessionCommandKind, SessionContent,
     SessionMetadata, SessionReply, SessionState,
 };
 pub use metadata_extractor::{ExtractedData, MetadataExtractor, MetadataKey};
-pub use packet_player::PacketPlayer;
 pub use player::{AdaptiveVariant, Player, PlayerDisplayMode, PlayerId, PlayerState, TrackKind};
 pub use sound::{
     AudioDevice, AudioDeviceIoDirection, AudioDeviceType, AudioFocusChange, AudioManager, AudioStreamFocusChangedReason,

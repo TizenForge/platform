@@ -27,7 +27,6 @@ mod home;
 mod image;
 mod keys;
 mod media;
-mod packet_player;
 mod parts;
 mod picture;
 mod speech;
@@ -155,7 +154,6 @@ const CHECKS: &[&[Check]] = &[
     media::PLAYER_CHECKS,
     esplayer::CHECKS,
     streams::CHECKS,
-    packet_player::CHECKS,
     hdmi::CHECKS,
     system::INPUT_CHECKS,
     web::CHECKS,
@@ -278,8 +276,8 @@ fn main(app: &Application) -> Result<(), Error> {
     });
     let resource = ui.window().with_tv_window(|tv| tv.resource_id()).ok_or(message("no TV window"))??;
     let only = std::fs::read_to_string(app.directory_info().data.join("only")).ok();
-    let runs = |group: &str| only.as_ref().is_none_or(|only| only.lines().any(|line| line == group));
-    let checks: Vec<Check> = CHECKS.iter().flat_map(|group| group.iter().copied()).filter(|(group, ..)| runs(group)).collect();
+    let runs = |group: &str, name: &str| only.as_ref().is_none_or(|only| only.lines().any(|line| line == group || line == name));
+    let checks: Vec<Check> = CHECKS.iter().flat_map(|group| group.iter().copied()).filter(|(group, name, _)| runs(group, name)).collect();
     let rows = Rc::new(VecModel::from(
         checks
             .iter()

@@ -1,11 +1,10 @@
-use crate::{Check, Outcome, Suite};
+use crate::{Check, Outcome};
 use std::thread::sleep;
 use std::time::Duration;
-use tizenforge_media::{EsPlayer, LowLatency};
 use tizenforge_system::{AvOutput, PictureMode};
 
 pub(crate) const CHECKS: &[Check] =
-    &[("Picture", "AvOutput, picture modes", |_| picture_modes()), ("Picture", "EsPlayer, picture options", player_options)];
+    &[("Picture", "AvOutput, picture modes", |_| picture_modes())];
 
 // avocd applies a new picture mode in about 60 ms.
 const SETTLE: Duration = Duration::from_secs(1);
@@ -41,14 +40,4 @@ fn picture_modes() -> Outcome {
     sleep(SETTLE);
     lines.push(mode("home shown"));
     Ok(lines.join(", "))
-}
-
-fn player_options(suite: &Suite) -> Outcome {
-    let player = EsPlayer::new(&suite.app)?;
-    Ok(format!(
-        "filmmaker mode {:?}, low latency video and game {:?}, low latency without video quality {:?}",
-        player.set_filmmaker_mode(),
-        player.set_low_latency_mode(LowLatency::VIDEO | LowLatency::GAME),
-        player.set_low_latency_mode(LowLatency::DISABLE_VIDEO_QUALITY)
-    ))
 }

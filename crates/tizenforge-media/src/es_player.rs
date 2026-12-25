@@ -1,486 +1,225 @@
-use super::PlayerDisplayMode;
-use crate::MediaEvent;
-use crate::{Result, call_error, cstring};
-use std::cell::Cell;
-use std::ffi::{CString, c_int, c_uint, c_void};
-use std::sync::Arc;
+mod dsp;
+mod elements;
+mod gst;
+mod lease;
+mod types;
+
+use crate::PlayerDisplayMode;
+use crate::{ErrorKind, MediaEvent, Result, message};
+use dsp::{DspExit, DspMode};
+use elements::{Elements, Limits, Multichannel, VideoOptions};
+use gst::{Buffer, Element};
+use lease::DecoderLease;
+use std::cell::RefCell;
+use std::ffi::{c_int, c_uint, c_void};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
-use tizenforge_app::support::Code;
 use tizenforge_app::support::Listeners;
 use tizenforge_app::{Application, EventSink};
-use tizenforge_sys::drmdecrypt::{self, drm_secure_handle};
-use tizenforge_sys::esplusplayer as sys;
-use tizenforge_sys::esplusplayer::{
-    esplusplayer_adaptive_info_type, esplusplayer_app_info, esplusplayer_audio_mime_type, esplusplayer_audio_stream_info,
-    esplusplayer_buffer_option, esplusplayer_buffer_status, esplusplayer_catch_up_speed, esplusplayer_display_mode,
-    esplusplayer_display_type, esplusplayer_error_type, esplusplayer_es_packet, esplusplayer_handle, esplusplayer_latency_status,
-    esplusplayer_low_latency_mode, esplusplayer_matroska_color, esplusplayer_matroska_mastering_metadata, esplusplayer_state,
-    esplusplayer_stream_type, esplusplayer_submit_data_type, esplusplayer_submit_status, esplusplayer_video_mime_type,
-    esplusplayer_video_stream_info,
+use tizenforge_sys::gstreamer::{GstBus, GstBusSyncReply, GstElement, GstMessage, GstMessageType, GstState, gst_mini_object_unref};
+pub use types::{
+    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayerEvent, EsPlayerId, EsStream, LowLatency, MasteringDisplay,
+    SecurePacket, Submit, SubmitSecure, VideoCodec, VideoColor, VideoStreamInfo,
 };
 
-// The sizes that the get_size_of_esplusplayer_* functions of the S90C library give.
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(
-    size_of::<esplusplayer_es_packet>() == 48
-        && size_of::<esplusplayer_audio_stream_info>() == 24
-        && size_of::<esplusplayer_video_stream_info>() == 36
-        && size_of::<esplusplayer_app_info>() == 12
-        && size_of::<esplusplayer_matroska_color>() == 144
-);
+type Listener = Arc<dyn Fn(EsPlayerEvent) + Send + Sync>;
 
-/// One of the two elementary streams of an [`EsPlayer`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum EsStream {
-    Audio = 0,
-    Video = 1,
-}
-
-impl EsStream {
-    fn from_raw(raw: esplusplayer_stream_type) -> Option<EsStream> {
-        match raw {
-            esplusplayer_stream_type::ESPLUSPLAYER_STREAM_TYPE_AUDIO => Some(EsStream::Audio),
-            esplusplayer_stream_type::ESPLUSPLAYER_STREAM_TYPE_VIDEO => Some(EsStream::Video),
-            _ => None,
-        }
-    }
-
-    fn raw(self) -> esplusplayer_stream_type {
-        esplusplayer_stream_type(self as c_uint)
-    }
-}
-
-/// The video formats of `libesplusplayer`. H.264 and HEVC packets are Annex B with start codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum VideoCodec {
-    H264 = 2,
-    Hevc = 3,
-    Mpeg2 = 5,
-    Mpeg4 = 6,
-    Vp8 = 7,
-    Vp9 = 8,
-    Av1 = 10,
-}
-
-/// The audio formats of `libesplusplayer`. AAC packets have an ADTS header. The samples of `Pcm` formats are little-endian
-/// and interleaved.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AudioCodec {
-    Aac = 1,
-    Mp2 = 2,
-    Mp3 = 3,
-    Ac3 = 4,
-    Eac3 = 5,
-    Vorbis = 6,
-    Opus = 7,
-    PcmS16 = 8,
-    PcmS24 = 12,
-    PcmS32 = 16,
-    Ac4 = 21,
-    MpegH = 22,
-    /// The player library of Tizen 7 does not have this codec, and the player does not prepare. Decode the sound to PCM
-    /// with [`AudioDecoder`](super::AudioDecoder).
-    Flac = 23,
-}
-
-#[derive(Debug, Clone)]
-pub struct VideoStreamInfo<'a> {
-    pub codec: VideoCodec,
-    /// The configuration of the decoder, for example the SPS and the PPS of H.264 in Annex B. It can be empty.
-    pub codec_data: &'a [u8],
-    pub width: u32,
-    pub height: u32,
-    /// The largest size of the stream, for adaptive streams that change the size.
-    pub max_width: u32,
-    pub max_height: u32,
-    /// The frame rate as a fraction, for example 30000 / 1001.
-    pub framerate: (u32, u32),
-}
-
-/// The colors of a VP9 or AV1 video, from its Matroska or WebM container. An HEVC stream has them in its packets. The
-/// codes of the matrix, the transfer and the primaries are those of ITU-T H.273.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct VideoColor {
-    /// 9 is BT.2020.
-    pub matrix: u8,
-    /// 16 is PQ, for HDR10 and HDR10+. 18 is HLG.
-    pub transfer: u8,
-    /// 9 is BT.2020.
-    pub primaries: u8,
-    pub full_range: bool,
-    pub bits: u8,
-    /// The light of the brightest pixel in cd/m², or 0.
-    pub max_content_light: u32,
-    /// The mean light of the brightest frame in cd/m², or 0.
-    pub max_frame_light: u32,
-    pub mastering: Option<MasteringDisplay>,
-}
-
-/// The display of the studio that made the video.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct MasteringDisplay {
-    /// The chromaticity x and y of red, green and blue.
-    pub primaries: [(f64, f64); 3],
-    pub white: (f64, f64),
-    /// In cd/m².
-    pub max_luminance: f64,
-    /// In cd/m².
-    pub min_luminance: f64,
-}
-
-impl VideoColor {
-    fn raw(&self, hdr10_plus: bool) -> esplusplayer_matroska_color {
-        let mastering = self.mastering.unwrap_or(MasteringDisplay {
-            primaries: [(0.0, 0.0); 3],
-            white: (0.0, 0.0),
-            max_luminance: 0.0,
-            min_luminance: 0.0,
-        });
-        let [red, green, blue] = mastering.primaries;
-        esplusplayer_matroska_color {
-            matrix_coefficients: self.matrix.into(),
-            bits_per_channel: self.bits.into(),
-            chroma_subsampling_horizontal: 1,
-            chroma_subsampling_vertical: 1,
-            cb_subsampling_horizontal: 0,
-            cb_subsampling_vertical: 0,
-            chroma_siting_horizontal: 0,
-            chroma_siting_vertical: 0,
-            range: if self.full_range { 2 } else { 1 },
-            transfer_characteristics: self.transfer.into(),
-            primaries: self.primaries.into(),
-            max_cll: self.max_content_light,
-            max_fall: self.max_frame_light,
-            metadata: esplusplayer_matroska_mastering_metadata {
-                primary_r_chromaticity_x: red.0,
-                primary_r_chromaticity_y: red.1,
-                primary_g_chromaticity_x: green.0,
-                primary_g_chromaticity_y: green.1,
-                primary_b_chromaticity_x: blue.0,
-                primary_b_chromaticity_y: blue.1,
-                white_point_chromaticity_x: mastering.white.0,
-                white_point_chromaticity_y: mastering.white.1,
-                luminance_max: mastering.max_luminance,
-                luminance_min: mastering.min_luminance,
-            },
-            isHDR10p: hdr10_plus.into(),
-        }
-    }
-}
-
-#[derive(Debug, Clone)]
-pub struct AudioStreamInfo<'a> {
-    pub codec: AudioCodec,
-    pub codec_data: &'a [u8],
-    pub bitrate: u32,
-    pub channels: u32,
-    pub sample_rate: u32,
-}
-
-/// The low-latency options of an [`EsPlayer`]. Combine them with `|`. The documentation of each option describes what the
-/// player library of the S90C with Tizen 7 does.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct LowLatency(u32);
-
-impl LowLatency {
-    /// Sets the audio decoder to its low-latency mode and the delay of the audio output to 0.
-    pub const AUDIO: LowLatency = LowLatency(0x1);
-    /// Sets the video decoder to its low-latency mode. The stream must have only I and P frames.
-    pub const VIDEO: LowLatency = LowLatency(0x10);
-    /// `VIDEO` that shows the previous frame in place of a damaged frame, for example after the loss of a packet. It
-    /// works only for H.264 up to 1920x1080.
-    pub const DISTORTION_CONCEALMENT: LowLatency = LowLatency(0x30);
-    /// Shows each frame and plays each sound when it arrives, without a clock. The audio and the video can drift apart.
-    /// With `GAME` the player gives `Prepared` without `ReadyToPrepare`, and the app submits packets after `Prepared`.
-    pub const DISABLE_SYNC: LowLatency = LowLatency(0x100);
-    /// Ends the preparation without a wait for the first packets.
-    pub const DISABLE_PREROLL: LowLatency = LowLatency(0x200);
-    /// Turns off the picture processing. Samsung replaced it with `GAME` in Tizen 6.5. Do not combine it with `GAME`.
-    pub const DISABLE_VIDEO_QUALITY: LowLatency = LowLatency(0x1000);
-    /// The mode for cloud gaming, with `AUDIO` and `VIDEO`. It sets the decoder and the picture processing for games.
-    pub const GAME: LowLatency = LowLatency(0x2011);
-    /// `GAME` for a stream whose resolution does not change.
-    pub const GAME_FIXED_RESOLUTION: LowLatency = LowLatency(0x6011);
-
-    pub fn bits(self) -> u32 {
-        self.0
-    }
-
-    pub fn contains(self, other: LowLatency) -> bool {
-        self.0 & other.0 == other.0
-    }
-}
-
-impl std::ops::BitOr for LowLatency {
-    type Output = LowLatency;
-
-    fn bitor(self, other: LowLatency) -> LowLatency {
-        LowLatency(self.0 | other.0)
-    }
-}
-
-/// The answer of the player to a packet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Submit {
-    Accepted,
-    /// The buffer of the stream is full. Give the same packet again later.
-    Full,
-}
-
-/// A packet that the TV decrypted into the memory of the TrustZone. No app can read the data. The drop frees the memory
-/// of a packet that no player took.
-#[derive(Debug, PartialEq, Eq)]
-pub struct SecurePacket {
-    handle: u32,
-    size: u32,
-}
-
-impl SecurePacket {
-    /// The numbers come from the process that decrypted the packet. Each handle must have only one `SecurePacket`.
-    pub fn from_raw(handle: u32, size: u32) -> SecurePacket {
-        SecurePacket { handle, size }
-    }
-
-    /// The handle in the TrustZone.
-    pub(crate) fn handle(&self) -> u32 {
-        self.handle
-    }
-
-    /// The number of bytes of the packet.
-    pub fn size(&self) -> u32 {
-        self.size
-    }
-}
-
-impl Drop for SecurePacket {
-    fn drop(&mut self) {
-        let mut raw = drm_secure_handle { handle: self.handle, size: self.size, secure: 0 };
-        // SAFETY: the function only reads the live local value, and no player owns the handle.
-        match unsafe { drmdecrypt::release_handle(&mut raw) } {
-            Ok(returned) if returned.value == 0 => {}
-            Ok(returned) => log::warn!("esplayer: release of a secure packet gives {}", returned.value),
-            Err(e) => log::warn!("esplayer: {e}"),
-        }
-    }
-}
-
-/// The answer of the player to a [`SecurePacket`].
-#[derive(Debug, PartialEq, Eq)]
-pub enum SubmitSecure {
-    Accepted,
-    /// The buffer of the stream is full. Give the same packet again later, or drop it.
-    Full(SecurePacket),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BufferStatus {
-    Underrun,
-    Overrun,
-}
-
-/// A limit of the packet buffer that an [`EsPlayer`] keeps for each stream.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BufferLimit {
-    /// The player answers `Submit::Full` when the packets in the buffer last this long.
-    Time(Duration),
-    /// The player answers `Submit::Full` when the buffer has this number of bytes.
-    Bytes(u64),
-    /// The player gives `BufferStatus::Underrun` below this percentage of the time limit.
-    UnderrunTime(u8),
-    /// The player gives `BufferStatus::Underrun` below this percentage of the byte limit.
-    UnderrunBytes(u8),
-}
-
-impl BufferLimit {
-    fn raw(self, stream: EsStream) -> (esplusplayer_buffer_option, u64) {
-        let (option, size) = match self {
-            BufferLimit::Time(time) => (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_AUDIO_MAX_TIME_SIZE, milliseconds(time)),
-            BufferLimit::Bytes(bytes) => (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_AUDIO_MAX_BYTE_SIZE, bytes),
-            BufferLimit::UnderrunTime(percent) => {
-                (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_AUDIO_MIN_TIME_THRESHOLD, percent.min(100).into())
-            }
-            BufferLimit::UnderrunBytes(percent) => {
-                (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_AUDIO_MIN_BYTE_THRESHOLD, percent.min(100).into())
-            }
-        };
-        // The option of the video follows the option of the audio.
-        (esplusplayer_buffer_option(option.0 + stream as c_uint), size)
-    }
-}
-
-/// How fast an [`EsPlayer`] with low-latency options drops frames to get back to the live edge.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CatchUpSpeed {
-    Off = 0,
-    Slow = 1,
-    Medium = 2,
-    Fast = 3,
-}
-
-/// How many frames wait in an [`EsPlayer`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Latency {
-    Low,
-    Medium,
-    High,
-}
-
-/// An event of an [`EsPlayer`], in `MediaEvent::EsPlayer`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EsPlayerEvent {
-    /// The player takes packets of the stream. Give packets until `Prepared`. With `GAME` and `DISABLE_SYNC` the
-    /// player does not give this event, and it takes packets after `Prepared`.
-    ReadyToPrepare(EsStream),
-    /// The end of `prepare_async`. After a success, call `start`.
-    Prepared {
-        success: bool,
-    },
-    BufferStatus {
-        stream: EsStream,
-        status: BufferStatus,
-    },
-    /// After a `seek`, the player takes the packets of the stream from `position`.
-    ReadyToSeek {
-        stream: EsStream,
-        position: Duration,
-    },
-    SeekDone,
-    /// The player played both streams to their end of stream packets. It also comes too early, without an error, if the
-    /// sound DSP of the TV restarts. Compare the position with the time of the last packet.
-    EndOfStream,
-    Error(i32),
-}
-
-/// The number of an `EsPlayer`. Its events have the same number.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct EsPlayerId(pub(crate) usize);
-
-pub(crate) type Listener = Arc<dyn Fn(EsPlayerEvent) + Send + Sync>;
-
-#[derive(Clone)]
-pub(crate) enum Sink {
+enum Sink {
     Queue(EventSink),
     Listener(Listener),
 }
 
-pub(crate) static PLAYERS: Listeners<Sink> = Listeners::new();
-
-pub(crate) fn push(key: *mut c_void, event: EsPlayerEvent) {
-    // The listener runs outside the lock, so that it can call into other players.
-    match PLAYERS.with(key, |sink| sink.clone()) {
-        Some(Sink::Queue(shared)) => shared.push(MediaEvent::EsPlayer { player: EsPlayerId(key as usize), event }),
-        Some(Sink::Listener(listener)) => listener(event),
-        None => {}
-    }
+/// The part of a player that the callbacks use. They run on threads of GStreamer and of the resource manager.
+struct Shared {
+    sink: Sink,
+    pipeline: Mutex<Option<Element>>,
+    prepared: AtomicBool,
+    seeking: AtomicBool,
+    /// True for a stream that must report the position of a seek.
+    asks: [AtomicBool; 2],
 }
 
-unsafe extern "C" fn failed(code: esplusplayer_error_type, key: *mut c_void) {
-    push(key, EsPlayerEvent::Error(code.0));
+static PLAYERS: Listeners<Arc<Shared>> = Listeners::new();
+
+/// Gives the player of the user data. The callbacks run outside the lock of `PLAYERS`, so that a listener can call into
+/// other players.
+fn player(key: *mut c_void) -> Option<Arc<Shared>> {
+    PLAYERS.with(key, |shared| shared.clone())
 }
 
-unsafe extern "C" fn buffer_status(stream: esplusplayer_stream_type, status: esplusplayer_buffer_status, key: *mut c_void) {
-    let status = if status == esplusplayer_buffer_status::ESPLUSPLAYER_BUFFER_STATUS_UNDERRUN {
-        BufferStatus::Underrun
-    } else {
-        BufferStatus::Overrun
-    };
-    if let Some(stream) = EsStream::from_raw(stream) {
-        push(key, EsPlayerEvent::BufferStatus { stream, status });
-    }
-}
-
-unsafe extern "C" fn end_of_stream(key: *mut c_void) {
-    push(key, EsPlayerEvent::EndOfStream);
-}
-
-unsafe extern "C" fn ready_to_prepare(stream: esplusplayer_stream_type, key: *mut c_void) {
-    if let Some(stream) = EsStream::from_raw(stream) {
-        push(key, EsPlayerEvent::ReadyToPrepare(stream));
-    }
-}
-
-unsafe extern "C" fn prepared(success: bool, key: *mut c_void) {
-    push(key, EsPlayerEvent::Prepared { success });
-}
-
-unsafe extern "C" fn ready_to_seek(stream: esplusplayer_stream_type, ms: u64, key: *mut c_void) {
-    if let Some(stream) = EsStream::from_raw(stream) {
-        push(key, EsPlayerEvent::ReadyToSeek { stream, position: Duration::from_millis(ms) });
-    }
-}
-
-unsafe extern "C" fn seek_done(key: *mut c_void) {
-    push(key, EsPlayerEvent::SeekDone);
-}
-
-/// PCM with more than two channels changes the sound DSP of the TV to a PCM mode when the player prepares. The DSP leaves
-/// the mode only when a sink closes that wrote samples, and a sink writes its first samples after the start. In the PCM
-/// mode, the next AAC, AC-3 or E-AC-3 stream of any app does not prepare.
-#[derive(Default)]
-struct DspMode {
-    multichannel_pcm: Cell<bool>,
-    packets: Cell<bool>,
-    playing: Cell<bool>,
-    heard: Cell<Option<Instant>>,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-enum DspExit {
-    Free,
-    /// The samples that play now free the DSP after this time.
-    Wait(Duration),
-    Play,
-}
-
-impl DspMode {
-    /// On the S90C the sink wrote its first samples 4 to 14 ms after the start.
-    const FIRST_WRITE: Duration = Duration::from_millis(100);
-    const PREPARE_LIMIT: Duration = Duration::from_secs(1);
-
-    fn set_stream(&self, info: &AudioStreamInfo) {
-        let pcm = matches!(info.codec, AudioCodec::PcmS16 | AudioCodec::PcmS24 | AudioCodec::PcmS32);
-        self.multichannel_pcm.set(pcm && info.channels > 2);
-        self.packets.set(false);
-        self.heard.set(None);
-    }
-
-    fn set_playing(&self, playing: bool, now: Instant) {
-        self.playing.set(playing);
-        self.hear(now);
-    }
-
-    fn add_packet(&self, now: Instant) {
-        self.packets.set(true);
-        self.hear(now);
-    }
-
-    fn hear(&self, now: Instant) {
-        if self.playing.get() && self.packets.get() && self.heard.get().is_none() {
-            self.heard.set(Some(now));
+impl Shared {
+    fn push(&self, key: *mut c_void, event: EsPlayerEvent) {
+        match &self.sink {
+            Sink::Queue(queue) => queue.push(MediaEvent::EsPlayer { player: EsPlayerId(key as usize), event }),
+            Sink::Listener(listener) => listener(event),
         }
     }
 
-    fn exit(&self, now: Instant) -> DspExit {
-        if !self.multichannel_pcm.get() || !self.packets.get() {
-            return DspExit::Free;
+    fn pipeline(&self) -> MutexGuard<'_, Option<Element>> {
+        self.pipeline.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Changes the state of the pipeline, but not after `interrupt` stopped it.
+    fn set_state(&self, state: GstState) -> Result<bool> {
+        match &*self.pipeline() {
+            Some(pipeline) => pipeline.set_state(state),
+            None => Err(message(ErrorKind::InvalidOperation, "the player is stopped")),
         }
-        match self.heard.get() {
-            None => DspExit::Play,
-            Some(heard) => match Self::FIRST_WRITE.saturating_sub(now.duration_since(heard)) {
-                Duration::ZERO => DspExit::Free,
-                rest => DspExit::Wait(rest),
-            },
+    }
+
+    /// The pipeline shows its first picture, or it shows the picture of a seek.
+    fn arrive(&self, key: *mut c_void) {
+        if !self.prepared.swap(true, Ordering::SeqCst) {
+            self.push(key, EsPlayerEvent::Prepared { success: true });
+        }
+        if self.seeking.swap(false, Ordering::SeqCst) {
+            self.push(key, EsPlayerEvent::SeekDone);
         }
     }
 }
 
-/// The player of the TV for elementary streams, as `Tizen.TV.Multimedia.ESPlayer`. The app demuxes the media itself,
-/// for example an HLS or DASH stream, and gives the packets of the audio and the video stream. The TV decodes them in
-/// hardware and shows the video on its video plane under the UI, as with `Player`.
+/// Stops the player of `key` before the resource manager gives its decoder to another app.
+fn interrupt(key: *mut c_void) {
+    let Some(shared) = player(key) else { return };
+    if let Some(pipeline) = shared.pipeline().take()
+        && let Err(e) = pipeline.set_state(GstState::GST_STATE_NULL)
+    {
+        log::error!("es player: {e}");
+    }
+    shared.push(key, EsPlayerEvent::Interrupted);
+}
+
+unsafe extern "C" fn message_arrived(_: *mut GstBus, message: *mut GstMessage, key: *mut c_void) -> GstBusSyncReply {
+    // SAFETY: GStreamer gives a live message.
+    let kind = unsafe { (*message).type_ };
+    if let Some(shared) = player(key) {
+        match kind {
+            GstMessageType::GST_MESSAGE_EOS => shared.push(key, EsPlayerEvent::EndOfStream),
+            GstMessageType::GST_MESSAGE_ASYNC_DONE => shared.arrive(key),
+            GstMessageType::GST_MESSAGE_ERROR => {
+                // SAFETY: the message is live and has the type of an error.
+                let (code, text) = unsafe { gst::error_of(message) };
+                log::error!("es player: {text}");
+                shared.push(key, EsPlayerEvent::Error(code));
+            }
+            _ => {}
+        }
+    }
+    // SAFETY: a handler that drops a message also frees it.
+    let _ = unsafe { gst_mini_object_unref(message.cast()) };
+    GstBusSyncReply::GST_BUS_DROP
+}
+
+unsafe extern "C" fn seek_data<const STREAM: usize>(_: *mut GstElement, nanoseconds: u64, key: *mut c_void) -> c_int {
+    if let Some(shared) = player(key)
+        && shared.asks[STREAM].swap(false, Ordering::SeqCst)
+    {
+        shared.push(key, EsPlayerEvent::ReadyToSeek { stream: STREAMS[STREAM], position: Duration::from_nanos(nanoseconds) });
+    }
+    1
+}
+
+unsafe extern "C" fn need_data<const STREAM: usize>(_: *mut GstElement, _: c_uint, key: *mut c_void) {
+    if let Some(shared) = player(key) {
+        shared.push(key, EsPlayerEvent::BufferStatus { stream: STREAMS[STREAM], status: BufferStatus::Underrun });
+    }
+}
+
+unsafe extern "C" fn enough_data<const STREAM: usize>(_: *mut GstElement, key: *mut c_void) {
+    if let Some(shared) = player(key) {
+        shared.push(key, EsPlayerEvent::BufferStatus { stream: STREAMS[STREAM], status: BufferStatus::Overrun });
+    }
+}
+
+const STREAMS: [EsStream; 2] = [EsStream::Audio, EsStream::Video];
+
+/// A packet that waits for the start of the player.
+struct Packet {
+    buffer: Buffer,
+    secure: Option<SecurePacket>,
+    bytes: u64,
+}
+
+impl Packet {
+    fn give(self, source: &Element) -> Result<()> {
+        source.push(&self.buffer)?;
+        // The decoder frees the handle.
+        std::mem::forget(self.secure);
+        Ok(())
+    }
+}
+
+/// A stream in the pipeline.
+struct Stream {
+    bin: Element,
+    source: Element,
+    sink: Element,
+    caps: String,
+    color: Option<String>,
+    /// The packets that came before each stream had one. The player starts at the first of them.
+    waiting: Vec<Packet>,
+    ended: bool,
+    /// The stream joined a pipeline that already played, so its running time has an offset.
+    joined: bool,
+    _lease: Option<DecoderLease>,
+}
+
+impl Stream {
+    fn level(&self) -> Result<(u64, Duration)> {
+        if let (Some(first), Some(last)) = (self.waiting.first(), self.waiting.last()) {
+            let bytes = self.waiting.iter().map(|packet| packet.bytes).sum();
+            return Ok((bytes, last.buffer.end().saturating_sub(first.buffer.pts())));
+        }
+        Ok((self.source.number(c"current-level-bytes")?, Duration::from_nanos(self.source.number(c"current-level-time")?)))
+    }
+
+    fn ready(&self) -> bool {
+        self.ended || !self.waiting.is_empty()
+    }
+}
+
+struct Display {
+    surface: u32,
+    area: (i32, i32, i32, i32),
+    mode: PlayerDisplayMode,
+    /// The area of the video in the display, in place of the mode.
+    destination: Option<(i32, i32, i32, i32)>,
+    visible: bool,
+}
+
+struct State {
+    pipeline: Option<Element>,
+    streams: [Option<Stream>; 2],
+    video: Option<VideoStreamInfo>,
+    audio: Option<AudioStreamInfo>,
+    limits: [Limits; 2],
+    display: Display,
+    options: VideoOptions,
+    filmmaker: bool,
+    volume: u32,
+    rate: f64,
+    /// The sinks still have another rate than `rate`.
+    rate_due: bool,
+    /// The start position, the target of the last seek, or the last known position after it.
+    position: Duration,
+    /// Each stream had a packet, so the pipeline started.
+    fed: bool,
+    playing: bool,
+}
+
+/// A player for elementary streams. The app demuxes the media itself, for example an HLS or DASH stream, and gives the
+/// packets of the audio and the video stream. The TV decodes them in hardware and shows the video on its video plane under
+/// the UI, as with [`Player`](crate::Player).
+///
+/// The player connects the GStreamer elements of the TV in the process of the app: a source, a decoder and a sink for each
+/// stream. `libesplusplayer`, the library of `Tizen.TV.Multimedia.ESPlayer`, connects the same elements. Its functions and
+/// its structures change between the Tizen versions, and the elements are the same from Tizen 4.0 to 10.0.
 ///
 /// The steps: `new`, `set_display`, the stream infos, then `prepare_async`. Each stream then gives
 /// `EsPlayerEvent::ReadyToPrepare`, and the app submits packets until `EsPlayerEvent::Prepared`. After `start` the app
-/// keeps the buffers filled, about 2 s ahead of `playing_time`. The times are in milliseconds.
+/// keeps the buffers filled, about 2 s ahead of `playing_time`. The first packets can have any time, and the player starts
+/// at the lowest of them.
 ///
 /// For a protected stream, call `set_secure_packets` and give the packets that the DRM service of the TV decrypted with
 /// `submit_secure_packet`.
@@ -488,14 +227,16 @@ impl DspMode {
 /// `stop` and `Drop` take up to 1.1 s longer for PCM with more than two channels that has packets but did not start. They
 /// play it for 100 ms without sound and picture, because the TV does not prepare the next compressed stream without it.
 pub struct EsPlayer {
-    handle: esplusplayer_handle,
+    application_id: String,
     key: usize,
+    shared: Arc<Shared>,
     dsp: DspMode,
-    _app_info: [CString; 3],
+    state: RefCell<State>,
 }
 
-// SAFETY: the library handle has no thread affinity, and the callbacks get only a key, not a pointer to the player.
-unsafe impl Send for EsPlayer {}
+fn no_stream() -> crate::Error {
+    message(ErrorKind::InvalidOperation, "the player does not have this stream")
+}
 
 impl EsPlayer {
     /// A player that sends its events to the event queue of `app`, as `MediaEvent::EsPlayer`.
@@ -503,46 +244,40 @@ impl EsPlayer {
         EsPlayer::open(app.application_id(), Sink::Queue(app.event_sink()))
     }
 
-    /// A player that calls `listener` with each event, on a thread of the player library. The listener must return
-    /// fast, and it must not drop this player.
+    /// A player that calls `listener` with each event, on the thread that makes the event. The listener must return fast,
+    /// and it must not call this player.
     pub fn with_listener(application_id: &str, listener: impl Fn(EsPlayerEvent) + Send + Sync + 'static) -> Result<EsPlayer> {
         EsPlayer::open(application_id, Sink::Listener(Arc::new(listener)))
     }
 
     fn open(application_id: &str, sink: Sink) -> Result<EsPlayer> {
-        let app_info = [cstring(application_id)?, cstring("1.0")?, cstring("native")?];
-        // SAFETY: the function takes no arguments, and the code checks the handle for NULL below.
-        let created = unsafe { sys::esplusplayer_create() }?;
-        let handle = created.value;
-        if handle.is_null() {
-            return Err(call_error(created.function, 0));
-        }
-        let key = PLAYERS.add(sink);
-        let player = EsPlayer { handle, key, dsp: DspMode::default(), _app_info: app_info };
-        let data = key as *mut c_void;
-        // SAFETY: the handle is live. The user data is a key, not a pointer, so a late callback after Drop finds no entry.
-        unsafe {
-            sys::esplusplayer_set_error_cb(handle, Some(failed), data)?.code()?;
-            sys::esplusplayer_set_buffer_status_cb(handle, Some(buffer_status), data)?.code()?;
-            sys::esplusplayer_set_eos_cb(handle, Some(end_of_stream), data)?.code()?;
-            sys::esplusplayer_set_ready_to_prepare_cb(handle, Some(ready_to_prepare), data)?.code()?;
-            sys::esplusplayer_set_prepare_async_done_cb(handle, Some(prepared), data)?.code()?;
-            sys::esplusplayer_set_ready_to_seek_cb(handle, Some(ready_to_seek), data)?.code()?;
-            sys::esplusplayer_set_seek_done_cb(handle, Some(seek_done), data)?.code()?;
-            sys::esplusplayer_open(handle)?.code()?;
-        }
-        // The library only reads the strings.
-        let info = esplusplayer_app_info {
-            id: player._app_info[0].as_ptr().cast_mut(),
-            version: player._app_info[1].as_ptr().cast_mut(),
-            type_: player._app_info[2].as_ptr().cast_mut(),
+        gst::init()?;
+        let shared = Arc::new(Shared {
+            sink,
+            pipeline: Mutex::new(None),
+            prepared: AtomicBool::new(false),
+            seeking: AtomicBool::new(false),
+            asks: Default::default(),
+        });
+        let limits = |bytes| Limits { bytes, time: Duration::MAX, underrun_bytes: 0, underrun_time: 0 };
+        let state = State {
+            pipeline: None,
+            streams: [None, None],
+            video: None,
+            audio: None,
+            limits: [limits(10 << 20), limits(70 << 20)],
+            display: Display { surface: 0, area: (0, 0, 0, 0), mode: PlayerDisplayMode::LetterBox, destination: None, visible: true },
+            options: VideoOptions::default(),
+            filmmaker: false,
+            volume: 100,
+            rate: 1.0,
+            rate_due: false,
+            position: Duration::ZERO,
+            fed: false,
+            playing: false,
         };
-        // Without the app ID the player and GStreamer log assertions, but they play.
-        // SAFETY: the info points to CStrings that the player keeps until Drop, and the library only reads them.
-        if let Err(e) = unsafe { sys::esplusplayer_set_app_info(handle, &info) }.map_err(crate::Error::from).and_then(Code::code) {
-            log::debug!("esplayer: {e}");
-        }
-        Ok(player)
+        let key = PLAYERS.add(shared.clone());
+        Ok(EsPlayer { application_id: application_id.to_owned(), key, shared, dsp: DspMode::default(), state: RefCell::new(state) })
     }
 
     /// The number in the events of this player.
@@ -550,157 +285,246 @@ impl EsPlayer {
         EsPlayerId(self.key)
     }
 
+    fn push(&self, event: EsPlayerEvent) {
+        self.shared.push(self.key as *mut c_void, event);
+    }
+
     /// Shows the video in an area of the window with `Window::resource_id`. The S90C puts an area with an origin other than
     /// (0, 0) at twice the offset. For such an area, give the full window here and call `set_display_destination`.
     pub fn set_display(&self, resource_id: u32, x: i32, y: i32, width: i32, height: i32) -> Result<()> {
-        let overlay = esplusplayer_display_type::ESPLUSPLAYER_DISPLAY_TYPE_OVERLAY;
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_surface_display(self.handle, overlay, resource_id, x, y, width, height) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        (state.display.surface, state.display.area) = (resource_id, (x, y, width, height));
+        state.show()
     }
 
     /// Hides or shows the video, for example while the app shows the video plane of another player.
     pub fn set_display_visible(&self, visible: bool) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_display_visible(self.handle, visible) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        state.display.visible = visible;
+        state.show()
     }
 
     pub fn set_display_mode(&self, mode: PlayerDisplayMode) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_display_mode(self.handle, esplusplayer_display_mode(mode as c_uint)) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        (state.display.mode, state.display.destination) = (mode, None);
+        state.show()
     }
 
     /// Shows the video in this area of the display of `set_display`, in place of a `PlayerDisplayMode`.
     pub fn set_display_destination(&self, x: i32, y: i32, width: i32, height: i32) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_display_mode(self.handle, esplusplayer_display_mode::ESPLUSPLAYER_DISPLAY_MODE_DST_ROI) }?.code()?;
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_display_roi(self.handle, x, y, width, height) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        state.display.destination = Some((x, y, width, height));
+        state.show()
     }
 
+    /// Sets the video stream. A stream that the player gets after `prepare_async` stays inactive until `activate`.
     pub fn set_video_stream_info(&self, info: &VideoStreamInfo) -> Result<()> {
-        let mut raw = esplusplayer_video_stream_info {
-            // The library only reads the codec data.
-            codec_data: info.codec_data.as_ptr().cast_mut().cast(),
-            codec_data_length: length(info.codec_data)?,
-            mime_type: esplusplayer_video_mime_type(info.codec as c_uint),
-            width: info.width,
-            height: info.height,
-            max_width: info.max_width,
-            max_height: info.max_height,
-            framerate_num: info.framerate.0,
-            framerate_den: info.framerate.1,
-        };
-        // SAFETY: self owns the live handle, and the codec data is borrowed for the call. The library copies it.
-        unsafe { sys::esplusplayer_set_video_stream_info(self.handle, &mut raw) }?.code()
-    }
-
-    /// Sets the audio stream. After `prepare_async` the player blocks in this call until the end of the
-    /// preparation. A stream that the player gets after the preparation stays inactive until `activate`.
-    pub fn set_audio_stream_info(&self, info: &AudioStreamInfo) -> Result<()> {
-        let mut raw = raw_audio_info(info)?;
-        // SAFETY: self owns the live handle, and the codec data is borrowed for the call. The library copies it.
-        unsafe { sys::esplusplayer_set_audio_stream_info(self.handle, &mut raw) }?.code()?;
-        self.dsp.set_stream(info);
+        self.state.borrow_mut().video = Some(info.clone());
         Ok(())
     }
 
-    /// Changes the audio codec of a started player without a stop. Only AAC, AC-3 and E-AC-3 can switch to each
-    /// other. For other codecs, call `deactivate`, `set_audio_stream_info` and `activate`.
-    pub fn switch_audio_stream(&self, info: &AudioStreamInfo) -> Result<()> {
-        let mut raw = raw_audio_info(info)?;
-        // SAFETY: self owns the live handle, and the codec data is borrowed for the call. The library copies it.
-        unsafe { sys::esplusplayer_switch_audio_stream_onthefly(self.handle, &mut raw) }?.code()
+    /// Sets the audio stream. A stream that the player gets after `prepare_async` stays inactive until `activate`.
+    pub fn set_audio_stream_info(&self, info: &AudioStreamInfo) -> Result<()> {
+        self.state.borrow_mut().audio = Some(info.clone());
+        Ok(())
     }
 
-    /// Starts a stream that the player got after the preparation, or that `deactivate` stopped.
+    /// Changes the audio codec of a prepared player without a stop. The packets that the player already has play to their
+    /// end if both codecs are compressed.
+    pub fn switch_audio_stream(&self, info: &AudioStreamInfo) -> Result<()> {
+        let state = &mut *self.state.borrow_mut();
+        let old = state.audio.replace(info.clone());
+        let compressed = |info: &AudioStreamInfo| info.codec.pcm_format().is_none();
+        match &mut state.streams[EsStream::Audio as usize] {
+            Some(stream) if compressed(info) && old.as_ref().is_some_and(compressed) => {
+                let limits = &state.limits[EsStream::Audio as usize];
+                stream.caps = elements::audio(info, limits, state.options.low_latency, Multichannel::Pcm).caps;
+                stream.source.set("caps", &stream.caps)
+            }
+            _ => {
+                state.remove(EsStream::Audio)?;
+                self.add(state, EsStream::Audio)
+            }
+        }
+    }
+
+    /// Starts a stream that the player got after the preparation, or that `deactivate` stopped. It plays from the position
+    /// of the player, and it drops earlier packets.
     pub fn activate(&self, stream: EsStream) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_activate(self.handle, stream.raw()) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        if state.pipeline.is_none() || state.streams[stream as usize].is_some() {
+            return Ok(());
+        }
+        self.add(state, stream)
     }
 
     /// Stops a stream and releases its decoder. The other stream continues.
     pub fn deactivate(&self, stream: EsStream) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_deactivate(self.handle, stream.raw()) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        state.remove(stream)?;
+        self.feed(state)
     }
 
     /// Uses the second video decoder of the TV, so that the video plays next to the video of another player, for example
     /// in a preview. Call it before `prepare_async`.
     pub fn use_sub_decoder(&self) -> Result<()> {
-        const SUB: c_uint = 1;
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_alternative_video_resource(self.handle, SUB) }?.code()
+        self.state.borrow_mut().options.sub_decoder = true;
+        Ok(())
+    }
+
+    /// Tells the TV that the video is a film. The TV then plays it in Filmmaker Mode if the user turned on Filmmaker Mode
+    /// Auto in the settings. Call it before `prepare_async`. The option has no effect before Tizen 5.5. The TV uses the
+    /// picture mode of the user only while the Home screen is not in front, see `system::AvOutput::set_home_shown`.
+    pub fn set_filmmaker_mode(&self) -> Result<()> {
+        self.state.borrow_mut().filmmaker = true;
+        Ok(())
     }
 
     /// Turns on low-latency options, before `prepare_async`. Each call adds to the options of the earlier calls.
     pub fn set_low_latency_mode(&self, mode: LowLatency) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_low_latency_mode(self.handle, esplusplayer_low_latency_mode(mode.0)) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        state.options.low_latency = state.options.low_latency | mode;
+        Ok(())
     }
 
-    /// Sets a limit of the packet buffer. Call it before `prepare_async`. For a stream that `deactivate` stopped, the new
-    /// limit applies from `activate`.
+    /// Sets a limit of the packet buffer. It applies to a stream from `prepare_async` or `activate`.
     pub fn set_buffer_limit(&self, stream: EsStream, limit: BufferLimit) -> Result<()> {
-        let (option, size) = limit.raw(stream);
-        // SAFETY: the player owns the live handle.
-        unsafe { sys::esplusplayer_set_buffer_size(self.handle, option, size) }?.code()
-    }
-
-    /// Lets the player take each packet without `Submit::Full`. Call it before `prepare_async`. The app must then limit
-    /// the memory of the packets itself.
-    pub fn set_unlimited_buffer(&self) -> Result<()> {
-        // SAFETY: the player owns the live handle.
-        unsafe { sys::esplusplayer_set_unlimited_max_buffer_mode(self.handle) }?.code()
-    }
-
-    /// Sets how fast the player gets back to the live edge. Call it after `set_low_latency_mode` with
-    /// `LowLatency::GAME | LowLatency::DISABLE_SYNC`. The player refuses it in each other mode.
-    pub fn set_catch_up_speed(&self, speed: CatchUpSpeed) -> Result<()> {
-        // SAFETY: the player owns the live handle.
-        unsafe { sys::esplusplayer_set_catch_up_speed(self.handle, esplusplayer_catch_up_speed(speed as c_uint)) }?.code()
-    }
-
-    /// The latency of a stream, after the preparation.
-    pub fn latency(&self, stream: EsStream) -> Result<Latency> {
-        let mut status = esplusplayer_latency_status::ESPLUSPLAYER_LATENCY_LOW;
-        match stream {
-            // SAFETY: the player owns the live handle, and the result is a live local value.
-            EsStream::Audio => unsafe { sys::esplusplayer_get_audio_latency_status(self.handle, &mut status) },
-            // SAFETY: the player owns the live handle, and the result is a live local value.
-            EsStream::Video => unsafe { sys::esplusplayer_get_video_latency_status(self.handle, &mut status) },
-        }?
-        .code()?;
-        Ok(match status {
-            esplusplayer_latency_status::ESPLUSPLAYER_LATENCY_LOW => Latency::Low,
-            esplusplayer_latency_status::ESPLUSPLAYER_LATENCY_MID => Latency::Medium,
-            _ => Latency::High,
-        })
-    }
-
-    /// Lets the TV switch to Filmmaker Mode for this video, if the user turned on Filmmaker Mode Auto in the
-    /// settings. Gives `false` if that setting is off. Call it before `prepare_async`. The TV uses the picture mode
-    /// of the user only while the Home screen is not in front, see `system::AvOutput::set_home_shown`.
-    pub fn set_filmmaker_mode(&self) -> Result<bool> {
-        // SAFETY: self owns the live handle.
-        let returned = unsafe { sys::esplusplayer_set_fmm_mode(self.handle) }?;
-        match esplusplayer_error_type(returned.value) {
-            esplusplayer_error_type::ESPLUSPLAYER_ERROR_TYPE_NONE => Ok(true),
-            // The library gives this code when Filmmaker Mode Auto is off.
-            esplusplayer_error_type::ESPLUSPLAYER_ERROR_TYPE_INVALID_OPERATION => Ok(false),
-            _ => Err(call_error(returned.function, returned.value)),
+        let limits = &mut self.state.borrow_mut().limits[stream as usize];
+        match limit {
+            BufferLimit::Time(time) => limits.time = time,
+            BufferLimit::Bytes(bytes) => limits.bytes = bytes,
+            BufferLimit::UnderrunTime(percent) => limits.underrun_time = percent.min(100),
+            BufferLimit::UnderrunBytes(percent) => limits.underrun_bytes = percent.min(100),
         }
+        Ok(())
     }
 
     /// Starts the preparation. The streams then give `ReadyToPrepare`, and the end gives `Prepared`.
-    /// `LowLatency::GAME | LowLatency::DISABLE_SYNC` gives only `Prepared`.
     pub fn prepare_async(&self) -> Result<()> {
-        // SAFETY: self owns the live handle. The callbacks use the key that stays registered until Drop.
-        unsafe { sys::esplusplayer_prepare_async(self.handle) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        if state.pipeline.is_some() {
+            return Err(message(ErrorKind::InvalidOperation, "the player is prepared"));
+        }
+        let pipeline = Element::pipeline()?;
+        pipeline.set_messages(Some(message_arrived), self.key)?;
+        *self.shared.pipeline() = Some(pipeline.clone());
+        state.pipeline = Some(pipeline);
+        let (audio, video) = (state.audio.is_some(), state.video.is_some());
+        for (stream, set) in [(EsStream::Audio, audio), (EsStream::Video, video)] {
+            if set && let Err(e) = self.add(state, stream) {
+                self.close(state);
+                return Err(e);
+            }
+        }
+        Ok(())
+    }
+
+    /// Adds a stream to the pipeline.
+    fn add(&self, state: &mut State, stream: EsStream) -> Result<()> {
+        let pipeline = state.pipeline.clone().ok_or_else(no_stream)?;
+        let mut new = match stream {
+            EsStream::Audio => self.open_audio(state),
+            EsStream::Video => self.open_video(state),
+        }?;
+        let callbacks = match stream {
+            EsStream::Audio => [seek_data::<0> as *const c_void, need_data::<0> as *const c_void, enough_data::<0> as *const c_void],
+            EsStream::Video => [seek_data::<1> as *const c_void, need_data::<1> as *const c_void, enough_data::<1> as *const c_void],
+        };
+        for (signal, callback) in [c"seek-data", c"need-data", c"enough-data"].into_iter().zip(callbacks) {
+            new.source.connect(signal, callback, self.key)?;
+        }
+        if state.fed {
+            // A sink that waits for its first packet stops the clock of a pipeline that plays.
+            new.sink.set("async", "false")?;
+        }
+        pipeline.add(&new.bin)?;
+        new.bin.set_state(GstState::GST_STATE_READY)?;
+        if state.fed {
+            let running = pipeline.running_time(state.playing)?;
+            new.source.set_offset(running)?;
+            new.source.start_at(state.rate, pipeline.position().unwrap_or(state.position))?;
+            new.bin.follow_parent()?;
+            new.joined = true;
+            if !state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
+                // The option has no effect until the next seek.
+                new.sink.set("async", "true")?;
+            }
+        }
+        state.streams[stream as usize] = Some(new);
+        match stream {
+            EsStream::Audio => state.apply_sound()?,
+            EsStream::Video => state.show()?,
+        }
+        self.push(EsPlayerEvent::ReadyToPrepare(stream));
+        Ok(())
+    }
+
+    fn open_audio(&self, state: &State) -> Result<Stream> {
+        let info = state.audio.as_ref().ok_or_else(no_stream)?;
+        let open = |multichannel| {
+            let elements = elements::audio(info, &state.limits[EsStream::Audio as usize], state.options.low_latency, multichannel);
+            Stream::new(elements, None)
+        };
+        let stream = match open(Multichannel::Pcm) {
+            Err(e) if info.channels > 2 && info.codec.pcm_format().is_some() => {
+                log::info!("es player: {} channels play in stereo: {e}", info.channels);
+                open(Multichannel::Stereo)
+            }
+            stream => stream,
+        }?;
+        self.dsp.set_stream(info);
+        Ok(stream)
+    }
+
+    fn open_video(&self, state: &State) -> Result<Stream> {
+        let info = state.video.as_ref().ok_or_else(no_stream)?;
+        let (lease, component) = DecoderLease::new(&self.application_id, self.key, info, state.options.sub_decoder)?;
+        let elements = elements::video(info, &state.limits[EsStream::Video as usize], state.options, &component, lease.device())?;
+        log::info!("es player: {:?} {}x{} on {component}", info.codec, info.width, info.height);
+        let stream = Stream::new(elements, Some(lease))?;
+        if state.filmmaker {
+            stream.sink.set("fmm-mode", "1")?;
+        }
+        Ok(stream)
+    }
+
+    /// Starts the pipeline when each stream has a packet.
+    fn feed(&self, state: &mut State) -> Result<()> {
+        if state.fed || state.streams.iter().all(Option::is_none) || !state.streams.iter().flatten().all(Stream::ready) {
+            return Ok(());
+        }
+        let first = state.streams.iter().flatten().filter_map(|stream| stream.waiting.first()).map(|packet| packet.buffer.pts()).min();
+        state.position = state.position.max(first.unwrap_or_default());
+        for stream in state.streams.iter().flatten() {
+            stream.source.start_at(state.rate, state.position)?;
+        }
+        let done = self.shared.set_state(GstState::GST_STATE_PAUSED)?;
+        state.fed = true;
+        for stream in state.streams.iter_mut().flatten() {
+            for packet in std::mem::take(&mut stream.waiting) {
+                packet.give(&stream.source)?;
+            }
+            if stream.ended {
+                stream.source.end()?;
+            }
+        }
+        if state.audio.is_some() {
+            self.dsp.add_packet(Instant::now());
+        }
+        if done {
+            self.shared.arrive(self.key as *mut c_void);
+        }
+        if state.playing { self.play(state) } else { Ok(()) }
     }
 
     /// Gives one packet, that is one frame of video or one or more frames of audio.
     pub fn submit_packet(&self, stream: EsStream, data: &[u8], pts: Duration, duration: Duration) -> Result<Submit> {
-        self.submit(stream, data, pts, duration, None, &[])
+        let state = &mut *self.state.borrow_mut();
+        if state.full(stream)? {
+            return Ok(Submit::Full);
+        }
+        let packet = Packet { buffer: Buffer::new(data, pts, duration)?, secure: None, bytes: data.len() as u64 };
+        self.submit(state, stream, packet)
     }
 
     /// Gives one frame of a VP9 or AV1 video with its colors, so that the TV selects the HDR mode. `hdr10_plus` is the
@@ -714,116 +538,122 @@ impl EsPlayer {
         color: &VideoColor,
         hdr10_plus: &[u8],
     ) -> Result<Submit> {
-        self.submit(EsStream::Video, data, pts, duration, Some(color.raw(!hdr10_plus.is_empty())), hdr10_plus)
-    }
-
-    fn submit(
-        &self,
-        stream: EsStream,
-        data: &[u8],
-        pts: Duration,
-        duration: Duration,
-        mut color: Option<esplusplayer_matroska_color>,
-        hdr10_plus: &[u8],
-    ) -> Result<Submit> {
-        let mut packet = esplusplayer_es_packet {
-            type_: stream.raw(),
-            // The library only reads the packet data.
-            buffer: data.as_ptr().cast_mut().cast(),
-            buffer_size: length(data)?,
-            pts: milliseconds(pts),
-            duration: milliseconds(duration),
-            matroska_color_info: color.as_mut().map_or(std::ptr::null_mut(), |color| color),
-            hdr10p_metadata_size: length(hdr10_plus)?,
-            hdr10p_metadata: if hdr10_plus.is_empty() { std::ptr::null_mut() } else { hdr10_plus.as_ptr().cast_mut().cast() },
-        };
-        // SAFETY: the packet, its colors and the borrowed data are valid during the call, and the library copies the data.
-        let returned = unsafe { sys::esplusplayer_submit_packet(self.handle, &mut packet) }?;
-        match returned.value {
-            esplusplayer_submit_status::ESPLUSPLAYER_SUBMIT_STATUS_SUCCESS => {
-                if stream == EsStream::Audio {
-                    self.dsp.add_packet(Instant::now());
-                }
-                Ok(Submit::Accepted)
-            }
-            esplusplayer_submit_status::ESPLUSPLAYER_SUBMIT_STATUS_FULL => Ok(Submit::Full),
-            status => Err(call_error(returned.function, status.0)),
+        let state = &mut *self.state.borrow_mut();
+        if state.full(EsStream::Video)? {
+            return Ok(Submit::Full);
         }
+        let entry = state.streams[EsStream::Video as usize].as_mut().ok_or_else(no_stream)?;
+        let color = color.caps(!hdr10_plus.is_empty());
+        if entry.color.as_ref() != Some(&color) {
+            let caps = format!("{},{color}", entry.caps);
+            entry.source.set("caps", &caps)?;
+            entry.sink.set("video-color-info", &caps)?;
+            entry.color = Some(color);
+        }
+        let buffer = Buffer::new(data, pts, duration)?;
+        if !hdr10_plus.is_empty() {
+            buffer.attach_hdr10_plus(hdr10_plus)?;
+        }
+        self.submit(state, EsStream::Video, Packet { buffer, secure: None, bytes: data.len() as u64 })
     }
 
-    /// Lets the player take packets with `submit_secure_packet`. Call it before `prepare_async`. The player then also
+    fn submit(&self, state: &mut State, stream: EsStream, packet: Packet) -> Result<Submit> {
+        let entry = state.streams[stream as usize].as_mut().ok_or_else(no_stream)?;
+        if state.fed {
+            packet.give(&entry.source)?;
+            if stream == EsStream::Audio {
+                self.dsp.add_packet(Instant::now());
+            }
+        } else {
+            entry.waiting.push(packet);
+            self.feed(state)?;
+        }
+        Ok(Submit::Accepted)
+    }
+
+    /// Lets the player take video packets with `submit_secure_packet`. Call it before `prepare_async`. The player then also
     /// takes clear packets with `submit_packet`.
     pub fn set_secure_packets(&self) -> Result<()> {
-        let kind = esplusplayer_submit_data_type::ESPLUSPLAYER_SUBMIT_DATA_TYPE_TRUSTZONE_DATA;
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_submit_data_type(self.handle, kind) }?.code()
+        self.state.borrow_mut().options.secure = true;
+        Ok(())
     }
 
     /// Gives one decrypted packet. An error frees the packet.
     pub fn submit_secure_packet(&self, stream: EsStream, secure: SecurePacket, pts: Duration, duration: Duration) -> Result<SubmitSecure> {
-        let mut packet = esplusplayer_es_packet {
-            type_: stream.raw(),
-            buffer: std::ptr::null_mut(),
-            buffer_size: secure.size,
-            pts: milliseconds(pts),
-            duration: milliseconds(duration),
-            matroska_color_info: std::ptr::null_mut(),
-            hdr10p_metadata_size: 0,
-            hdr10p_metadata: std::ptr::null_mut(),
-        };
-        // SAFETY: the packet is valid during the call, and the library checks the TrustZone handle.
-        let returned = unsafe { sys::esplusplayer_submit_trust_zone_packet(self.handle, &mut packet, secure.handle) }?;
-        match returned.value {
-            esplusplayer_submit_status::ESPLUSPLAYER_SUBMIT_STATUS_SUCCESS => {
-                // The player owns the handle only after a success.
-                std::mem::forget(secure);
-                Ok(SubmitSecure::Accepted)
-            }
-            esplusplayer_submit_status::ESPLUSPLAYER_SUBMIT_STATUS_FULL => Ok(SubmitSecure::Full(secure)),
-            status => Err(call_error(returned.function, status.0)),
+        let state = &mut *self.state.borrow_mut();
+        if state.full(stream)? {
+            return Ok(SubmitSecure::Full(secure));
         }
+        let buffer = Buffer::new(&[], pts, duration)?;
+        buffer.attach_secure(secure.handle, secure.size)?;
+        let bytes = secure.size.into();
+        self.submit(state, stream, Packet { buffer, secure: Some(secure), bytes })?;
+        Ok(SubmitSecure::Accepted)
     }
 
     /// Ends a stream. After the end of both streams the player gives `EndOfStream`.
     pub fn submit_end_of_stream(&self, stream: EsStream) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        let returned = unsafe { sys::esplusplayer_submit_eos_packet(self.handle, stream.raw()) }?;
-        match returned.value {
-            esplusplayer_submit_status::ESPLUSPLAYER_SUBMIT_STATUS_SUCCESS => Ok(()),
-            status => Err(call_error(returned.function, status.0)),
+        let state = &mut *self.state.borrow_mut();
+        let entry = state.streams[stream as usize].as_mut().ok_or_else(no_stream)?;
+        if state.fed {
+            return entry.source.end();
         }
+        entry.ended = true;
+        self.feed(state)
     }
 
     pub fn start(&self) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_start(self.handle) }?.code()?;
+        let state = &mut *self.state.borrow_mut();
+        state.playing = true;
+        // The player starts with its first packets if it has none.
+        if state.fed {
+            self.play(state)?;
+        }
         self.dsp.set_playing(true, Instant::now());
         Ok(())
     }
 
+    fn play(&self, state: &mut State) -> Result<()> {
+        self.shared.set_state(GstState::GST_STATE_PLAYING)?;
+        if state.rate_due { state.change_rate() } else { Ok(()) }
+    }
+
     pub fn pause(&self) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_pause(self.handle) }?.code()?;
+        let state = &mut *self.state.borrow_mut();
+        state.playing = false;
+        if state.fed {
+            self.shared.set_state(GstState::GST_STATE_PAUSED)?;
+        }
         self.dsp.set_playing(false, Instant::now());
         Ok(())
     }
 
     pub fn resume(&self) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_resume(self.handle) }?.code()?;
-        self.dsp.set_playing(true, Instant::now());
+        self.start()
+    }
+
+    /// Ends the playback and releases the decoders. The streams and the options stay for the next `prepare_async`.
+    pub fn stop(&self) -> Result<()> {
+        self.free_dsp();
+        self.close(&mut self.state.borrow_mut());
         Ok(())
     }
 
-    pub fn stop(&self) -> Result<()> {
-        self.free_dsp();
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_stop(self.handle) }?.code()
-    }
-
-    fn state(&self) -> Option<esplusplayer_state> {
-        // SAFETY: self owns the live handle. The library reads the state without a lock, also while it prepares.
-        unsafe { sys::esplusplayer_get_state(self.handle) }.ok().map(|state| state.value)
+    fn close(&self, state: &mut State) {
+        // The resource manager can take the pipeline at the same time, so only one of both stops it.
+        self.shared.pipeline().take();
+        if let Some(pipeline) = state.pipeline.take() {
+            for result in [pipeline.set_state(GstState::GST_STATE_NULL).map(drop), pipeline.set_messages(None, 0)] {
+                if let Err(e) = result {
+                    log::error!("es player: {e}");
+                }
+            }
+        }
+        state.streams = [None, None];
+        (state.fed, state.playing, state.position) = (false, false, Duration::ZERO);
+        self.shared.prepared.store(false, Ordering::SeqCst);
+        self.shared.seeking.store(false, Ordering::SeqCst);
+        self.dsp.reset();
     }
 
     /// Brings the sound DSP out of the PCM mode, see [`DspMode`].
@@ -831,208 +661,179 @@ impl EsPlayer {
         match self.dsp.exit(Instant::now()) {
             DspExit::Free => {}
             DspExit::Wait(rest) => std::thread::sleep(rest),
-            DspExit::Play => match self.play_muted() {
-                Ok(()) => std::thread::sleep(DspMode::FIRST_WRITE),
-                Err(e) => log::warn!("esplayer: the sound DSP stays in the PCM mode: {e}"),
-            },
-        }
-        self.dsp.packets.set(false);
-    }
-
-    fn play_muted(&self) -> Result<()> {
-        if self.state() == Some(esplusplayer_state::ESPLUSPLAYER_STATE_IDLE) {
-            // The end of both streams also ends a preparation that has too few packets.
-            for stream in [EsStream::Audio, EsStream::Video] {
-                if let Err(e) = self.submit_end_of_stream(stream) {
-                    log::debug!("esplayer: {e}");
+            DspExit::Play => {
+                let played = self.set_display_visible(false).and_then(|()| self.set_volume(0)).and_then(|()| self.start());
+                if let Err(e) = played {
+                    log::warn!("es player: the sound DSP stays in the PCM mode: {e}");
                 }
+                let start = Instant::now();
+                while !self.shared.prepared.load(Ordering::SeqCst) && start.elapsed() < DspMode::PREPARE_LIMIT {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                std::thread::sleep(DspMode::FIRST_WRITE);
             }
-            let start = Instant::now();
-            while self.state() == Some(esplusplayer_state::ESPLUSPLAYER_STATE_IDLE) && start.elapsed() < DspMode::PREPARE_LIMIT {
-                std::thread::sleep(Duration::from_millis(5));
-            }
-        }
-        if let Err(e) = self.set_display_visible(false) {
-            log::debug!("esplayer: {e}");
-        }
-        self.set_volume(0)?;
-        match self.state() {
-            Some(esplusplayer_state::ESPLUSPLAYER_STATE_READY) => self.start(),
-            Some(esplusplayer_state::ESPLUSPLAYER_STATE_PAUSED) => self.resume(),
-            state => Err(crate::message(crate::ErrorKind::TimedOut, format!("the player does not start in {state:?}"))),
         }
     }
 
     /// Moves to `position`. The streams then give `ReadyToSeek`, the app submits the packets from there, and the end
-    /// gives `SeekDone`.
+    /// gives `SeekDone`. Before `prepare_async`, it sets the position of the start.
     pub fn seek(&self, position: Duration) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_seek(self.handle, milliseconds(position)) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        state.position = position;
+        let Some(pipeline) = state.pipeline.clone() else { return Ok(()) };
+        if !state.fed {
+            for (index, stream) in state.streams.iter_mut().enumerate() {
+                if let Some(stream) = stream {
+                    stream.waiting.clear();
+                    stream.ended = false;
+                    self.push(EsPlayerEvent::ReadyToSeek { stream: STREAMS[index], position });
+                }
+            }
+            self.push(EsPlayerEvent::SeekDone);
+            return Ok(());
+        }
+        for (stream, ask) in state.streams.iter_mut().zip(&self.shared.asks) {
+            ask.store(stream.is_some(), Ordering::SeqCst);
+            // The running time starts again at 0 for each stream.
+            if let Some(stream) = stream.as_mut().filter(|stream| stream.joined) {
+                stream.source.set_offset(Duration::ZERO)?;
+                stream.joined = false;
+            }
+        }
+        state.rate_due = false;
+        state.set_sound_rate()?;
+        self.shared.seeking.store(true, Ordering::SeqCst);
+        if let Err(e) = pipeline.seek(state.rate, position) {
+            self.shared.seeking.store(false, Ordering::SeqCst);
+            return Err(e);
+        }
+        if state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
+            self.shared.arrive(self.key as *mut c_void);
+        }
+        Ok(())
     }
 
-    /// The time of the shown frame. Without a video the time is not reliable: on the S90C it stayed 0 for an AC-3 stream.
+    /// The time of the shown frame, or of the sound without a video.
     pub fn playing_time(&self) -> Result<Duration> {
-        let mut ms = 0;
-        // SAFETY: self owns the live handle, and the out-pointer is a local value that is valid for the write.
-        unsafe { sys::esplusplayer_get_playing_time(self.handle, &mut ms) }?.code()?;
-        Ok(Duration::from_millis(ms))
+        let state = &mut *self.state.borrow_mut();
+        let ready = state.fed && self.shared.prepared.load(Ordering::SeqCst) && !self.shared.seeking.load(Ordering::SeqCst);
+        if let Some(pipeline) = state.pipeline.as_ref().filter(|_| ready) {
+            // The sound sink can fall back to 0 at the end of the stream.
+            state.position = state.position.max(pipeline.position()?);
+        }
+        Ok(state.position)
     }
 
-    /// The time of the last packet that the decoder of a stream took, while the player plays or pauses.
-    pub fn decoding_time(&self, stream: EsStream) -> Result<Duration> {
-        let mut ms = 0;
-        // SAFETY: the player owns the live handle, and the result is a live local value.
-        unsafe { sys::esplusplayer_get_decoding_time(self.handle, stream.raw(), &mut ms) }?.code()?;
-        Ok(Duration::from_millis(ms.max(0) as u64))
+    /// The number of the video frames that the player showed since the last seek.
+    pub fn shown_video_frames(&self) -> Result<u64> {
+        self.state.borrow().sink(EsStream::Video)?.number(c"consumed-frames")
     }
 
-    /// The number of the video frames that the player dropped since the preparation.
+    /// The number of the video frames that came too late to show since the last seek.
     pub fn dropped_video_frames(&self) -> Result<u64> {
-        let mut frames = 0u64;
-        let kind = esplusplayer_adaptive_info_type::ESPLUSPLAYER_ADAPT_INFO_TYPE_DROPPED_FRAMES;
-        // SAFETY: the library writes a `uint64_t` for this type.
-        unsafe { sys::esplusplayer_get_adaptive_info(self.handle, (&raw mut frames).cast(), kind) }?.code()?;
-        Ok(frames)
-    }
-
-    /// The number of the video frames that the decoder put out since the preparation. The library of the S90C with
-    /// Tizen 7 does not have this function, so there it gives an error of the kind `Missing`.
-    pub fn decoded_video_frames(&self) -> Result<u64> {
-        let mut frames = 0;
-        // SAFETY: self owns the live handle, and the out-pointer is a local value that is valid for the write.
-        unsafe { sys::esplusplayer_get_decoded_video_frame_count(self.handle, &mut frames) }?.code()?;
-        Ok(frames)
+        self.state.borrow().sink(EsStream::Video)?.number(c"dropped-frames")
     }
 
     /// Plays at `rate` times the normal speed, with the audio at the same pitch.
     pub fn set_playback_rate(&self, rate: f64) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_playback_rate(self.handle, rate, false) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        if rate == state.rate {
+            return Ok(());
+        }
+        state.rate = rate;
+        // A sink that waits in the pause holds the lock that the change needs.
+        if state.playing && state.fed {
+            state.change_rate()
+        } else {
+            state.rate_due = true;
+            Ok(())
+        }
     }
 
     /// The volume of this player from 0 to 100, on top of the volume of the TV.
     pub fn set_volume(&self, volume: u32) -> Result<()> {
-        // SAFETY: self owns the live handle.
-        unsafe { sys::esplusplayer_set_volume(self.handle, volume.min(100) as c_int) }?.code()
+        let state = &mut *self.state.borrow_mut();
+        state.volume = volume.min(100);
+        state.apply_sound()
     }
 
-    pub fn volume(&self) -> Result<u32> {
-        let mut volume = 0;
-        // SAFETY: self owns the live handle, and the out-pointer is a local value that is valid for the write.
-        unsafe { sys::esplusplayer_get_volume(self.handle, &mut volume) }?.code()?;
-        Ok(volume.clamp(0, 100) as u32)
+    pub fn volume(&self) -> u32 {
+        self.state.borrow().volume
     }
 }
 
-// The library only reads the codec data.
-fn raw_audio_info(info: &AudioStreamInfo) -> Result<esplusplayer_audio_stream_info> {
-    Ok(esplusplayer_audio_stream_info {
-        codec_data: info.codec_data.as_ptr().cast_mut().cast(),
-        codec_data_length: length(info.codec_data)?,
-        mime_type: esplusplayer_audio_mime_type(info.codec as c_uint),
-        bitrate: info.bitrate,
-        channels: info.channels,
-        sample_rate: info.sample_rate,
-    })
+impl Stream {
+    fn new(elements: Elements, lease: Option<DecoderLease>) -> Result<Stream> {
+        let bin = Element::parse(&elements.text)?;
+        let (source, sink) = (bin.child("source")?, bin.child("sink")?);
+        source.set("caps", &elements.caps)?;
+        let caps = elements.caps;
+        Ok(Stream { bin, source, sink, caps, color: None, waiting: Vec::new(), ended: false, joined: false, _lease: lease })
+    }
 }
 
-fn length(data: &[u8]) -> Result<u32> {
-    u32::try_from(data.len()).map_err(|_| crate::message(crate::ErrorKind::InvalidParameter, "the data is larger than 4 GiB"))
-}
+impl State {
+    fn sink(&self, stream: EsStream) -> Result<&Element> {
+        self.streams[stream as usize].as_ref().map(|stream| &stream.sink).ok_or_else(no_stream)
+    }
 
-fn milliseconds(time: Duration) -> u64 {
-    u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
+    fn full(&self, stream: EsStream) -> Result<bool> {
+        let (bytes, time) = self.streams[stream as usize].as_ref().ok_or_else(no_stream)?.level()?;
+        Ok(self.limits[stream as usize].reached(bytes, time))
+    }
+
+    fn remove(&mut self, stream: EsStream) -> Result<()> {
+        match (&self.pipeline, self.streams[stream as usize].take()) {
+            (Some(pipeline), Some(stream)) => pipeline.remove(&stream.bin),
+            _ => Ok(()),
+        }
+    }
+
+    fn show(&self) -> Result<()> {
+        let Ok(sink) = self.sink(EsStream::Video) else { return Ok(()) };
+        sink.set_window(self.display.surface, self.display.area)?;
+        match self.display.destination {
+            None => sink.set("display-geometry-method", &(self.display.mode as c_int).to_string())?,
+            Some((x, y, width, height)) => {
+                const CUSTOM_ROI: &str = "5";
+                sink.set("display-geometry-method", CUSTOM_ROI)?;
+                for (property, value) in [("dst-roi-x", x), ("dst-roi-y", y), ("dst-roi-w", width), ("dst-roi-h", height)] {
+                    sink.set(property, &value.to_string())?;
+                }
+            }
+        }
+        sink.set("visible", if self.display.visible { "true" } else { "false" })
+    }
+
+    fn apply_sound(&self) -> Result<()> {
+        let Ok(sink) = self.sink(EsStream::Audio) else { return Ok(()) };
+        sink.set("device-volume", &self.volume.to_string())?;
+        self.set_sound_rate()
+    }
+
+    fn set_sound_rate(&self) -> Result<()> {
+        let Ok(sink) = self.sink(EsStream::Audio) else { return Ok(()) };
+        sink.set("playback-rate", &((self.rate * 100.0).round() as i32).to_string())
+    }
+
+    /// Gives the sinks a segment with the new rate from the current position, so no packet is lost.
+    fn change_rate(&mut self) -> Result<()> {
+        let pipeline = self.pipeline.as_ref().ok_or_else(no_stream)?;
+        let (position, running) = (pipeline.position()?, pipeline.running_time(true)?);
+        self.set_sound_rate()?;
+        for stream in self.streams.iter().flatten() {
+            stream.sink.send_segment(self.rate, position, running)?;
+        }
+        self.rate_due = false;
+        Ok(())
+    }
 }
 
 impl Drop for EsPlayer {
     fn drop(&mut self) {
-        let report = |result: Result<()>| {
-            if let Err(e) = result {
-                log::error!("esplayer: the player does not end: {e}");
-            }
-        };
-        // The preparation can end in `free_dsp`, and the app must not get its events.
+        // The app must not get events of the end.
         PLAYERS.remove(self.key);
         self.free_dsp();
-        // SAFETY: `self` is the only owner of the handle.
-        unsafe {
-            // A player without a preparation has nothing to stop.
-            if let Err(e) = sys::esplusplayer_stop(self.handle).map_err(crate::Error::from).and_then(Code::code) {
-                log::debug!("esplayer: {e}");
-            }
-            // The library destroys only a closed player.
-            report(sys::esplusplayer_close(self.handle).map_err(crate::Error::from).and_then(Code::code));
-            report(sys::esplusplayer_destroy(self.handle).map_err(crate::Error::from).and_then(Code::code));
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_structs_have_the_layout_of_the_library() {
-        assert_eq!(std::mem::offset_of!(esplusplayer_es_packet, pts), if cfg!(target_pointer_width = "32") { 16 } else { 24 });
-        assert_eq!(EsStream::from_raw(EsStream::Video.raw()), Some(EsStream::Video));
-        assert_eq!(VideoCodec::H264 as c_int, 2);
-        assert_eq!(AudioCodec::Aac as c_int, 1);
-    }
-
-    fn audio(codec: AudioCodec, channels: u32) -> AudioStreamInfo<'static> {
-        AudioStreamInfo { codec, codec_data: &[], bitrate: 0, channels, sample_rate: 48_000 }
-    }
-
-    #[test]
-    fn multichannel_pcm_without_a_start_must_play() {
-        let (dsp, now) = (DspMode::default(), Instant::now());
-        dsp.set_stream(&audio(AudioCodec::PcmS32, 6));
-        assert_eq!(dsp.exit(now), DspExit::Free);
-        dsp.add_packet(now);
-        assert_eq!(dsp.exit(now), DspExit::Play);
-        dsp.set_playing(true, now);
-        assert_eq!(dsp.exit(now + Duration::from_millis(30)), DspExit::Wait(Duration::from_millis(70)));
-        assert_eq!(dsp.exit(now + DspMode::FIRST_WRITE), DspExit::Free);
-    }
-
-    #[test]
-    fn a_new_pcm_stream_of_a_paused_player_must_play() {
-        let (dsp, now) = (DspMode::default(), Instant::now());
-        dsp.set_stream(&audio(AudioCodec::PcmS16, 6));
-        dsp.add_packet(now);
-        dsp.set_playing(true, now);
-        dsp.set_playing(false, now);
-        dsp.add_packet(now);
-        let later = now + Duration::from_secs(1);
-        assert_eq!(dsp.exit(later), DspExit::Free);
-        dsp.set_stream(&audio(AudioCodec::PcmS16, 6));
-        dsp.add_packet(later);
-        assert_eq!(dsp.exit(later), DspExit::Play);
-    }
-
-    #[test]
-    fn stereo_pcm_and_compressed_sound_need_no_playback() {
-        for info in [audio(AudioCodec::PcmS32, 2), audio(AudioCodec::Ac3, 6)] {
-            let dsp = DspMode::default();
-            dsp.set_stream(&info);
-            dsp.add_packet(Instant::now());
-            assert_eq!(dsp.exit(Instant::now()), DspExit::Free);
-        }
-    }
-
-    #[test]
-    fn a_buffer_limit_gives_the_option_of_its_stream() {
-        let time = BufferLimit::Time(Duration::from_secs(2));
-        assert_eq!(time.raw(EsStream::Audio), (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_AUDIO_MAX_TIME_SIZE, 2000));
-        assert_eq!(time.raw(EsStream::Video), (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_VIDEO_MAX_TIME_SIZE, 2000));
-        let percent = BufferLimit::UnderrunBytes(120);
-        assert_eq!(percent.raw(EsStream::Video), (esplusplayer_buffer_option::ESPLUSPLAYER_BUFFER_VIDEO_MIN_BYTE_THRESHOLD, 100));
-    }
-
-    #[test]
-    fn the_game_options_include_the_decoder_options() {
-        assert!(LowLatency::GAME.contains(LowLatency::AUDIO | LowLatency::VIDEO));
-        assert!(LowLatency::GAME_FIXED_RESOLUTION.contains(LowLatency::GAME));
-        assert!(LowLatency::DISTORTION_CONCEALMENT.contains(LowLatency::VIDEO));
+        self.close(&mut self.state.borrow_mut());
     }
 }

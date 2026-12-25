@@ -14,7 +14,6 @@
 
 ## Bindings and Tizen versions
 
-- `esplusplayer_get_decoded_video_frame_count` is the only function that the crates call and the S90C does not export. Compare the exports again on a TV of each other version.
 - These exports of the S90C have no bindings: `vconf_set_*_async`, `vconf_*_rtc`, `vconf_change_*` and `vconf_get_ext_errno` of vconf, 7 functions of `libcapi-appfw-app-operation-tv` and 64 functions of `libtv-resource-information`. Add one when an app needs it.
 - `xtask/headers/pinvoke.py` reads the P/Invoke declarations of the assemblies of the TV with `dnfile`. On 2026-12-19 it decoded all 279 declarations of the 6 assemblies of the S90C that import a library of `xtask/headers`, for example the 8 functions of `libcapi-appfw-app-operation-tv`. Write a header declaration from its output when an app needs a missing function. The script gives the managed types, so check each `ref`, `string` and enum size against the exports of the TV.
 - Tizen 10 has glibc 2.40. The 100 shared libraries of the Tizen 10 runtime packages in `xtask/tizen.lock` import no time64 symbol of glibc, for example `alarm` imports `time@GLIBC_2.4`. So they use a 32-bit `time_t`, as `libc` for `arm-unknown-linux-gnueabi` does. Check the Samsung builds on a Tizen 10 TV with `readelf --dyn-syms` for `__*_time64` and `__*time64` imports.
@@ -66,5 +65,4 @@
   of some DALi launches. CPU frequency and temperature do not explain
   them.
 - Run `tests/pip` over a game console, and check that the game mode, VRR and 120 Hz stay on.
-- The check `preview next to a video` gives `EsPlayer::set_display` a nonzero origin, so its small video is outside the screen of the S90C. Change it to `EsPlayer::set_display_destination`.
 - Add the control of the live input to `tizenforge-system`, see [media.md](media.md#a-small-hdmi-picture-over-a-video). `tests/pip/src/live.rs` has the calls. Restore the picture after a crash of the app. Test if a video can use the main scaler while HDMI uses the second one. The second scaler has a lower `max_format`, so test HDR there.

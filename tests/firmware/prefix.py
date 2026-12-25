@@ -28,7 +28,26 @@ for folder in ("lib", "usr/lib", "etc", "etc/config"):
         target = resolve(root, f"{source}/{name}")
         if os.path.exists(target):
             os.symlink(target, f"{out}/{folder}/{name}")
+# Since Tizen 8.0, some libraries are in the product partition.
+product = f"{root}-product/usr/lib"
+for name in os.listdir(product) if os.path.isdir(product) else ():
+    if not os.path.lexists(f"{out}/usr/lib/{name}") and os.path.exists(f"{product}/{name}"):
+        os.symlink(f"{product}/{name}", f"{out}/usr/lib/{name}")
 os.symlink(resolve(root, f"{root}/usr/share"), f"{out}/usr/share")
+
+# The start of all GStreamer plugins takes a minute, and some of them end the process.
+os.makedirs(f"{out}/player")
+for name in ("app", "audioconvert", "audioresample", "coreelements", "directvideosink", "mmaudiosink", "mmpcmsink", "tzappsrc"):
+    plugin = f"{root}/usr/lib/gstreamer-1.0/libgst{name}.so"
+    if os.path.exists(plugin):
+        os.symlink(resolve(root, plugin), f"{out}/player/libgst{name}.so")
+
+# The plugin of the decoders waits for the hardware, so the tests read the names of its elements.
+with open(f"{out}/etc/decoders.conf", "wb") as file:
+    for config in ("gst-openmax.conf", "gst-tz-openmax.conf"):
+        folder = next(folder for folder in ("etc", "hal/etc") if os.path.exists(f"{root}/{folder}/multimedia/{config}"))
+        with open(f"{root}/{folder}/multimedia/{config}", "rb") as source:
+            file.write(source.read())
 
 # The libraries read the home folder of the user who runs the tests.
 os.unlink(f"{out}/etc/passwd")

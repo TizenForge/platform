@@ -26,7 +26,7 @@ The tests with the name `firmware` call the libraries of a TV in qemu. The scrip
 tests/firmware/run /path/to/rootfs
 ```
 
-These versions passed on 2026-12-24: 4.0 (1400.2), 5.0 (1510.0), 5.5 (two models, 2743.0), 6.0 (2310.0), 6.5 (1720.7), 7.0 (2000.2), 8.0 (1400.1), 9.0 (0090) and 10.0 (0090). qemu has no TV services and no decoder, so a test checks only what the files of the version give. The codec list of 6.0, 6.5 and 8.0 or later stays empty there.
+These versions passed on 2026-12-25: 4.0 (1400.2), 5.0 (1510.0), 5.5 (2743.0), 6.0 (2310.0), 6.5 (1720.7), 7.0 (2000.2), 8.0 (1400.1), 9.0 (0090) and 10.0 (0090). qemu has no TV services and no decoder, and the script answers for the TrustZone. So a test checks only what the files of the version give. The codec list of 6.0, 6.5 and 8.0 or later stays empty there.
 
 The firmware is not public, so CI does not run these tests.
 
@@ -86,7 +86,7 @@ tizenforge install result-tests/peer/*.tpk
 tizenforge run --root result-tests/checks/*.tpk --seconds 200
 ```
 
-To run only some groups, write their names to the file `only` in the data folder of the app, one name in each line, for example `Gamepad`. Without the file, all checks run. On the S90C, a file that was written after the install and before the first start was not there when the app ran. Thus start the app once after the install, and then write the file:
+To run only some checks, write the names of their groups or their own names to the file `only` in the data folder of the app, one name in each line, for example `Gamepad` or `HDR10`. Without the file, all checks run. On the S90C, a file that was written after the install and before the first start was not there when the app ran. Thus start the app once after the install, and then write the file:
 
 ```sh
 tizenforge install result-tests/checks/*.tpk

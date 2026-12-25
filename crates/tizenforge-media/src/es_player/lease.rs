@@ -1,0 +1,139 @@
+use super::interrupt;
+use super::types::{VideoCodec, VideoStreamInfo};
+use crate::{ErrorKind, Result, call_error, cstring, message};
+use std::ffi::{CStr, c_int, c_void};
+use std::time::Duration;
+use tizenforge_app::support::Code;
+use tizenforge_sys::tv_resource_information as information;
+use tizenforge_sys::tv_resource_manager as sys;
+use tizenforge_sys::tv_resource_manager::{rm_category_request_s, rm_device_request_s, rm_device_return_s};
+
+/// A video decoder that the resource manager of the TV gave to one player. Without a lease, another app gets the same
+/// decoder and both players fail.
+#[derive(Debug)]
+pub(super) struct DecoderLease {
+    handle: c_int,
+    device: Option<c_int>,
+}
+
+unsafe extern "C" fn conflict(_: c_int, _: c_int, _: *mut rm_device_request_s, key: *mut c_void) -> c_int {
+    interrupt(key);
+    0
+}
+
+impl DecoderLease {
+    /// Gives a lease and the name of the OpenMAX component of its decoder. `key` is the player that loses the decoder when
+    /// another app takes it.
+    pub fn new(application_id: &str, key: usize, info: &VideoStreamInfo, sub: bool) -> Result<(DecoderLease, String)> {
+        let option = category(info)?;
+        let mut handle = 0;
+        // SAFETY: the handle is a local value. The callback gets a key, not a pointer. No information about the app is valid.
+        unsafe { sys::rm_register(Some(conflict), key as *mut c_void, &mut handle, std::ptr::null_mut()) }?.code()?;
+        let mut lease = DecoderLease { handle, device: None };
+        let application_id = cstring(application_id)?;
+        // SAFETY: the function only reads the text.
+        unsafe { sys::rm_set_app_id(handle, application_id.as_ptr().cast_mut()) }?.code()?;
+        // SAFETY: zero is valid for the numbers and the pointers of both structures.
+        let (mut request, mut given) = unsafe { std::mem::zeroed::<(rm_category_request_s, rm_device_return_s)>() };
+        request.request_num = 1;
+        request.category_id[0] = if sub { sys::RM_CATEGORY_VIDEO_DECODER_SUB } else { sys::RM_CATEGORY_VIDEO_DECODER } as c_int;
+        request.category_option[0] = option;
+        request.state[0] = sys::RM_STATE_EXCLUSIVE as c_int;
+        // The manager refuses a request while it takes the decoder from another player. The library of Samsung also asks again.
+        for attempt in 0..5 {
+            // SAFETY: the structures are live local values.
+            let returned = unsafe { sys::rm_allocate_resources(handle, &request, &mut given) }?;
+            match returned.value {
+                0 => break,
+                1 => return Err(call_error(returned.function, given.error_type)),
+                code if attempt == 4 => return Err(call_error(returned.function, code)),
+                _ => std::thread::sleep(Duration::from_millis(15)),
+            }
+        }
+        lease.device = Some(given.device_id[0]);
+        let component = given.omx_comp_name[0];
+        // SAFETY: the manager gives a C string or NULL.
+        let name = (!component.is_null()).then(|| unsafe { CStr::from_ptr(component) }.to_string_lossy().into_owned());
+        for text in [given.device_node[0], component] {
+            // SAFETY: the texts come from malloc, and nothing uses them after this call.
+            unsafe { libc::free(text.cast()) };
+        }
+        Ok((lease, name.ok_or_else(|| message(ErrorKind::NotSupported, "the decoder has no component"))?))
+    }
+
+    /// The number of the decoder for the property `device-id` of its element.
+    pub fn device(&self) -> c_int {
+        self.device.unwrap_or(-1)
+    }
+}
+
+impl Drop for DecoderLease {
+    fn drop(&mut self) {
+        if let Some(device) = self.device {
+            // SAFETY: zero is valid for the numbers.
+            let mut request = unsafe { std::mem::zeroed::<rm_device_request_s>() };
+            request.request_num = 1;
+            request.device_id[0] = device;
+            // SAFETY: the structure is a live local value.
+            let returned = unsafe { sys::rm_deallocate_resources(self.handle, &mut request) };
+            // The call fails after a conflict, because the other app has the decoder.
+            if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
+                log::debug!("es player: {e}");
+            }
+        }
+        // SAFETY: `self` is the only owner of the handle.
+        let returned = unsafe { sys::rm_unregister(self.handle) };
+        if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
+            log::warn!("es player: {e}");
+        }
+    }
+}
+
+/// The category of the decoders that can play a video, with the lowest rate that the table of the TV has for it.
+fn category(info: &VideoStreamInfo) -> Result<c_int> {
+    const DEPTH: c_int = 8;
+    const SAMPLING_420: c_int = 1;
+    let codec = match info.codec {
+        VideoCodec::H264 => c"H264",
+        VideoCodec::Hevc => c"HEVC",
+        VideoCodec::Mpeg2 => c"MPEG2",
+        VideoCodec::Mpeg4 => c"MPEG4",
+        VideoCodec::Vp8 => c"VP8",
+        VideoCodec::Vp9 => c"VP9",
+        VideoCodec::Av1 => c"AV1",
+    };
+    // The table knows only the width, so a portrait video needs the width of a landscape video with its height.
+    let width = info.width.max(info.max_width).max(info.height.max(info.max_height) * 16 / 9);
+    for rate in [info.framerate.0.div_ceil(info.framerate.1.max(1)), 60, 30] {
+        // SAFETY: the codec is a C string, and the function keeps no pointer to it.
+        let id =
+            unsafe { information::ri_get_video_category_id(codec.as_ptr(), DEPTH, width as c_int, rate as c_int, SAMPLING_420) }?.value;
+        if id > 0 && rate > 0 {
+            return Ok(id);
+        }
+    }
+    Err(message(ErrorKind::NotSupported, format!("the TV has no decoder for {:?} with a width of {width}", info.codec)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `tests/firmware/run` runs this with the files of a TV and the table index of a 4K model.
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn firmware_has_a_category_for_each_video() {
+        // The other libraries read no table in qemu, because the model has no name there.
+        if !["4.0", "5.0", "5.5", "7.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str()) {
+            return;
+        }
+        for (codec, width, height, rate) in [
+            (VideoCodec::H264, 1920, 1080, 60),
+            (VideoCodec::H264, 720, 1280, 30),
+            (VideoCodec::Hevc, 3840, 2160, 60),
+            (VideoCodec::Vp9, 3840, 2160, 60),
+        ] {
+            category(&VideoStreamInfo { codec, width, height, max_width: 0, max_height: 0, framerate: (rate, 1) }).unwrap();
+        }
+    }
+}

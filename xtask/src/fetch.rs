@@ -88,6 +88,9 @@ pub fn find_rpm(config: &Config, lock: &Lock, version: &str, package: &str) -> R
     Ok(None)
 }
 
+/// The folders with the headers of one processor. GStreamer has such a folder only on Tizen 4.0.
+pub const LIBRARY_INCLUDES: [&str; 2] = ["usr/lib/glib-2.0/include", "usr/lib/gstreamer-1.0/include"];
+
 pub fn include_dir(version: &str) -> PathBuf {
     config::cache().join("include").join(version)
 }
@@ -139,7 +142,7 @@ fn extract(rpm_bytes: &[u8], include: &Path) -> Result<usize> {
     let mut count = 0;
     for entry in crate::cpio::parse(&payload(rpm_bytes)?)? {
         let path = entry.name.trim_start_matches('.');
-        if !(path.starts_with("/usr/include/") || path.starts_with("/usr/lib/glib-2.0/include/")) {
+        if !(path.starts_with("/usr/include/") || LIBRARY_INCLUDES.iter().any(|dir| path.starts_with(&format!("/{dir}/")))) {
             continue;
         }
         let target = include.join(path.trim_start_matches('/'));

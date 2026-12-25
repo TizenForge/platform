@@ -4,7 +4,7 @@ use std::fs::File;
 use std::io::BufReader;
 use std::time::{Duration, Instant};
 use tizenforge_media::{
-    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, CatchUpSpeed, EsPlayer, EsPlayerEvent, EsStream, LowLatency, MediaEvent,
+    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayer, EsPlayerEvent, EsStream, LowLatency, MediaEvent,
     PlayerDisplayMode, Submit, VideoCodec, VideoStreamInfo,
 };
 use tizenforge_window::{HEIGHT, WIDTH};
@@ -111,17 +111,14 @@ pub(crate) struct Clip {
     pub(crate) width: u32,
     pub(crate) height: u32,
     pub(crate) framerate: (u32, u32),
-    audio_config: [u8; 2],
-    bitrate: u32,
     channels: u32,
     sample_rate: u32,
 }
 
 impl Clip {
-    pub(crate) fn video(&self) -> VideoStreamInfo<'_> {
+    pub(crate) fn video(&self) -> VideoStreamInfo {
         VideoStreamInfo {
             codec: VideoCodec::H264,
-            codec_data: &[],
             width: self.width,
             height: self.height,
             max_width: self.width,
@@ -130,11 +127,9 @@ impl Clip {
         }
     }
 
-    pub(crate) fn audio(&self) -> AudioStreamInfo<'_> {
+    pub(crate) fn audio(&self) -> AudioStreamInfo {
         AudioStreamInfo {
             codec: AudioCodec::Aac,
-            codec_data: &self.audio_config,
-            bitrate: self.bitrate,
             channels: self.channels,
             sample_rate: self.sample_rate,
         }
@@ -146,7 +141,7 @@ fn load(suite: &Suite) -> Result<(Source, Vec<Track>, Clip), Error> {
     let size = std::fs::metadata(&path)?.len();
     let reader = Mp4Reader::read_header(BufReader::new(File::open(&path)?), size)?;
     let mut source = Source { reader, video_config: Vec::new(), adts: [0; 7] };
-    let mut clip = Clip { width: 0, height: 0, framerate: (0, 1), audio_config: [0; 2], bitrate: 0, channels: 0, sample_rate: 0 };
+    let mut clip = Clip { width: 0, height: 0, framerate: (0, 1), channels: 0, sample_rate: 0 };
     let mut tracks = Vec::new();
     for track in source.reader.tracks().values() {
         let (stream, count) = (track.media_type()?, track.sample_count());
@@ -165,10 +160,9 @@ fn load(suite: &Suite) -> Result<(Source, Vec<Track>, Clip), Error> {
             MediaType::AAC => {
                 let (profile, rate, channels) =
                     (track.audio_profile()? as u8, track.sample_freq_index()? as u8, track.channel_config()? as u8);
-                clip.audio_config = [(profile << 3) | (rate >> 1), ((rate & 1) << 7) | (channels << 3)];
                 source.adts = [0xff, 0xf1, ((profile - 1) << 6) | (rate << 2) | (channels >> 2), (channels & 3) << 6, 0, 0x1f, 0xfc];
                 clip.sample_rate = track.sample_freq_index()?.freq();
-                (clip.bitrate, clip.channels) = (track.bitrate(), channels.into());
+                clip.channels = channels.into();
                 log::info!("checks: esplayer: AAC {} Hz, {channels} channels, {count} frames", clip.sample_rate);
                 tracks.push((EsStream::Audio, track.track_id(), track.timescale(), count));
             }
@@ -226,19 +220,16 @@ fn play(suite: &Suite) -> Outcome {
 }
 
 fn low_latency(suite: &Suite) -> Outcome {
-    let live = LowLatency::GAME | LowLatency::DISABLE_SYNC;
     let mut lines = Vec::new();
     let modes = [
         ("video and audio", LowLatency::VIDEO | LowLatency::AUDIO),
         ("no preroll", LowLatency::VIDEO | LowLatency::AUDIO | LowLatency::DISABLE_PREROLL),
         ("game", LowLatency::GAME),
-        ("game without sync", live),
+        ("game without sync", LowLatency::GAME | LowLatency::DISABLE_SYNC),
     ];
     for (name, mode) in modes {
         let (player, source, tracks) = open(suite)?;
         player.set_low_latency_mode(mode)?;
-        let catch_up = player.set_catch_up_speed(CatchUpSpeed::Medium);
-        ensure!(catch_up.is_ok() == (mode == live), "{name}: the catch-up speed gives {catch_up:?}");
         for stream in [EsStream::Audio, EsStream::Video] {
             player.set_buffer_limit(stream, BufferLimit::Time(Duration::from_secs(1)))?;
             player.set_buffer_limit(stream, BufferLimit::UnderrunTime(10))?;
@@ -348,7 +339,7 @@ fn lifecycle(suite: &Suite) -> Outcome {
 
 fn finish(suite: &Suite, player: EsPlayer, mut source: Source, mut tracks: Vec<Track>) -> Outcome {
     let id = player.id();
-    let filmmaker = player.set_filmmaker_mode();
+    player.set_filmmaker_mode()?;
     let start = Instant::now();
     player.prepare_async()?;
     let mut prepared = None;
@@ -385,7 +376,7 @@ fn finish(suite: &Suite, player: EsPlayer, mut source: Source, mut tracks: Vec<T
                     let counts: Vec<String> =
                         tracks.iter().map(|t| format!("{:?} {} of {} packets, {} full", t.stream, t.submitted, t.count, t.full)).collect();
                     return Ok(format!(
-                        "filmmaker mode {filmmaker:?}, prepared after {} ms, end after {} ms at {} ms, {}, {during}",
+                        "prepared after {} ms, end after {} ms at {} ms, {}, {during}",
                         prepared.unwrap_or_default().as_millis(),
                         start.elapsed().as_millis(),
                         player.playing_time()?.as_millis(),
@@ -397,10 +388,9 @@ fn finish(suite: &Suite, player: EsPlayer, mut source: Source, mut tracks: Vec<T
         }
         if prepared.is_some() && during.is_empty() && player.playing_time()? > Duration::from_secs(3) {
             during = format!(
-                "after 3 s: video decoder at {:?}, dropped {:?}, latency {:?}",
-                player.decoding_time(EsStream::Video),
-                player.dropped_video_frames(),
-                player.latency(EsStream::Video)
+                "after 3 s: shown {:?}, dropped {:?}",
+                player.shown_video_frames(),
+                player.dropped_video_frames()
             );
         }
         let until = if prepared.is_some() { player.playing_time()? + FEED_AHEAD } else { Duration::MAX };

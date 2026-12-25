@@ -92,7 +92,6 @@ fn play(app: &Application, window: &Window, gl: &glow::Context, context: &egl::C
     player.use_sub_decoder()?;
     player.set_video_stream_info(&VideoStreamInfo {
         codec: VideoCodec::H264,
-        codec_data: &[],
         width: 640,
         height: 360,
         max_width: 640,

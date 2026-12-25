@@ -141,9 +141,6 @@ pub mod elementary;
 #[cfg(feature = "eo")]
 pub mod eo;
 
-#[cfg(feature = "esplusplayer")]
-pub mod esplusplayer;
-
 #[cfg(feature = "evas")]
 pub mod evas;
 
@@ -158,6 +155,12 @@ pub mod glib;
 
 #[cfg(feature = "gobject")]
 pub mod gobject;
+
+#[cfg(feature = "gst-video")]
+pub mod gst_video;
+
+#[cfg(feature = "gstreamer")]
+pub mod gstreamer;
 
 #[cfg(feature = "menu-util")]
 pub mod menu_util;
@@ -191,6 +194,9 @@ pub mod tts;
 
 #[cfg(feature = "tv-resource-information")]
 pub mod tv_resource_information;
+
+#[cfg(feature = "tv-resource-manager")]
+pub mod tv_resource_manager;
 
 #[cfg(feature = "vconf")]
 pub mod vconf;

@@ -489,6 +489,105 @@ item = "struct pa_sink_port_info"
 forms = ["d14a7a1a", "60763158"]
 reason = "PulseAudio 15 adds fields at the end. The library allocates the struct, and pa_sink_info points to it."
 
+# The package gstreamer of Tizen 4.0 has the header gstconfig.h.
+[[library]]
+name = "gstreamer"
+soname = ["libgstreamer-1.0.so.0"]
+devel = "gstreamer-devel"
+headers = ["gstreamer-1.0/gst/gst.h"]
+allow = ["gstreamer-1\\.0/gst/[a-z0-9-]+\\.h"]
+items = [
+    "gst_init_check",
+    "gst_segtrap_set_enabled",
+    "gst_bin_add",
+    "gst_bin_get_by_name",
+    "gst_bin_remove",
+    "gst_object_ref",
+    "gst_object_unref",
+    "gst_mini_object_unref",
+    "gst_mini_object_set_qdata",
+    "gst_util_set_object_arg",
+    "gst_element_set_state",
+    "gst_element_send_event",
+    "gst_element_seek",
+    "gst_element_query_position",
+    "gst_element_get_static_pad",
+    "gst_element_get_clock",
+    "gst_element_get_base_time",
+    "gst_clock_get_time",
+    "gst_element_get_start_time",
+    "gst_element_sync_state_with_parent",
+    "gst_pad_send_event",
+    "gst_pad_set_offset",
+    "gst_parse_bin_from_description",
+    "gst_pipeline_new",
+    "gst_event_new_seek",
+    "gst_event_new_segment",
+    "gst_segment_init",
+    "gst_pipeline_get_bus",
+    "gst_bus_set_sync_handler",
+    "gst_message_parse_error",
+    "gst_buffer_new_allocate",
+    "gst_buffer_fill",
+    "gst_structure_from_string",
+    "gst_structure_free",
+    "gst_structure_get_name",
+    "gst_message_get_structure",
+]
+depends = ["gobject"]
+packages = [
+    "glib2-devel",
+    "glibc-devel",
+    "gstreamer",
+    "gstreamer-devel",
+    "linux-glibc-devel",
+]
+
+[[library.accepted]]
+item = "struct _GstElement"
+forms = ["2622dac3", "22753856"]
+reason = "GStreamer 1.8 takes one reserved field for contexts. The size stays the same."
+
+[[library.accepted]]
+item = "struct _GstMiniObject"
+forms = ["c1b7beec", "d7e7efc6"]
+reason = "GStreamer 1.16 renames two private fields. The size stays the same."
+
+[[library.accepted]]
+item = "struct _GstPadTemplate"
+forms = ["20015da6", "f7763222"]
+reason = "GStreamer 1.14 and 1.18 put a union over the reserved fields. The size stays the same."
+
+[[library.accepted]]
+item = "struct _GstPadTemplate__bindgen_ty_1__bindgen_ty_1"
+forms = ["330d7d41", "8edc6184"]
+reason = "GStreamer 1.18 names a reserved field in the union. The size stays the same."
+
+[[library.accepted]]
+item = "struct _GstPad__bindgen_ty_1__bindgen_ty_1"
+forms = ["bc135bc3", "bf0ecd46"]
+reason = "A newer GStreamer names a reserved field in the union. The size stays the same."
+
+[[library]]
+name = "gst-video"
+soname = ["libgstvideo-1.0.so.0"]
+devel = "gst-plugins-base-devel"
+headers = ["gstreamer-1.0/gst/video/videooverlay.h"]
+allow = ["gstreamer-1\\.0/gst/video/.*"]
+items = [
+    "gst_video_overlay_set_window_handle",
+    "gst_video_overlay_set_render_rectangle",
+]
+depends = ["gstreamer"]
+packages = [
+    "glib2-devel",
+    "glibc-devel",
+    "gst-plugins-base-devel",
+    "gstreamer",
+    "gstreamer-devel",
+    "linux-glibc-devel",
+]
+
 [[library]]
 name = "capi-media-metadata-extractor"
 soname = ["libcapi-media-metadata-extractor.so", "libcapi-media-metadata-extractor.so.0"]
@@ -1001,29 +1100,6 @@ forms = ["e050dc72", "a284c455"]
 reason = "The 4.0 headers use an Efl enum type from a header outside the allow list, and 5.0 uses unsigned int: both are 32 bits."
 
 [[library]]
-name = "esplusplayer"
-soname = ["libesplusplayer.so"]
-devel = "esplusplayer-devel"
-headers = ["esplusplayer_capi/esplusplayer_capi.h"]
-internal = ["esplusplayer_capi/esplusplayer_internal.h"]
-own = ["esplusplayer_tv.h"]
-allow = ["esplusplayer_capi/.*"]
-# esplusplayer_capi/drm.h of 6.5 uses bool and does not include stdbool.h.
-clang_args = ["-include", "stdbool.h"]
-packages = [
-    "capi-base-common-devel",
-    "capi-media-sound-manager-devel",
-    "esplusplayer-devel",
-    "glibc-devel",
-    "linux-glibc-devel",
-]
-
-[[library.accepted]]
-item = "const esplusplayer_low_latency_mode::ESPLUSPLAYER_LOW_LATENCY_MODE_ENABLE_GAME_MODE"
-forms = ["2b70a4d9", "141a889d"]
-reason = "The value is 0x2000 in 6.5 and AUDIO | VIDEO | 0x2000 from 7.0: on 6.5 it also sets the other two bits."
-
-[[library]]
 name = "capi-appfw-app-operation-tv"
 soname = ["libcapi-appfw-app-operation-tv.so.0"]
 own = ["app_operation_tv.h"]
@@ -1079,6 +1155,11 @@ own = ["app_context_manager_common.h"]
 name = "tv-resource-information"
 soname = ["libtv-resource-information.so.1"]
 own = ["tv_resource_information.h"]
+
+[[library]]
+name = "tv-resource-manager"
+soname = ["libtv-resource-manager.so.1"]
+own = ["tv_resource_manager.h"]
 
 [[library]]
 name = "avutil-common"

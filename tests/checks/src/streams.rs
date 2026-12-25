@@ -23,7 +23,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "refresh rate", refresh_rate),
     ("Streams", "resolution change", resolution_change),
     ("Streams", "Dolby audio", dolby),
-    ("Streams", "PCM and FLAC audio", lossless),
+    ("Streams", "PCM audio", lossless),
     ("Streams", "DTS and TrueHD audio", decoded),
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "Dolby audio after PCM without a start", after_pcm),
@@ -50,17 +50,22 @@ struct Feed {
     next: usize,
     ready: bool,
     ended: bool,
+    /// Packets of another codec follow, so the last packet does not end the stream.
+    continues: bool,
     color: Option<(VideoColor, Vec<u8>)>,
 }
 
 impl Feed {
     fn new(stream: EsStream, packets: Vec<Packet>) -> Feed {
-        Feed { stream, packets, next: 0, ready: false, ended: false, color: None }
+        Feed { stream, packets, next: 0, ready: false, ended: false, continues: false, color: None }
     }
 
     fn give(&mut self, player: &EsPlayer, until: Duration) -> Result<(), Error> {
         while self.ready && !self.ended {
             let Some(packet) = self.packets.get(self.next) else {
+                if self.continues {
+                    return Ok(());
+                }
                 player.submit_end_of_stream(self.stream)?;
                 self.ended = true;
                 return Ok(());
@@ -100,8 +105,8 @@ pub(crate) fn video(data: &[u8], delimiter: &[u8], rate: (u32, u32), start: Dura
 const H264: &[u8] = &[0, 0, 0, 1, 0x09];
 pub(crate) const HEVC: &[u8] = &[0, 0, 0, 1, 0x46, 0x01];
 
-pub(crate) fn video_info(codec: VideoCodec, width: u32, height: u32, max: (u32, u32), rate: (u32, u32)) -> VideoStreamInfo<'static> {
-    VideoStreamInfo { codec, codec_data: &[], width, height, max_width: max.0, max_height: max.1, framerate: rate }
+pub(crate) fn video_info(codec: VideoCodec, width: u32, height: u32, max: (u32, u32), rate: (u32, u32)) -> VideoStreamInfo {
+    VideoStreamInfo { codec, width, height, max_width: max.0, max_height: max.1, framerate: rate }
 }
 
 /// Both tones have frames of 1536 bytes and 32 ms.
@@ -113,8 +118,8 @@ pub(crate) fn audio(data: &[u8], start: Duration) -> Vec<Packet> {
         .collect()
 }
 
-pub(crate) fn audio_info(codec: AudioCodec) -> AudioStreamInfo<'static> {
-    AudioStreamInfo { codec, codec_data: &[], bitrate: 384_000, channels: 6, sample_rate: 48_000 }
+pub(crate) fn audio_info(codec: AudioCodec) -> AudioStreamInfo {
+    AudioStreamInfo { codec, channels: 6, sample_rate: 48_000 }
 }
 
 fn player(suite: &Suite, area: (i32, i32, i32, i32)) -> Result<EsPlayer, Error> {
@@ -361,25 +366,22 @@ pub(crate) fn pcm(channels: usize, bytes: usize, rate: u32) -> Vec<Packet> {
 }
 
 fn lossless(suite: &Suite) -> Outcome {
-    let (header, frames) = flac(&read(suite, "tone.flac")?)?;
-    let none: &[u8] = &[];
     let streams = [
-        (AudioCodec::PcmS16, 2, 48_000, none, pcm(2, 2, 48_000)),
-        (AudioCodec::PcmS16, 2, 44_100, none, pcm(2, 2, 44_100)),
-        (AudioCodec::PcmS16, 6, 48_000, none, pcm(6, 2, 48_000)),
-        (AudioCodec::PcmS24, 2, 48_000, none, pcm(2, 3, 48_000)),
-        (AudioCodec::PcmS32, 2, 48_000, none, pcm(2, 4, 48_000)),
-        (AudioCodec::PcmS32, 2, 96_000, none, pcm(2, 4, 96_000)),
-        (AudioCodec::PcmS32, 2, 192_000, none, pcm(2, 4, 192_000)),
-        (AudioCodec::PcmS32, 6, 96_000, none, pcm(6, 4, 96_000)),
-        (AudioCodec::PcmS32, 8, 48_000, none, pcm(8, 4, 48_000)),
-        (AudioCodec::Flac, 2, 48_000, &header, frames),
+        (AudioCodec::PcmS16, 2, 48_000, pcm(2, 2, 48_000)),
+        (AudioCodec::PcmS16, 2, 44_100, pcm(2, 2, 44_100)),
+        (AudioCodec::PcmS16, 6, 48_000, pcm(6, 2, 48_000)),
+        (AudioCodec::PcmS24, 2, 48_000, pcm(2, 3, 48_000)),
+        (AudioCodec::PcmS32, 2, 48_000, pcm(2, 4, 48_000)),
+        (AudioCodec::PcmS32, 2, 96_000, pcm(2, 4, 96_000)),
+        (AudioCodec::PcmS32, 2, 192_000, pcm(2, 4, 192_000)),
+        (AudioCodec::PcmS32, 6, 96_000, pcm(6, 4, 96_000)),
+        (AudioCodec::PcmS32, 8, 48_000, pcm(8, 4, 48_000)),
     ];
     let (mut lines, mut failed) = (Vec::new(), Vec::new());
-    for (codec, channels, sample_rate, codec_data, packets) in streams {
+    for (codec, channels, sample_rate, packets) in streams {
         let played = || -> Result<Duration, Error> {
             let player = EsPlayer::new(&suite.app)?;
-            player.set_audio_stream_info(&AudioStreamInfo { codec, codec_data, bitrate: 0, channels, sample_rate })?;
+            player.set_audio_stream_info(&AudioStreamInfo { codec, channels, sample_rate })?;
             let mut first = None;
             play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
                 first.get_or_insert_with(Instant::now);
@@ -394,8 +396,6 @@ fn lossless(suite: &Suite) -> Outcome {
                 }
                 format!("{codec:?} with {channels} channels and {sample_rate} Hz {} ms", length.as_millis())
             }
-            // The player library of Tizen 7 has no FLAC, so only a later TV can play it.
-            Err(e) if codec == AudioCodec::Flac => format!("no {codec:?}, {e}"),
             Err(e) => {
                 let line = format!("{codec:?}, {channels} channels, {sample_rate} Hz: {e}");
                 failed.push(line.clone());
@@ -496,7 +496,7 @@ fn decoded(suite: &Suite) -> Outcome {
             .map(|(index, data)| Packet { data: data.to_vec(), time: frame * index as u32, duration: frame })
             .collect();
         let player = EsPlayer::new(&suite.app)?;
-        let info = AudioStreamInfo { codec: AudioCodec::PcmS32, codec_data: &[], bitrate: 0, channels: 6, sample_rate: 48_000 };
+        let info = AudioStreamInfo { codec: AudioCodec::PcmS32, channels: 6, sample_rate: 48_000 };
         player.set_audio_stream_info(&info)?;
         let mut first = None;
         play(suite, &mut [(&player, vec![Feed::new(EsStream::Audio, packets)])], |_| {
@@ -524,7 +524,7 @@ fn after_pcm(suite: &Suite) -> Outcome {
             // The video gets no packet, so the preparation does not end.
             player.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
         }
-        let info = AudioStreamInfo { codec: AudioCodec::PcmS32, codec_data: &[], bitrate: 0, channels: 6, sample_rate: 48_000 };
+        let info = AudioStreamInfo { codec: AudioCodec::PcmS32, channels: 6, sample_rate: 48_000 };
         player.set_audio_stream_info(&info)?;
         let mut feed = Feed::new(EsStream::Audio, pcm(6, 4, 48_000));
         player.prepare_async()?;
@@ -580,11 +580,13 @@ fn dolby(suite: &Suite) -> Outcome {
         // A player that drops the sound ends at once, and a player that plays it needs the 4 s of the tone.
         let length = first.map(|first| first.elapsed()).unwrap_or_default();
         ensure!((3_500..6_000).contains(&length.as_millis()), "{name} of 4 s ended after {length:?}");
+        ensure!(last > Duration::from_millis(3_500), "the playing time of {name} ended at {last:?}");
         lines.push(format!("{codec:?} {count} packets in {} ms, playing time {} ms", length.as_millis(), last.as_millis()));
     }
     let player = EsPlayer::new(&suite.app)?;
     player.set_audio_stream_info(&audio_info(AudioCodec::Ac3))?;
-    let mut feed = Feed::new(EsStream::Audio, audio(&read(suite, "tone.ac3")?[..1_536 * 40], Duration::ZERO));
+    let first = audio(&read(suite, "tone.ac3")?[..1_536 * 40], Duration::ZERO);
+    let mut feed = Feed { continues: true, ..Feed::new(EsStream::Audio, first) };
     let second = audio(&read(suite, "tone.eac3")?, Duration::from_millis(32 * 40));
     player.prepare_async()?;
     let start = Instant::now();
@@ -618,11 +620,7 @@ fn dolby(suite: &Suite) -> Outcome {
             player.switch_audio_stream(&audio_info(AudioCodec::Eac3))?;
             feed = Feed { ready: true, ..Feed::new(EsStream::Audio, packets) };
         }
-        // The feed must not end the stream before the switch.
-        if feed.next < feed.packets.len() || second.is_none() {
-            let until = started.map_or(Duration::MAX, |start| start.elapsed() + AHEAD);
-            feed.give(&player, until)?;
-        }
+        feed.give(&player, started.map_or(Duration::MAX, |start| start.elapsed() + AHEAD))?;
     }
     let time = start.elapsed();
     ensure!(second.is_none() && time > Duration::from_secs(4), "the switch ended after {time:?}");
@@ -770,7 +768,8 @@ fn from_helper(suite: &Suite, task: &str) -> Result<Option<String>, Error> {
 fn preview(suite: &Suite) -> Outcome {
     let main = player(suite, FULL)?;
     main.set_video_stream_info(&video_info(VideoCodec::H264, 1280, 720, (1280, 720), PAL))?;
-    let small = player(suite, (WIDTH - 520, HEIGHT - 310, 480, 270))?;
+    let small = player(suite, FULL)?;
+    small.set_display_destination(WIDTH - 520, HEIGHT - 310, 480, 270)?;
     small.use_sub_decoder()?;
     small.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
     let feeds =
