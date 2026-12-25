@@ -923,6 +923,12 @@ crate::runtime::functions! {
         stop: gint64,
     ) -> gboolean;
     pub fn gst_element_sync_state_with_parent(element: *mut GstElement) -> gboolean;
+    pub fn gst_element_get_state(
+        element: *mut GstElement,
+        state: *mut GstState,
+        pending: *mut GstState,
+        timeout: GstClockTime,
+    ) -> GstStateChangeReturn;
     pub fn gst_element_set_state(
         element: *mut GstElement,
         state: GstState,

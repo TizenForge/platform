@@ -63,7 +63,7 @@ All programs of the TV share the list of the GStreamer plugins in `GST_REGISTRY_
 
 On 2026-12-25, `checks` played H.264 with AAC, VP9 with HDR10 and HDR10+, AC-3, E-AC-3 and PCM on the S90C with `libesplusplayer.so` and with this player. Both played each stream to its end and dropped no frame. The start took 278 ms with the library and 249 to 325 ms with this player. Without preroll it took 112 ms and 18 ms.
 
-A player that gives no sound still has a correct playing time. So the sound checks of `checks` record the capture device `hw:0,5` of the TV, which has the sound after the DSP and before the volume, and they fail if the tone is missing. An app of the owner can open this device. On 2026-12-25, the loopback of the USB output, PulseAudio source `alsa_input.hw_3_2`, gave the same result.
+A player that gives no sound still has a correct playing time. So the sound checks of `checks` record the capture device `hw:0,5` of the TV, which has the sound after the DSP and before the volume, and they fail if the tone is missing. An app of the owner can open this device. A TV without `arecord` or this device gives "sound not recorded" and no error. On 2026-12-25, the loopback of the USB output, PulseAudio source `alsa_input.hw_3_2`, gave the same result.
 
 Two calls before `prepare_async` change how the TV shows the video. `set_filmmaker_mode` lets the TV switch to Filmmaker Mode for the video if the user turned on Filmmaker Mode Auto. It has no effect before Tizen 5.5. `set_low_latency_mode` takes `LowLatency` options, for example `LowLatency::VIDEO | LowLatency::GAME` for cloud gaming. Each call adds to the earlier options. Both calls depend on the Home state of `tizenforge_system::AvOutput`.
 

@@ -3,24 +3,44 @@ use super::types::{VideoCodec, VideoStreamInfo};
 use crate::{ErrorKind, Result, call_error, cstring, message};
 use std::ffi::{CStr, c_int, c_void};
 use std::ptr::null_mut;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tizenforge_app::support::Code;
+use tizenforge_app::support::{Code, Listeners};
 use tizenforge_sys::avoc;
 use tizenforge_sys::tv_resource_information as information;
 use tizenforge_sys::tv_resource_manager as sys;
 use tizenforge_sys::tv_resource_manager::{rm_category_request_s, rm_device_request_s, rm_device_return_s};
 
+/// The player of a registration. `live` is false after the end of the registration.
+#[derive(Debug)]
+struct Owner {
+    player: usize,
+    live: Mutex<bool>,
+}
+
+static OWNERS: Listeners<Arc<Owner>> = Listeners::new();
+
 /// A registration at the resource manager, which needs a callback. Its number is different for each player of the TV.
 #[derive(Debug)]
-struct Client(c_int);
+struct Client {
+    handle: c_int,
+    key: usize,
+    owner: Arc<Owner>,
+}
 
 impl Client {
-    fn new(application_id: &str, key: usize) -> Result<Client> {
+    fn new(application_id: &str, player: usize) -> Result<Client> {
+        let application_id = cstring(application_id)?;
+        let owner = Arc::new(Owner { player, live: Mutex::new(true) });
+        let key = OWNERS.add(owner.clone());
         let mut handle = 0;
         // SAFETY: the handle is a local value. The callback gets a key, not a pointer. No information about the app is valid.
-        unsafe { sys::rm_register(Some(conflict), key as *mut c_void, &mut handle, null_mut()) }?.code()?;
-        let client = Client(handle);
-        let application_id = cstring(application_id)?;
+        let registered = unsafe { sys::rm_register(Some(conflict), key as *mut c_void, &mut handle, null_mut()) };
+        if let Err(e) = registered.map_err(crate::Error::from).and_then(Code::code) {
+            OWNERS.remove(key);
+            return Err(e);
+        }
+        let client = Client { handle, key, owner };
         // SAFETY: the function only reads the text.
         unsafe { sys::rm_set_app_id(handle, application_id.as_ptr().cast_mut()) }?.code()?;
         Ok(client)
@@ -29,8 +49,11 @@ impl Client {
 
 impl Drop for Client {
     fn drop(&mut self) {
+        // The library does not wait for a callback that runs. A late one must not stop the next pipeline of the player.
+        OWNERS.remove(self.key);
+        *self.owner.live.lock().unwrap_or_else(|e| e.into_inner()) = false;
         // SAFETY: `self` is the only owner of the handle.
-        warn(unsafe { sys::rm_unregister(self.0) });
+        warn(unsafe { sys::rm_unregister(self.handle) });
     }
 }
 
@@ -54,8 +77,8 @@ impl AudioOutput {
         let client = Client::new(application_id, key)?;
         if avoc::LIBRARY.has("avoc_player_register_m") {
             // SAFETY: the functions take only numbers.
-            unsafe { avoc::avoc_player_register_m(surface, SOURCE, 0, client.0) }?.code()?;
-            let output = AudioOutput { player: client.0, _client: client };
+            unsafe { avoc::avoc_player_register_m(surface, SOURCE, 0, client.handle) }?.code()?;
+            let output = AudioOutput { player: client.handle, _client: client };
             // SAFETY: see above.
             unsafe { avoc::avoc_play_request_m(output.player, SOURCE, 0) }?.code()?;
             return Ok(output);
@@ -87,7 +110,9 @@ pub(super) struct DecoderLease {
 
 /// The manager ends the process if the resources do not come back in 4 seconds. The app can be too slow for that.
 unsafe extern "C" fn conflict(client: c_int, _: c_int, resources: *mut rm_device_request_s, key: *mut c_void) -> c_int {
-    if interrupt(key) {
+    let Some(owner) = OWNERS.with(key, |owner| owner.clone()) else { return 0 };
+    let live = owner.live.lock().unwrap_or_else(|e| e.into_inner());
+    if *live && interrupt(owner.player as *mut c_void) {
         // SAFETY: the manager gives its own resources, which are live during this call.
         warn(unsafe { sys::rm_deallocate_resources(client, resources) });
     }
@@ -119,7 +144,7 @@ impl DecoderLease {
         // The manager refuses a request while it takes the decoder from another player. The library of Samsung also asks again.
         for attempt in 0..5 {
             // SAFETY: the structures are live local values.
-            let returned = unsafe { sys::rm_allocate_resources(lease.client.0, &request, &mut given) }?;
+            let returned = unsafe { sys::rm_allocate_resources(lease.client.handle, &request, &mut given) }?;
             match returned.value {
                 0 => break,
                 1 => return Err(call_error(returned.function, given.error_type)),
@@ -152,7 +177,7 @@ impl Drop for DecoderLease {
             request.request_num = 1;
             request.device_id[0] = device;
             // SAFETY: the structure is a live local value.
-            let returned = unsafe { sys::rm_deallocate_resources(self.client.0, &mut request) };
+            let returned = unsafe { sys::rm_deallocate_resources(self.client.handle, &mut request) };
             // The call fails after a conflict, because `conflict` gave the decoder back.
             if let Err(e) = returned.map_err(crate::Error::from).and_then(Code::code) {
                 log::debug!("es player: {e}");

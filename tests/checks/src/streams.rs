@@ -30,6 +30,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "DTS and TrueHD audio", decoded),
     ("Streams", "speed and volume of the sound", speed_and_volume),
     ("Streams", "sound of a second player", second_player),
+    ("Streams", "speed during a seek", speed_in_seek),
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "compressed audio after a short use of PCM", after_pcm),
     ("Sound DSP", "PCM with a change before the start", before_start),
@@ -261,6 +262,8 @@ fn heard<T>(suite: &Suite, run: impl FnOnce() -> Result<T, Error>) -> Result<(T,
 fn sounds(name: &str, heard: Option<Heard>, shortest: Duration) -> Result<String, Error> {
     let Some(Heard { length, tone, .. }) = heard else { return Ok("sound not recorded".into()) };
     ensure!(length >= shortest, "{name} gave {} ms of sound, expected {} ms", length.as_millis(), shortest.as_millis());
+    // Each test sound is near 440 Hz, and DTS and TrueHD have another tone in each channel.
+    ensure!((330.0..500.0).contains(&tone), "{name} gave a sound with {tone:.0} Hz");
     Ok(format!("sound for {} ms with {tone:.0} Hz", length.as_millis()))
 }
 
@@ -1294,6 +1297,86 @@ fn second_player(suite: &Suite) -> Outcome {
     }
     let second = EsPlayer::new(&suite.app)?;
     second.set_audio_stream_info(&audio_info(AudioCodec::Ac3))?;
-    let sound = heard(suite, || play(suite, &mut [(&second, vec![Feed::new(EsStream::Audio, packets)])], |_| Ok(())))?.1;
+    let mut taken = None;
+    let run = || {
+        play(suite, &mut [(&second, vec![Feed::new(EsStream::Audio, packets)])], |_| {
+            // The stopped player must not take the decoder back.
+            taken.get_or_insert_with(|| first.switch_audio_stream(&audio_info(AudioCodec::Ac3)).is_ok());
+            Ok(())
+        })
+    };
+    let sound = heard(suite, run)?.1;
+    ensure!(taken == Some(false), "the first player still changes its sound");
     sounds("the second player", sound, LONG)
+}
+
+/// A sink that waits for the other stream holds a lock. A new speed must wait for the end of the seek and not for this lock.
+fn speed_in_seek(suite: &Suite) -> Outcome {
+    let mut lines = Vec::new();
+    for (codec, early) in [(AudioCodec::Ac3, false), (AudioCodec::Ac3, true), (AudioCodec::PcmS16, false), (AudioCodec::PcmS16, true)] {
+        let player = player(suite, FULL)?;
+        let mut pictures = video(&read(suite, "640x360.h264")?, H264, PAL, Duration::ZERO);
+        let half = pictures.last().map(|last| last.time + last.duration).unwrap_or_default();
+        pictures.extend(video(&read(suite, "640x360.h264")?, H264, PAL, half));
+        let sound = if codec == AudioCodec::Ac3 { audio(&read(suite, "tone.ac3")?, Duration::ZERO) } else { pcm(2, 2, 48_000) };
+        player.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
+        player.set_audio_stream_info(&AudioStreamInfo { codec, channels: 2, sample_rate: 48_000 })?;
+        let mut feeds = [Feed::new(EsStream::Audio, sound), Feed::new(EsStream::Video, pictures)];
+        let (mut started, mut sought, mut ended) = (false, 0, false);
+        let mut step = |time: Duration, until: &dyn Fn(bool, bool) -> bool, feeds: &mut [Feed]| -> Result<u32, Error> {
+            let begin = Instant::now();
+            while begin.elapsed() < time && !until(started, ended) {
+                for event in suite.wait(Duration::from_millis(10))? {
+                    match MediaEvent::from_event(&event) {
+                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::ReadyToPrepare(_), .. }) => {
+                            feeds.iter_mut().for_each(|feed| feed.ready = true);
+                        }
+                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared { .. }, .. }) => {
+                            player.start()?;
+                            started = true;
+                        }
+                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::SeekDone, .. }) => sought += 1,
+                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::EndOfStream, .. }) => ended = true,
+                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Error(e), .. }) => {
+                            return Err(format!("the player gave {e}").into());
+                        }
+                        _ => {}
+                    }
+                }
+                for feed in feeds.iter_mut() {
+                    feed.give(&player, Duration::MAX)?;
+                }
+                player.playing_time()?;
+            }
+            Ok(sought)
+        };
+        player.prepare_async()?;
+        step(LIMIT, &|started, _| started, &mut feeds)?;
+        step(Duration::from_millis(500), &|_, _| false, &mut feeds)?;
+        player.seek(Duration::ZERO)?;
+        player.seek(half)?;
+        for feed in &mut feeds {
+            (feed.next, feed.ended) = (feed.packets.iter().position(|packet| packet.time >= half).ok_or("the clip is too short")?, false);
+        }
+        let (sound, picture) = feeds.split_at_mut(1);
+        let change = || -> Result<Duration, Error> {
+            let begin = Instant::now();
+            player.set_playback_rate(2.0)?;
+            Ok(begin.elapsed())
+        };
+        let mut waited = if early { change()? } else { Duration::ZERO };
+        let without_pictures = step(Duration::from_millis(400), &|_, _| false, sound)?;
+        if !early {
+            waited = change()?;
+        }
+        ensure!(waited < Duration::from_millis(200), "{codec:?}: the new speed took {waited:?}");
+        ensure!(without_pictures == 0, "{codec:?}: a seek ended {without_pictures} times without a picture");
+        let begin = Instant::now();
+        let sought = step(LIMIT, &|_, ended| ended, picture)?;
+        let length = begin.elapsed();
+        ensure!(sought == 1, "{codec:?}: the seeks ended {sought} times");
+        ensure!(length < half * 3 / 4, "{codec:?}: {half:?} at the speed 2 took {length:?}");
+        lines.push(format!("{codec:?} {}: {} ms", if early { "before the packets" } else { "after the sound" }, length.as_millis()));
+    }
+    Ok(lines.join("; "))
 }

@@ -38,6 +38,8 @@ struct Shared {
     seeking: AtomicBool,
     /// True for a stream that must report the position of a seek.
     asks: [AtomicBool; 2],
+    /// `mmpcmsink` has the sound DSP.
+    surround: AtomicBool,
 }
 
 static PLAYERS: Listeners<Arc<Shared>> = Listeners::new();
@@ -64,7 +66,21 @@ impl Shared {
     fn set_state(&self, state: GstState) -> Result<bool> {
         match &*self.pipeline() {
             Some(pipeline) => pipeline.set_state(state),
-            None => Err(message(ErrorKind::InvalidOperation, "the player is stopped")),
+            None => Err(stopped()),
+        }
+    }
+
+    /// The pipeline has no change that waits for packets.
+    fn settled(&self) -> bool {
+        self.prepared.load(Ordering::SeqCst) && !self.seeking.load(Ordering::SeqCst)
+    }
+
+    /// Ends the PCM mode of the sound DSP once.
+    fn end_surround(&self) {
+        if self.surround.swap(false, Ordering::SeqCst)
+            && let Err(e) = play_silence()
+        {
+            log::warn!("es player: the sound DSP stays in the PCM mode: {e}");
         }
     }
 
@@ -83,11 +99,14 @@ impl Shared {
 /// that ends already.
 fn interrupt(key: *mut c_void) -> bool {
     let Some(shared) = player(key) else { return false };
-    if let Some(pipeline) = shared.pipeline().take()
-        && let Err(e) = pipeline.set_state(GstState::GST_STATE_NULL)
-    {
+    let mut pipeline = shared.pipeline();
+    let Some(playing) = pipeline.take() else { return true };
+    if let Err(e) = playing.set_state(GstState::GST_STATE_NULL) {
         log::error!("es player: {e}");
     }
+    // The lock ends only now, so that `close` and `join` do not use the decoder at the same time.
+    drop(pipeline);
+    shared.end_surround();
     shared.push(key, EsPlayerEvent::Interrupted);
     true
 }
@@ -177,6 +196,8 @@ struct Stream {
     ended: bool,
     /// The stream joined a pipeline that already played, so its running time has an offset.
     joined: bool,
+    /// The player of a stream with `mmpcmsink`.
+    surround: Option<Arc<Shared>>,
     _lease: Option<DecoderLease>,
     _output: Option<AudioOutput>,
 }
@@ -251,6 +272,10 @@ const _: () = {
     moves_between_threads::<EsPlayer>();
 };
 
+fn stopped() -> crate::Error {
+    message(ErrorKind::InvalidOperation, "the player is stopped")
+}
+
 fn no_stream() -> crate::Error {
     message(ErrorKind::InvalidOperation, "the player does not have this stream")
 }
@@ -275,6 +300,7 @@ impl EsPlayer {
             prepared: AtomicBool::new(false),
             seeking: AtomicBool::new(false),
             asks: Default::default(),
+            surround: AtomicBool::new(false),
         });
         let limits = |bytes| Limits { bytes, time: Duration::MAX, underrun_bytes: 0, underrun_time: 0 };
         let state = State {
@@ -355,6 +381,9 @@ impl EsPlayer {
     /// has, so the app gives the new audio from the playing time.
     pub fn switch_audio_stream(&self, info: &AudioStreamInfo) -> Result<()> {
         let state = &mut *self.state.borrow_mut();
+        if state.pipeline.is_none() {
+            return Err(stopped());
+        }
         state.audio = Some(info.clone());
         // `omx_audiodec` ignores new caps and reads each packet as its first codec, so the stream needs new elements.
         state.remove(EsStream::Audio)?;
@@ -434,7 +463,10 @@ impl EsPlayer {
 
     /// Adds a stream to the pipeline.
     fn add(&self, state: &mut State, stream: EsStream) -> Result<()> {
-        let pipeline = state.pipeline.clone().ok_or_else(no_stream)?;
+        // A stopped player must not take a decoder from the player that stopped it.
+        if self.shared.pipeline().is_none() {
+            return Err(stopped());
+        }
         let mut new = match stream {
             EsStream::Audio => self.open_audio(state),
             EsStream::Video => self.open_video(state),
@@ -446,30 +478,37 @@ impl EsPlayer {
         for (signal, callback) in [c"seek-data", c"need-data", c"enough-data"].into_iter().zip(callbacks) {
             new.source.connect(signal, callback, self.key)?;
         }
+        self.join(state, &mut new)?;
+        state.streams[stream as usize] = Some(new);
+        let applied = match stream {
+            EsStream::Audio => state.apply_sound(),
+            EsStream::Video => state.show(),
+        };
+        if let Err(e) = applied {
+            state.remove(stream)?;
+            return Err(e);
+        }
+        self.push(EsPlayerEvent::ReadyToPrepare(stream));
+        Ok(())
+    }
+
+    /// Connects a new stream. The lock keeps `interrupt` away until the pipeline has the stream or it is out again.
+    fn join(&self, state: &State, new: &mut Stream) -> Result<()> {
+        let pipeline = self.shared.pipeline();
+        let pipeline = pipeline.as_ref().ok_or_else(stopped)?;
         if state.fed {
             // A sink that waits for its first packet stops the clock of a pipeline that plays.
             new.sink.set("async", "false")?;
         }
         pipeline.add(&new.bin)?;
-        new.bin.set_state(GstState::GST_STATE_READY)?;
-        if state.fed {
-            let running = pipeline.running_time(state.playing)?;
-            new.source.set_offset(running)?;
-            new.source.start_at(state.rate, pipeline.position().unwrap_or(state.position))?;
-            new.bin.follow_parent()?;
-            new.joined = true;
-            if !state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
-                // The option has no effect until the next seek.
-                new.sink.set("async", "true")?;
-            }
+        let joined = new.follow(pipeline, state);
+        // A bin that fails would stop each later change of the pipeline.
+        if joined.is_err()
+            && let Err(e) = pipeline.remove(&new.bin)
+        {
+            log::error!("es player: {e}");
         }
-        state.streams[stream as usize] = Some(new);
-        match stream {
-            EsStream::Audio => state.apply_sound()?,
-            EsStream::Video => state.show()?,
-        }
-        self.push(EsPlayerEvent::ReadyToPrepare(stream));
-        Ok(())
+        joined
     }
 
     fn open_audio(&self, state: &State) -> Result<Stream> {
@@ -491,6 +530,10 @@ impl EsPlayer {
             }
             stream => stream,
         }?;
+        if stream.elements.sound == Some(SoundSink::Surround) {
+            self.shared.surround.store(true, Ordering::SeqCst);
+            stream.surround = Some(self.shared.clone());
+        }
         if stream.elements.sound == Some(SoundSink::Mixer) {
             // PulseAudio has its own registration at the output service.
             return Ok(stream);
@@ -527,6 +570,8 @@ impl EsPlayer {
         for stream in state.streams.iter().flatten() {
             stream.source.start_at(state.rate, state.position)?;
         }
+        state.set_sound_rate()?;
+        state.rate_due = false;
         let done = self.shared.set_state(GstState::GST_STATE_PAUSED)?;
         state.fed = true;
         for stream in state.streams.iter_mut().flatten() {
@@ -587,6 +632,7 @@ impl EsPlayer {
         let entry = state.streams[stream as usize].as_mut().ok_or_else(no_stream)?;
         if state.fed {
             packet.give(&entry.source)?;
+            self.change_due_rate(state);
         } else {
             entry.waiting.push(packet);
             self.feed(state)?;
@@ -637,7 +683,21 @@ impl EsPlayer {
 
     fn play(&self, state: &mut State) -> Result<()> {
         self.shared.set_state(GstState::GST_STATE_PLAYING)?;
-        if state.rate_due { state.change_rate() } else { Ok(()) }
+        self.change_due_rate(state);
+        Ok(())
+    }
+
+    /// Gives the sinks a new rate when they can take it. A sink that waits for the packets of the other stream, or that waits
+    /// in the pause, holds the lock that the change needs. So the next packet or question for the time tries again.
+    /// The pipeline plays again only some time after `ASYNC_DONE`, and until then its clock has the time before the seek.
+    fn change_due_rate(&self, state: &mut State) {
+        if state.rate_due
+            && self.shared.settled()
+            && state.pipeline.as_ref().is_some_and(|pipeline| pipeline.plays().unwrap_or(false))
+            && let Err(e) = state.change_rate()
+        {
+            log::debug!("es player: the rate changes later: {e}");
+        }
     }
 
     pub fn pause(&self) -> Result<()> {
@@ -660,8 +720,9 @@ impl EsPlayer {
     }
 
     fn close(&self, state: &mut State) {
-        // The resource manager can take the pipeline at the same time, so only one of both stops it.
-        self.shared.pipeline().take();
+        // `interrupt` gives the decoder to another player after it had this lock, so the pipeline must stop inside it.
+        let mut shared = self.shared.pipeline();
+        shared.take();
         if let Some(pipeline) = state.pipeline.take() {
             for result in [pipeline.set_state(GstState::GST_STATE_NULL).map(drop), pipeline.set_messages(None, 0)] {
                 if let Err(e) = result {
@@ -669,6 +730,7 @@ impl EsPlayer {
                 }
             }
         }
+        drop(shared);
         state.streams = [None, None];
         (state.fed, state.playing, state.position) = (false, false, Duration::ZERO);
         self.shared.prepared.store(false, Ordering::SeqCst);
@@ -702,11 +764,10 @@ impl EsPlayer {
         }
         state.rate_due = false;
         state.set_sound_rate()?;
+        // An earlier seek can still end until the flush of this one. This one ends only with packets that come later.
+        self.shared.seeking.store(false, Ordering::SeqCst);
+        pipeline.seek(state.rate, position)?;
         self.shared.seeking.store(true, Ordering::SeqCst);
-        if let Err(e) = pipeline.seek(state.rate, position) {
-            self.shared.seeking.store(false, Ordering::SeqCst);
-            return Err(e);
-        }
         if state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
             self.shared.arrive(self.key as *mut c_void);
         }
@@ -716,7 +777,8 @@ impl EsPlayer {
     /// The time of the shown frame, or of the sound without a video.
     pub fn playing_time(&self) -> Result<Duration> {
         let state = &mut *self.state.borrow_mut();
-        let ready = state.fed && self.shared.prepared.load(Ordering::SeqCst) && !self.shared.seeking.load(Ordering::SeqCst);
+        self.change_due_rate(state);
+        let ready = state.fed && self.shared.settled();
         if let Some(pipeline) = state.pipeline.as_ref().filter(|_| ready) {
             // The sound sink can fall back to 0 at the end of the stream.
             state.position = state.position.max(pipeline.position()?);
@@ -734,20 +796,19 @@ impl EsPlayer {
         self.state.borrow().sink(EsStream::Video)?.number(c"dropped-frames")
     }
 
-    /// Plays at `rate` times the normal speed, with the audio at the same pitch.
+    /// Plays at `rate` times the normal speed, with the audio at the same pitch. During a preparation, a seek or a pause, the
+    /// rate changes after its end, with the next packet or the next call of `playing_time`.
     pub fn set_playback_rate(&self, rate: f64) -> Result<()> {
+        if !rate.is_finite() || rate <= 0.0 {
+            return Err(message(ErrorKind::InvalidParameter, format!("the rate {rate} is not possible")));
+        }
         let state = &mut *self.state.borrow_mut();
         if rate == state.rate {
             return Ok(());
         }
-        state.rate = rate;
-        // A sink that waits in the pause holds the lock that the change needs.
-        if state.playing && state.fed {
-            state.change_rate()
-        } else {
-            state.rate_due = true;
-            Ok(())
-        }
+        (state.rate, state.rate_due) = (rate, true);
+        self.change_due_rate(state);
+        Ok(())
     }
 
     /// The amplitude of the sound of this player in percent, on top of the volume of the TV.
@@ -790,19 +851,34 @@ impl Stream {
             waiting: Vec::new(),
             ended: false,
             joined: false,
+            surround: None,
             _lease: lease,
             _output: None,
         })
+    }
+
+    /// Takes the state of the pipeline, and its time if it already started.
+    fn follow(&mut self, pipeline: &Element, state: &State) -> Result<()> {
+        self.bin.set_state(GstState::GST_STATE_READY)?;
+        if state.fed {
+            self.source.set_offset(pipeline.running_time()?)?;
+            self.source.start_at(state.rate, pipeline.position().unwrap_or(state.position))?;
+            self.bin.follow_parent()?;
+            self.joined = true;
+            if !state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
+                // The option has no effect until the next seek.
+                self.sink.set("async", "true")?;
+            }
+        }
+        Ok(())
     }
 }
 
 impl Drop for Stream {
     fn drop(&mut self) {
         // The registration of the sound output ends after this function.
-        if self.elements.sound == Some(SoundSink::Surround)
-            && let Err(e) = play_silence()
-        {
-            log::warn!("es player: the sound DSP stays in the PCM mode: {e}");
+        if let Some(shared) = &self.surround {
+            shared.end_surround();
         }
     }
 }
@@ -880,7 +956,7 @@ impl State {
     /// Gives the sinks a segment with the new rate from the current position, so no packet is lost.
     fn change_rate(&mut self) -> Result<()> {
         let pipeline = self.pipeline.as_ref().ok_or_else(no_stream)?;
-        let (position, running) = (pipeline.position()?, pipeline.running_time(true)?);
+        let (position, running) = (pipeline.position()?, pipeline.running_time()?);
         self.set_sound_rate()?;
         for stream in self.streams.iter().flatten() {
             stream.tempo.send_segment(self.rate, position, running)?;

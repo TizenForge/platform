@@ -1,7 +1,7 @@
 use std::time::Duration;
 use tizenforge_sys::drmdecrypt::{self, drm_secure_handle};
 
-/// One of the two elementary streams of an [`EsPlayer`].
+/// One of the two elementary streams of an [`EsPlayer`](crate::EsPlayer).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum EsStream {
     Audio,
@@ -85,7 +85,7 @@ pub struct AudioStreamInfo {
     pub sample_rate: u32,
 }
 
-/// The low-latency options of an [`EsPlayer`]. Combine them with `|`.
+/// The low-latency options of an [`EsPlayer`](crate::EsPlayer). Combine them with `|`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct LowLatency(u32);
 
@@ -168,7 +168,7 @@ pub enum BufferStatus {
     Overrun,
 }
 
-/// A limit of the packet buffer that an [`EsPlayer`] keeps for each stream.
+/// A limit of the packet buffer that an [`EsPlayer`](crate::EsPlayer) keeps for each stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BufferLimit {
     /// The player answers `Submit::Full` when the packets in the buffer last this long. The start has no limit.
@@ -181,7 +181,7 @@ pub enum BufferLimit {
     UnderrunBytes(u8),
 }
 
-/// An event of an [`EsPlayer`], in `MediaEvent::EsPlayer`.
+/// An event of an [`EsPlayer`](crate::EsPlayer), in `MediaEvent::EsPlayer`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EsPlayerEvent {
     /// The player takes packets of the stream. Give packets until `Prepared`.

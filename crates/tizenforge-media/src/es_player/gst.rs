@@ -158,10 +158,10 @@ impl Element {
 
     /// Stops an element of this bin and removes it.
     pub fn remove(&self, child: &Element) -> Result<()> {
-        child.set_state(GstState::GST_STATE_NULL)?;
+        let stopped = child.set_state(GstState::GST_STATE_NULL);
         // SAFETY: both elements are live, and `child` keeps its own reference.
         let _ = unsafe { sys::gst_bin_remove(self.0.cast(), child.0) }?;
-        Ok(())
+        stopped.map(drop)
     }
 
     /// Sets a property from its text. GStreamer logs a warning for a property that the TV does not have.
@@ -174,6 +174,14 @@ impl Element {
 
     /// The value of a property with an unsigned integer.
     pub fn number(&self, property: &CStr) -> Result<u64> {
+        // SAFETY: the element is live, so its class is live too.
+        let found = unsafe {
+            let class = (*self.0.cast::<gobject::GObject>()).g_type_instance.g_class;
+            gobject::g_object_class_find_property(class.cast(), property.as_ptr())
+        }?;
+        if found.value.is_null() {
+            return Err(message(ErrorKind::NotSupported, format!("GStreamer has no property {}", property.to_string_lossy())));
+        }
         let mut value = 0u64;
         // SAFETY: the element is live. The value has space for each integer, and the TV is little-endian.
         unsafe { gobject::g_object_get()?(self.0.cast(), property.as_ptr(), &raw mut value, std::ptr::null::<c_char>()) };
@@ -208,11 +216,20 @@ impl Element {
         }
     }
 
+    /// The element plays and has no change of its state.
+    pub fn plays(&self) -> Result<bool> {
+        let mut state = GstState::GST_STATE_NULL;
+        // SAFETY: the element is live, and the result is a local value. The call does not wait.
+        let change = unsafe { sys::gst_element_get_state(self.0, &mut state, null_mut(), 0) }?.value;
+        Ok(change == GstStateChangeReturn::GST_STATE_CHANGE_SUCCESS && state == GstState::GST_STATE_PLAYING)
+    }
+
     /// The time that a pipeline played since its last seek.
-    pub fn running_time(&self, playing: bool) -> Result<Duration> {
+    pub fn running_time(&self) -> Result<Duration> {
+        let plays = self.plays()?;
         // SAFETY: the pipeline is live, and the reference to its clock ends here.
         let time = unsafe {
-            let clock = if playing { sys::gst_element_get_clock(self.0)?.value } else { null_mut() };
+            let clock = if plays { sys::gst_element_get_clock(self.0)?.value } else { null_mut() };
             if clock.is_null() {
                 sys::gst_element_get_start_time(self.0)?.value
             } else {
