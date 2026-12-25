@@ -160,6 +160,9 @@ impl Drop for SecurePacket {
 /// Copies the clear packets of a protected stream into the TrustZone, because the secure decoders take only handles.
 pub(super) struct ClearPackets(*mut dummydrm_client);
 
+// SAFETY: the library locks the client in each call.
+unsafe impl Send for ClearPackets {}
+
 impl ClearPackets {
     pub fn new() -> Result<ClearPackets> {
         // SAFETY: the function has no conditions.

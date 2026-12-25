@@ -241,6 +241,11 @@ pub struct EsPlayer {
     state: RefCell<State>,
 }
 
+const _: () = {
+    const fn moves_between_threads<T: Send>() {}
+    moves_between_threads::<EsPlayer>();
+};
+
 fn no_stream() -> crate::Error {
     message(ErrorKind::InvalidOperation, "the player does not have this stream")
 }
