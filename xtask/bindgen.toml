@@ -520,6 +520,7 @@ items = [
     "gst_element_get_state",
     "gst_element_sync_state_with_parent",
     "gst_pad_send_event",
+    "gst_pad_get_sticky_event",
     "gst_pad_set_offset",
     "gst_pad_add_probe",
     "gst_parse_bin_from_description",
@@ -1182,6 +1183,16 @@ depends = ["avutil-common"]
 name = "avoc"
 soname = ["libavoc.so"]
 own = ["avoc.h"]
+
+[[library]]
+name = "avoc-mls"
+soname = ["libavoc-mls.so"]
+own = ["avoc_mls.h"]
+
+[[library]]
+name = "capi-screensaver"
+soname = ["libcapi-screensaver.so"]
+own = ["capi_screensaver.h"]
 
 [[library]]
 name = "drmdecrypt"

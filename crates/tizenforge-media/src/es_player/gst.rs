@@ -8,9 +8,9 @@ use std::sync::OnceLock;
 use std::time::Duration;
 use tizenforge_sys::gst_video;
 use tizenforge_sys::gstreamer::{
-    self as sys, GstBuffer, GstElement, GstEvent, GstFlowReturn, GstFormat, GstMapFlags, GstMapInfo, GstMessage, GstMessageType,
-    GstMiniObject, GstPad, GstPadProbeInfo, GstPadProbeReturn, GstPadProbeType, GstSeekFlags, GstSeekType, GstSegment, GstState,
-    GstStateChangeReturn,
+    self as sys, GstBuffer, GstBus, GstBusSyncReply, GstElement, GstEvent, GstEventType, GstFlowReturn, GstFormat, GstMapFlags, GstMapInfo,
+    GstMessage, GstMessageType, GstMiniObject, GstPad, GstPadProbeInfo, GstPadProbeReturn, GstPadProbeType, GstSeekFlags, GstSeekType,
+    GstSegment, GstState, GstStateChangeReturn,
 };
 use tizenforge_sys::{glib, gobject};
 
@@ -172,14 +172,22 @@ impl Element {
         Ok(())
     }
 
-    /// The value of a property with an unsigned integer.
-    pub fn number(&self, property: &CStr) -> Result<u64> {
+    pub fn has(&self, property: &CStr) -> bool {
+        self.find(property).is_ok_and(|found| found)
+    }
+
+    fn find(&self, property: &CStr) -> Result<bool> {
         // SAFETY: the element is live, so its class is live too.
         let found = unsafe {
             let class = (*self.0.cast::<gobject::GObject>()).g_type_instance.g_class;
             gobject::g_object_class_find_property(class.cast(), property.as_ptr())
         }?;
-        if found.value.is_null() {
+        Ok(!found.value.is_null())
+    }
+
+    /// The value of a property with an unsigned integer.
+    pub fn number(&self, property: &CStr) -> Result<u64> {
+        if !self.find(property)? {
             return Err(message(ErrorKind::NotSupported, format!("GStreamer has no property {}", property.to_string_lossy())));
         }
         let mut value = 0u64;
@@ -293,6 +301,24 @@ impl Element {
         Ok(())
     }
 
+    /// The element knows the segment of its next packet, or its stream ended.
+    pub fn has_segment(&self) -> Result<bool> {
+        // SAFETY: the element is live and has the pad. The references to the pad and to the event end here.
+        unsafe {
+            let pad = sys::gst_element_get_static_pad(self.0, c"sink".as_ptr())?.value;
+            let mut found = false;
+            for kind in [GstEventType::GST_EVENT_SEGMENT, GstEventType::GST_EVENT_EOS] {
+                let event = sys::gst_pad_get_sticky_event(pad, kind, 0)?.value;
+                if !event.is_null() {
+                    let _ = sys::gst_mini_object_unref(event.cast())?;
+                    found = true;
+                }
+            }
+            unref(pad);
+            Ok(found)
+        }
+    }
+
     /// Shows the video of a sink in an area of a surface.
     pub fn set_window(&self, surface: u32, (x, y, width, height): (i32, i32, i32, i32)) -> Result<()> {
         // SAFETY: the sink is live and has the interface of a video overlay.
@@ -382,13 +408,16 @@ impl Element {
         }
     }
 
-    /// Calls `handler` with each message of a pipeline, on the thread that sends it. `None` removes the handler.
-    pub fn set_messages(&self, handler: sys::GstBusSyncHandler, data: usize) -> Result<()> {
+    /// Calls `handler` with each message of a pipeline, on the thread that sends it. A pipeline takes one handler.
+    pub fn set_messages(
+        &self,
+        handler: unsafe extern "C" fn(*mut GstBus, *mut GstMessage, *mut c_void) -> GstBusSyncReply,
+        data: usize,
+    ) -> Result<()> {
         // SAFETY: the pipeline is live, and the reference to its bus ends here.
         unsafe {
             let bus = sys::gst_pipeline_get_bus(self.0.cast())?.value;
-            // GStreamer before 1.16 refuses to replace a handler, so a removal must come first.
-            let _ = sys::gst_bus_set_sync_handler(bus, handler, data as *mut c_void, None)?;
+            let _ = sys::gst_bus_set_sync_handler(bus, Some(handler), data as *mut c_void, None)?;
             unref(bus);
         }
         Ok(())
@@ -528,6 +557,12 @@ impl Buffer {
         }
         Ok(())
     }
+}
+
+/// True if the TV has the element and the element has the property.
+pub(super) fn has_property(element: &str, property: &CStr) -> bool {
+    let found = Element::parse(&format!("{element} name=element")).and_then(|bin| bin.child("element"));
+    found.is_ok_and(|element| element.has(property))
 }
 
 #[cfg(test)]

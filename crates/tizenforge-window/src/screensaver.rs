@@ -1,4 +1,6 @@
 //! Keeps the screen saver off or shows it now, with the Wayland interface `tizen_tv_screensaver` of the TV compositor.
+//! Tizen 3.0 does not have the interface. There the module calls the library that the TV media player uses, which only
+//! resets the screen saver.
 //!
 //! The module uses the connection of the windows. A `Hold` that comes before the first `Window` takes effect when the
 //! window connects. Without a window, as in a service app, the module sends nothing.
@@ -7,6 +9,7 @@ use crate::protocol_tv::tizen_tv_screensaver::TizenTvScreensaver;
 use std::ffi::{c_char, c_int, c_void};
 use std::sync::{Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
+use tizenforge_sys::capi_screensaver as sys;
 use wayland_client::Connection;
 
 // The TV media player restarts the timer at this interval while it plays.
@@ -48,43 +51,77 @@ static OVERRIDE_RESET: LazyLock<bool> = LazyLock::new(|| {
     has
 });
 
-fn override_reset(saver: &TizenTvScreensaver, value: u32) {
-    if *OVERRIDE_RESET {
-        saver.override_reset(value);
+#[derive(Clone, Copy)]
+enum Request {
+    Reset,
+    ResetTimeout,
+    OverrideReset(u32),
+    SetTimeout(u32),
+}
+
+enum Saver {
+    Compositor(Connection, TizenTvScreensaver),
+    Library,
+}
+
+impl Saver {
+    fn send(&self, what: &str, requests: &[Request]) {
+        let sent = match self {
+            Saver::Compositor(connection, saver) => {
+                for &request in requests {
+                    match request {
+                        Request::Reset => saver.reset(),
+                        Request::ResetTimeout => saver.reset_timeout(),
+                        Request::OverrideReset(value) if *OVERRIDE_RESET => saver.override_reset(value),
+                        Request::OverrideReset(_) => {}
+                        Request::SetTimeout(milliseconds) => saver.set_timeout(milliseconds),
+                    }
+                }
+                crate::flush(connection).map_err(|e| e.to_string())
+            }
+            Saver::Library => requests.iter().try_for_each(|&request| library(request)),
+        };
+        if let Err(e) = sent {
+            log::warn!("screensaver: {what}: {e}");
+        }
     }
 }
 
-struct Compositor {
-    connection: Connection,
-    saver: TizenTvScreensaver,
-}
-
-impl Compositor {
-    fn send(&self, what: &str, requests: impl FnOnce(&TizenTvScreensaver)) {
-        requests(&self.saver);
-        if let Err(e) = crate::flush(&self.connection) {
-            log::warn!("screensaver: {what}: {e}");
-        }
+fn library(request: Request) -> std::result::Result<(), String> {
+    let result = match request {
+        // SAFETY: the function takes no arguments.
+        Request::Reset => unsafe { sys::screensaver_reset() },
+        // SAFETY: the function takes no arguments.
+        Request::ResetTimeout => unsafe { sys::screensaver_reset_timeout() },
+        Request::OverrideReset(_) | Request::SetTimeout(_) => return Ok(()),
+    };
+    match result.map(|returned| returned.value) {
+        Ok(0) => Ok(()),
+        Ok(code) => Err(format!("the library gave {code}")),
+        Err(e) => Err(e.to_string()),
     }
 }
 
 struct State {
     holds: usize,
     generation: u64,
-    compositor: Option<Compositor>,
+    saver: Option<Saver>,
 }
 
-static STATE: Mutex<State> = Mutex::new(State { holds: 0, generation: 0, compositor: None });
+static STATE: Mutex<State> = Mutex::new(State { holds: 0, generation: 0, saver: None });
 static CHANGED: Condvar = Condvar::new();
 
 fn state() -> MutexGuard<'static, State> {
     STATE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-// The window connection gives the interface once. The holds that came before it take effect now.
-pub(crate) fn attach(connection: Connection, saver: TizenTvScreensaver) {
+// The first window connects once. The holds that came before it take effect now.
+pub(crate) fn attach(connection: Connection, saver: Option<TizenTvScreensaver>) {
     let mut state = state();
-    state.compositor = Some(Compositor { connection, saver });
+    state.saver = Some(match saver {
+        Some(saver) => Saver::Compositor(connection, saver),
+        None => Saver::Library,
+    });
     if state.holds > 0 {
         start(&mut state);
     }
@@ -93,15 +130,11 @@ pub(crate) fn attach(connection: Connection, saver: TizenTvScreensaver) {
 fn start(state: &mut State) {
     state.generation += 1;
     let generation = state.generation;
-    let Some(compositor) = &state.compositor else {
+    let Some(saver) = &state.saver else {
         log::info!("screensaver: hold, which takes effect when a window connects");
         return;
     };
-    compositor.send("hold", |saver| {
-        saver.reset();
-        override_reset(saver, 0);
-        saver.reset_timeout();
-    });
+    saver.send("hold", &[Request::Reset, Request::OverrideReset(0), Request::ResetTimeout]);
     log::info!("screensaver: hold");
     if let Err(e) = std::thread::Builder::new().name("screensaver".into()).spawn(move || keep_off(generation)) {
         log::warn!("screensaver: {e}");
@@ -115,8 +148,8 @@ fn keep_off(generation: u64) {
         if state.holds == 0 || state.generation != generation {
             return;
         }
-        if let Some(compositor) = &state.compositor {
-            compositor.send("reset timeout", TizenTvScreensaver::reset_timeout);
+        if let Some(saver) = &state.saver {
+            saver.send("reset timeout", &[Request::ResetTimeout]);
         }
     }
 }
@@ -161,37 +194,32 @@ impl Drop for Hold {
     }
 }
 
-/// The window connection has the interface `tizen_tv_screensaver`. It is false before the first `Window`.
+/// A window is connected, so a [`Hold`] takes effect.
 pub fn is_available() -> bool {
-    state().compositor.is_some()
+    state().saver.is_some()
 }
 
 /// Restarts the timer of the screen saver, as a key of the remote does. A screen saver that is on stays on.
 pub fn reset() {
     let state = state();
     let held = state.holds > 0;
-    if let Some(compositor) = &state.compositor {
-        compositor.send("reset timeout", |saver| {
-            if !held {
-                override_reset(saver, 0);
-            }
-            saver.reset_timeout();
-            if !held {
-                override_reset(saver, 1);
-            }
-        });
+    if let Some(saver) = &state.saver {
+        let requests = [Request::OverrideReset(0), Request::ResetTimeout, Request::OverrideReset(1)];
+        saver.send("reset timeout", if held { &requests[1..2] } else { &requests });
     }
 }
 
-/// Shows the screen saver of the TV now. The next key closes it. Gives false before the first `Window`.
+/// Shows the screen saver of the TV now. The next key closes it. Gives false before the first `Window` and on Tizen 3.0.
 ///
 /// The compositor starts the saver when its timer ends, so this sets a timer of 1 ms and gives the time of the TV back
 /// after 2 s. The TV settings can switch the screen saver off, and the compositor then shows nothing.
 pub fn show() -> bool {
-    let Some(compositor) = &state().compositor else {
+    let state = state();
+    let Some(saver @ Saver::Compositor(..)) = &state.saver else {
         return false;
     };
-    compositor.send("show", |saver| saver.set_timeout(1));
+    saver.send("show", &[Request::SetTimeout(1)]);
+    drop(state);
     log::info!("screensaver: show");
     let restore = || {
         std::thread::sleep(SHOW_WITHIN);
@@ -206,11 +234,8 @@ pub fn show() -> bool {
 
 // A QD panel takes its default for a time that is too long, and refuses 0. Other panels take the time of the TV settings for 0.
 fn restore_timeout() {
-    if let Some(compositor) = &state().compositor {
-        compositor.send("restore the timeout", |saver| {
-            saver.set_timeout(u32::MAX);
-            saver.set_timeout(0);
-        });
+    if let Some(saver) = &state().saver {
+        saver.send("restore the timeout", &[Request::SetTimeout(u32::MAX), Request::SetTimeout(0)]);
     }
 }
 
@@ -227,16 +252,16 @@ pub fn release() -> bool {
 fn end(state: &mut State) {
     state.generation += 1;
     CHANGED.notify_all();
-    if let Some(compositor) = &state.compositor {
-        compositor.send("release", |saver| override_reset(saver, 1));
+    if let Some(saver) = &state.saver {
+        saver.send("release", &[Request::OverrideReset(1)]);
         log::info!("screensaver: release");
     }
 }
 
 // Ends a screen saver that is on. Its window covers a new app and takes the keys, but `tizen_visibility` reports the app as unobscured.
 pub(crate) fn wake() {
-    if let Some(compositor) = &state().compositor {
-        compositor.send("wake", TizenTvScreensaver::reset);
+    if let Some(saver) = &state().saver {
+        saver.send("wake", &[Request::Reset]);
         log::info!("screensaver: wake");
     }
 }
@@ -256,11 +281,13 @@ mod tests {
     #[ignore = "needs the TV firmware"]
     fn firmware_client_library_gives_the_number_of_requests() {
         let expected = match std::env::var("TIZEN_VERSION").unwrap().as_str() {
+            "3.0" => None,
             "4.0" | "5.0" | "5.5" | "6.0" => Some(9),
             "6.5" | "7.0" => Some(10),
             "8.0" => Some(11),
             _ => Some(13),
         };
         assert_eq!(requests("libtizen-extension-tv-client.so.0"), expected);
+        assert!(sys::LIBRARY.has("screensaver_reset") && sys::LIBRARY.has("screensaver_reset_timeout"));
     }
 }

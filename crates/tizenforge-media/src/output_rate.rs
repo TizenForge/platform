@@ -106,7 +106,7 @@ fn query(timeout: Duration) -> Result<u32> {
         return Err(error("pa_context_connect"));
     }
     let mut rate = 0u32;
-    // SAFETY: the context is ready. `rate` outlives the operation, because the operation drops before this function returns.
+    // SAFETY: the context is ready. The callback runs only in `run_until`, so it does not run after the end of `rate`.
     let operation =
         unsafe { sys::pa_context_get_sink_info_by_name(context.0, c"@DEFAULT_SINK@".as_ptr(), Some(sink_info), (&raw mut rate).cast()) }?
             .value;

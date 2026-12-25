@@ -14,6 +14,11 @@ nix develop -c sh -eu -c '
   qemu=${CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER%% *}
   export CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER="$qemu -E LD_PRELOAD=$work/shim.so -L $work/tv"
   export GST_PLUGIN_SYSTEM_PATH="$work/tv/player" GST_REGISTRY="$work/registry" GST_REGISTRY_FORK=no
+  # The loader of glibc 2.20 crashes on a library with BIND_NOW.
+  if [ "$TIZEN_VERSION" = 3.0 ]; then
+    export CARGO_TARGET_DIR=target/tizen-3
+    export CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUSTFLAGS="$CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUSTFLAGS -C link-arg=-Wl,-z,lazy"
+  fi
   cargo test -p tizenforge-media -p tizenforge-packages -p tizenforge-sys -p tizenforge-system -p tizenforge-window \
     --all-features --lib --test drmdecrypt -- --ignored --test-threads=1 firmware
 '

@@ -75,6 +75,25 @@ unsafe extern "C" fn add_application(info: pkgmgrinfo_appinfo_h, data: *mut c_vo
     0
 }
 
+/// The type of an app on Tizen 3.0, whose app manager API does not give it.
+pub(crate) fn component_type(application_id: &str) -> Option<ApplicationComponentType> {
+    let info = Owned::by_id(sys::pkgmgrinfo_appinfo_get_appinfo, sys::pkgmgrinfo_appinfo_destroy_appinfo, application_id).ok()?;
+    // SAFETY: Owned keeps the info alive.
+    component(&unsafe { text(sys::pkgmgrinfo_appinfo_get_component_type, info.handle) })
+}
+
+/// The main app and the time of the installation of a package on Tizen 3.0, whose package manager API does not give them.
+pub(crate) fn installation(package_id: &str) -> Option<(String, c_int)> {
+    let info = Owned::by_id(sys::pkgmgrinfo_pkginfo_get_pkginfo, sys::pkgmgrinfo_pkginfo_destroy_pkginfo, package_id).ok()?;
+    // SAFETY: Owned keeps the info alive.
+    unsafe {
+        Some((
+            text(sys::pkgmgrinfo_pkginfo_get_mainappid, info.handle),
+            value(sys::pkgmgrinfo_pkginfo_get_installed_time, info.handle, 0).unwrap_or(0),
+        ))
+    }
+}
+
 impl ApplicationManager {
     /// The apps that a tool of the TV disabled, for example `pkgcmd -D`. `installed_applications` and
     /// `installed_application` do not give them, and the TV refuses each start. An update of its package enables an app.

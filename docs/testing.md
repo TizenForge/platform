@@ -26,7 +26,7 @@ The tests with the name `firmware` call the libraries of a TV in qemu. The scrip
 tests/firmware/run /path/to/rootfs
 ```
 
-These versions passed on 2026-12-25: 4.0 (1400.2), 5.0 (1510.0), 5.5 (2743.0), 6.0 (2310.0), 6.5 (1720.7), 7.0 (2000.2), 8.0 (1400.1), 9.0 (0090) and 10.0 (0090). qemu has no TV services and no decoder, and the script answers for the TrustZone. So a test checks only what the files of the version give. The codec list of 6.0, 6.5 and 8.0 or later stays empty there.
+These versions passed on 2026-12-25: 3.0 (1410.1), 4.0 (1400.2), 5.0 (1510.0), 5.5 (2743.0), 6.0 (2310.0), 6.5 (1720.7), 7.0 (2000.2), 8.0 (1400.1), 9.0 (0090) and 10.0 (0090). qemu has no TV services and no decoder, and the script answers for the TrustZone. So a test checks only what the files of the version give. The codec list of 6.0, 6.5 and 8.0 or later stays empty there. For Tizen 3.0 the script links without `BIND_NOW`, because the loader of its glibc 2.20 crashes on such a library.
 
 The firmware is not public, so CI does not run these tests.
 

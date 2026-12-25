@@ -4,7 +4,7 @@ This page has the details of the crate `tizenforge-window`: the screen saver, th
 
 ## Window and screen saver
 
-The window is 1920 × 1080 pixels (`WIDTH` and `HEIGHT`). `egl::Context` makes a GLES context on it, and `gl` gives the functions of `glow`. `Window::new` and `Window::activate` end a screen saver that is on. Without this step, the window of the screen saver covers the app and takes the next key. `screensaver::Hold` keeps the screen on, and `screensaver::show` shows the screen saver now. The module sends the requests of the compositor interface `tizen_tv_screensaver` on the window connection, as `libcapi-screensaver.so` does.
+The window is 1920 × 1080 pixels (`WIDTH` and `HEIGHT`). `egl::Context` makes a GLES context on it, and `gl` gives the functions of `glow`. `Window::new` and `Window::activate` end a screen saver that is on. Without this step, the window of the screen saver covers the app and takes the next key. `screensaver::Hold` keeps the screen on, and `screensaver::show` shows the screen saver now. The module sends the requests of the compositor interface `tizen_tv_screensaver` on the window connection, as `libcapi-screensaver.so` does. Tizen 3.0 has no such interface. There the module calls `libcapi-screensaver.so`, which writes a key for the screen saver, and `screensaver::show` has no effect.
 
 ## Connection and lifecycle
 

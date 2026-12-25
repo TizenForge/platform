@@ -109,11 +109,8 @@ fn play(app: &Application, window: &Window, gl: &glow::Context, context: &egl::C
         for event in &events {
             match MediaEvent::from_event(event) {
                 Some(MediaEvent::EsPlayer { event: EsPlayerEvent::ReadyToPrepare(_), .. }) => ready = true,
-                Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared { success }, .. }) => {
-                    log::info!("pip: prepared {success}");
-                    if !success {
-                        return Err("the second decoder did not prepare".into());
-                    }
+                Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared, .. }) => {
+                    log::info!("pip: prepared");
                     player.start()?;
                     started = true;
                 }

@@ -22,13 +22,15 @@ impl Limits {
         bytes > self.bytes || time > self.time
     }
 
-    fn source(&self, element: &str) -> String {
+    fn source(&self, element: &str, timed: bool) -> String {
+        let bytes =
+            format!("{element} name=source format=time stream-type=seekable max-bytes={} min-percent={}", self.bytes, self.underrun_bytes);
+        if !timed {
+            return bytes;
+        }
         // For GStreamer, 0 is no limit.
         let time = if self.time == Duration::MAX { 0 } else { nanoseconds(self.time) };
-        format!(
-            "{element} name=source format=time stream-type=seekable max-bytes={} max-time={time} min-percent={} min-time-percent={}",
-            self.bytes, self.underrun_bytes, self.underrun_time
-        )
+        format!("{bytes} max-time={time} min-time-percent={}", self.underrun_time)
     }
 }
 
@@ -173,7 +175,7 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOpti
             if low_latency.contains(LowLatency::AUDIO) { (" decoding-type=1", " device-latency=0") } else { ("", "") };
         (format!("{decoder}{decoding} ! mmaudiosink{latency}"), SoundSink::Decoder)
     };
-    let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure)), sink_options(low_latency));
+    let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure), !options.old_source), sink_options(low_latency));
     Elements { text, caps, sound: Some(sound), secure }
 }
 
@@ -216,11 +218,13 @@ pub(super) struct StreamOptions {
     pub secure: bool,
     pub sub_decoder: bool,
     pub low_latency: LowLatency,
+    /// The source of Tizen 3.0 does not know the time of its packets.
+    pub old_source: bool,
 }
 
 /// `component` and `device` are the decoder of the resource manager.
 pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: StreamOptions, component: &str, device: c_int) -> Result<Elements> {
-    let StreamOptions { secure, sub_decoder, low_latency } = options;
+    let StreamOptions { secure, sub_decoder, low_latency, old_source } = options;
     let decoder = video_decoder(component, info.codec, secure)?;
     let (decoding, quality) = if low_latency.contains(LowLatency::GAME) {
         (" decoding-type=16", " video-quality-mode=512")
@@ -230,7 +234,7 @@ pub(super) fn video(info: &VideoStreamInfo, limits: &Limits, options: StreamOpti
         ("", "")
     };
     let scaler = if sub_decoder { " device-scaler=1" } else { "" };
-    let source = limits.source(source(secure));
+    let source = limits.source(source(secure), !old_source);
     let sink = sink_options(low_latency);
     let text = format!(
         "{source} ! {decoder} device-id={device}{decoding} ! directvideosink name=sink seamless-resolution-change=true{scaler}{quality}{sink}"
@@ -377,10 +381,19 @@ mod tests {
         for name in ["dummydrm_client_create", "dummydrm_client_decrypt", "dummydrm_client_destroy"] {
             assert!(dummydrm::LIBRARY.has(name), "no {name}");
         }
+        let old_source = !gst::has_property("appsrc", c"max-time");
+        let version: f32 = std::env::var("TIZEN_VERSION").unwrap().parse().unwrap();
+        assert_eq!(old_source, version < 4.0);
+        assert_eq!(gst::has_property("mmaudiosink", c"playback-rate"), version >= 4.0);
+        assert_eq!(gst::has_property("directvideosink", c"consumed-frames"), version >= 5.5);
+        assert_eq!(gst::has_property("directvideosink", c"dropped-frames"), version >= 4.0);
+        for name in [c"visible", c"display-geometry-method", c"dst-roi-mode"] {
+            assert!(gst::has_property("directvideosink", name), "no {name:?}");
+        }
         let modes = [LowLatency::default(), LowLatency::VIDEO | LowLatency::AUDIO, LowLatency::GAME | LowLatency::DISABLE_SYNC];
         for low_latency in modes {
             for secure in [false, true] {
-                let options = StreamOptions { secure, sub_decoder: true, low_latency };
+                let options = StreamOptions { secure, sub_decoder: true, low_latency, old_source };
                 for (codec, channels) in [(AudioCodec::Aac, 2), (AudioCodec::PcmS32, 2), (AudioCodec::PcmS32, 6)] {
                     check(audio(&audio_info(codec, channels), &LIMITS, options, Multichannel::Stereo));
                 }
@@ -391,9 +404,9 @@ mod tests {
                 }
             }
         }
-        let version: f32 = std::env::var("TIZEN_VERSION").unwrap().parse().unwrap();
         let plays = |codec, channels| {
-            let elements = audio(&audio_info(codec, channels), &LIMITS, StreamOptions::default(), Multichannel::Pcm);
+            let elements =
+                audio(&audio_info(codec, channels), &LIMITS, StreamOptions { old_source, ..StreamOptions::default() }, Multichannel::Pcm);
             Element::parse(&elements.text).is_ok()
         };
         assert_eq!(plays(AudioCodec::PcmS32, 6), version >= 7.0);

@@ -1,6 +1,7 @@
 use super::bundle;
 use super::listeners::Listeners;
 use super::native::{self, Owned, Properties, collect, flag, optional, text_by_id, value};
+use super::package_info;
 use super::{Application, ApplicationInfo, ApplicationManager, EventSink};
 use crate::PackagesEvent;
 use crate::message;
@@ -196,19 +197,24 @@ impl Package {
         let flag = |get| unsafe { flag(get, info) };
         // SAFETY: the caller gives a valid handle, and the storage is valid for the write.
         let storage = unsafe { value(sys::package_info_get_installed_storage, info, package_info_installed_storage_type_e(u32::MAX)) };
+        let id = text(sys::package_info_get_package);
         // SAFETY: the caller gives a valid handle, and the time is valid for the write.
         let time = unsafe { value(sys::package_info_get_installed_time, info, 0) };
+        let (main_application_id, time) = match time {
+            Some(time) => (text(sys::package_info_get_main_app_id), time.into()),
+            None => package_info::installation(&id).map_or_else(Default::default, |(app, time)| (app, i64::from(time))),
+        };
         Package {
-            id: text(sys::package_info_get_package),
+            id,
             label: text(sys::package_info_get_label),
             icon_path: text(sys::package_info_get_icon).into(),
             version: text(sys::package_info_get_version),
             package_type: PackageType::from_name(&text(sys::package_info_get_type)),
-            main_application_id: text(sys::package_info_get_main_app_id),
+            main_application_id,
             installed_storage: storage
                 .and_then(|storage| choose("storage", storage.0 as c_int, &[StorageType::Internal, StorageType::External]).ok()),
             root_path: text(sys::package_info_get_root_path).into(),
-            installed_time: SystemTime::UNIX_EPOCH + Duration::from_secs(time.and_then(|time| time.try_into().ok()).unwrap_or(0)),
+            installed_time: SystemTime::UNIX_EPOCH + Duration::from_secs(time.try_into().unwrap_or(0)),
             is_system_package: flag(sys::package_info_is_system_package),
             is_removable: flag(sys::package_info_is_removable_package),
             is_preloaded: flag(sys::package_info_is_preload_package),

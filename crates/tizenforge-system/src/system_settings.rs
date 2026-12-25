@@ -96,14 +96,41 @@ impl SystemSettings {
                 continue;
             }
             if !lock(&WATCHES).entries.iter().any(|entry| entry.key == key) {
-                // SAFETY: changed is a static function and uses no user data. The drop of the last watch of the key removes it.
-                unsafe { sys::system_settings_add_changed_cb(key.raw(), Some(changed), std::ptr::null_mut()) }?.code()?;
+                register(key)?;
             }
             lock(&WATCHES).entries.push(Entry { id, key, shared: app.event_sink() });
             watch.keys.push(key);
         }
         Ok(watch)
     }
+}
+
+/// Tizen 3.0 has one callback for each key.
+fn has_one_callback() -> bool {
+    !sys::LIBRARY.has("system_settings_add_changed_cb")
+}
+
+fn register(key: SystemSettingsKey) -> Result<()> {
+    // SAFETY: changed is a static function and uses no user data. The drop of the last watch of the key removes it.
+    let result = unsafe {
+        if has_one_callback() {
+            sys::system_settings_set_changed_cb(key.raw(), Some(changed), std::ptr::null_mut())
+        } else {
+            sys::system_settings_add_changed_cb(key.raw(), Some(changed), std::ptr::null_mut())
+        }
+    };
+    result?.code()
+}
+
+fn unregister(key: SystemSettingsKey) {
+    // SAFETY: changed is registered for this key, and no other watch of the key is left.
+    let _ = unsafe {
+        if has_one_callback() {
+            sys::system_settings_unset_changed_cb(key.raw())
+        } else {
+            sys::system_settings_remove_changed_cb(key.raw(), Some(changed))
+        }
+    };
 }
 
 struct Entry {
@@ -147,9 +174,6 @@ impl Drop for SystemSettingsWatch {
             watches.entries.retain(|entry| entry.id != self.id);
             self.keys.iter().copied().filter(|&key| !watches.entries.iter().any(|entry| entry.key == key)).collect()
         };
-        for key in last {
-            // SAFETY: changed is registered for this key, and no other watch of the key is left.
-            let _ = unsafe { sys::system_settings_remove_changed_cb(key.raw(), Some(changed)) };
-        }
+        last.into_iter().for_each(unregister);
     }
 }

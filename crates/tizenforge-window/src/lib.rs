@@ -501,10 +501,7 @@ impl Display {
         let shell = globals.bind::<wl_shell::WlShell, _, _>(&qh, 1..=1, ()).map_err(wayland)?;
         let seat = globals.bind::<wl_seat::WlSeat, _, _>(&qh, 1..=1, ()).ok();
         let output = globals.bind::<wl_output::WlOutput, _, _>(&qh, 1..=2, ()).ok();
-        match globals.bind::<TizenTvScreensaver, _, _>(&qh, 1..=1, ()) {
-            Ok(saver) => screensaver::attach(connection.clone(), saver),
-            Err(e) => log::info!("wayland: no tizen_tv_screensaver, so no screen saver control: {e}"),
-        }
+        screensaver::attach(connection.clone(), globals.bind::<TizenTvScreensaver, _, _>(&qh, 1..=1, ()).ok());
         let mut state = State::default();
         queue.roundtrip(&mut state).map_err(wayland)?;
         Ok(Display {

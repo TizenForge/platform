@@ -171,7 +171,7 @@ pub enum BufferStatus {
 /// A limit of the packet buffer that an [`EsPlayer`](crate::EsPlayer) keeps for each stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BufferLimit {
-    /// The player answers `Submit::Full` when the packets in the buffer last this long. The start has no limit.
+    /// The player answers `Submit::Full` when the packets in the buffer last this long.
     Time(Duration),
     /// The player answers `Submit::Full` when the buffer has this number of bytes.
     Bytes(u64),
@@ -186,10 +186,8 @@ pub enum BufferLimit {
 pub enum EsPlayerEvent {
     /// The player takes packets of the stream. Give packets until `Prepared`.
     ReadyToPrepare(EsStream),
-    /// The end of `prepare_async`. After a success, call `start`.
-    Prepared {
-        success: bool,
-    },
+    /// The end of `prepare_async`. Call `start`.
+    Prepared,
     BufferStatus {
         stream: EsStream,
         status: BufferStatus,

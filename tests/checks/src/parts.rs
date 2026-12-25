@@ -64,7 +64,7 @@ fn audio_callback() -> Outcome {
 }
 
 fn screen_saver() -> Outcome {
-    ensure!(screensaver::is_available(), "the compositor has no tizen_tv_screensaver");
+    ensure!(screensaver::is_available(), "no window is connected");
     let _hold = screensaver::Hold::new();
     screensaver::reset();
     Ok(format!("held and released {}", screensaver::release()))

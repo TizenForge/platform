@@ -13,4 +13,4 @@ workspace = true
 [dependencies]
 libc.workspace = true
 libloading.workspace = true
-tizenforge-sys.workspace = true
+tizenforge-sys = { workspace = true, features = ["avoc"] }

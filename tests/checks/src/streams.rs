@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 use tizenforge_media::{
-    AudioCodec, AudioDecoder, AudioDecoderCodec, AudioStreamInfo, EsPlayer, EsPlayerEvent, EsStream, MasteringDisplay, MediaEvent, Player,
-    PlayerDisplayMode, Submit, TrackKind, VideoCodec, VideoColor, VideoStreamInfo,
+    AudioCodec, AudioDecoder, AudioDecoderCodec, AudioStreamInfo, EsPlayer, EsPlayerEvent, EsStream, LowLatency, MasteringDisplay,
+    MediaEvent, Player, PlayerDisplayMode, Submit, TrackKind, VideoCodec, VideoColor, VideoStreamInfo,
 };
 use tizenforge_system::{AudioOutputFormat, AvOutput, HdrType, OutputRate, SoundOutput, SystemEvent};
 use tizenforge_window::{HEIGHT, WIDTH};
@@ -31,6 +31,7 @@ pub(crate) const CHECKS: &[Check] = &[
     ("Streams", "speed and volume of the sound", speed_and_volume),
     ("Streams", "sound of a second player", second_player),
     ("Streams", "speed during a seek", speed_in_seek),
+    ("Streams", "clock after a change", clock_after_change),
     ("Streams", "FLAC, ALAC and Vorbis decoder", decoded_files),
     ("Sound DSP", "compressed audio after a short use of PCM", after_pcm),
     ("Sound DSP", "PCM with a change before the start", before_start),
@@ -181,11 +182,10 @@ fn play(suite: &Suite, players: &mut [(&EsPlayer, Vec<Feed>)], mut each: impl Fn
                 EsPlayerEvent::ReadyToPrepare(stream) => {
                     feeds.iter_mut().filter(|feed| feed.stream == stream).for_each(|feed| feed.ready = true);
                 }
-                EsPlayerEvent::Prepared { success: true } => {
+                EsPlayerEvent::Prepared => {
                     player.start()?;
                     started[index] = Some(Instant::now());
                 }
-                EsPlayerEvent::Prepared { success: false } => return Err(format!("player {index} did not prepare").into()),
                 EsPlayerEvent::Error(e) => return Err(format!("player {index} gave the error {e:?}").into()),
                 EsPlayerEvent::EndOfStream => ended[index] = true,
                 _ => {}
@@ -610,8 +610,8 @@ fn surround(suite: &Suite, prepared: bool) -> Result<(EsPlayer, Feed), Error> {
             let Some(MediaEvent::EsPlayer { player: id, event }) = MediaEvent::from_event(&event).cloned() else { continue };
             match event {
                 EsPlayerEvent::ReadyToPrepare(EsStream::Audio) if id == player.id() => feed.ready = true,
-                EsPlayerEvent::Prepared { success } if id == player.id() => {
-                    ensure!(success && prepared, "the PCM player prepared: {success}");
+                EsPlayerEvent::Prepared if id == player.id() => {
+                    ensure!(prepared, "the PCM player prepared without a picture");
                     ready = true;
                 }
                 _ => {}
@@ -777,8 +777,7 @@ fn switch_from_ac3(suite: &Suite, info: &AudioStreamInfo, second: Vec<Packet>) -
             match MediaEvent::from_event(&event).cloned() {
                 Some(MediaEvent::EsPlayer { player: id, event }) if id == player.id() => match event {
                     EsPlayerEvent::ReadyToPrepare(_) => feed.ready = true,
-                    EsPlayerEvent::Prepared { success } => {
-                        ensure!(success, "the player did not prepare");
+                    EsPlayerEvent::Prepared => {
                         player.start()?;
                         started = Some(Instant::now());
                     }
@@ -849,8 +848,7 @@ fn change_in_pause(suite: &Suite) -> Outcome {
                     let Some(MediaEvent::EsPlayer { player: id, event }) = MediaEvent::from_event(&event).cloned() else { continue };
                     match event {
                         EsPlayerEvent::ReadyToPrepare(_) if id == player.id() => feeds.iter_mut().for_each(|feed| feed.ready = true),
-                        EsPlayerEvent::Prepared { success } if id == player.id() => {
-                            ensure!(success, "the player did not prepare");
+                        EsPlayerEvent::Prepared if id == player.id() => {
                             player.start()?;
                         }
                         EsPlayerEvent::Error(e) if id == player.id() => return Err(format!("{old} to {new} gave the error {e:?}").into()),
@@ -1286,7 +1284,7 @@ fn second_player(suite: &Suite) -> Outcome {
         for event in suite.wait(Duration::from_millis(10))? {
             match MediaEvent::from_event(&event).cloned() {
                 Some(MediaEvent::EsPlayer { event: EsPlayerEvent::ReadyToPrepare(_), .. }) => feed.ready = true,
-                Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared { .. }, .. }) => {
+                Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared, .. }) => {
                     first.start()?;
                     start = Some(Instant::now());
                 }
@@ -1310,6 +1308,78 @@ fn second_player(suite: &Suite) -> Outcome {
     sounds("the second player", sound, LONG)
 }
 
+/// A seek without a preroll must start the clock again, and a new sound must take a speed that comes before its first packet.
+fn clock_after_change(suite: &Suite) -> Outcome {
+    let clip = video(&read(suite, "640x360.h264")?, H264, PAL, Duration::ZERO);
+    let part = clip.last().map(|last| last.time + last.duration).unwrap_or_default();
+    let repeat = |packets: &[Packet]| -> Vec<Packet> {
+        let packets = packets.iter().filter(|packet| packet.time < part);
+        let parts = (0..4).flat_map(|index| packets.clone().map(move |packet| Packet { time: packet.time + part * index, ..packet.clone() }));
+        parts.collect()
+    };
+    let (pictures, half) = (repeat(&clip), part * 2);
+    let stereo = AudioStreamInfo { codec: AudioCodec::PcmS16, channels: 2, sample_rate: 48_000 };
+    let mut lines = Vec::new();
+    for no_preroll in [true, false] {
+        let player = player(suite, FULL)?;
+        player.set_video_stream_info(&video_info(VideoCodec::H264, 640, 360, (640, 360), PAL))?;
+        player.set_audio_stream_info(&stereo)?;
+        if no_preroll {
+            player.set_low_latency_mode(LowLatency::DISABLE_PREROLL)?;
+        }
+        let sound = repeat(&pcm(2, 2, 48_000));
+        let mut feeds = [Feed::new(EsStream::Audio, sound), Feed::new(EsStream::Video, pictures.clone())];
+        let run = |feeds: &mut [Feed; 2], time: Duration| -> Result<bool, Error> {
+            let begin = Instant::now();
+            while begin.elapsed() < time {
+                for event in suite.wait(Duration::from_millis(10))? {
+                    let Some(MediaEvent::EsPlayer { player: id, event }) = MediaEvent::from_event(&event).cloned() else { continue };
+                    match event {
+                        EsPlayerEvent::ReadyToPrepare(_) if id == player.id() => feeds.iter_mut().for_each(|feed| feed.ready = true),
+                        EsPlayerEvent::Prepared if id == player.id() => player.start()?,
+                        EsPlayerEvent::EndOfStream if id == player.id() => return Ok(true),
+                        EsPlayerEvent::Error(e) if id == player.id() => return Err(format!("the player gave {e}").into()),
+                        _ => {}
+                    }
+                }
+                let until = player.playing_time()? + AHEAD;
+                for feed in feeds.iter_mut() {
+                    feed.give(&player, until)?;
+                }
+            }
+            Ok(false)
+        };
+        let from = |feed: &mut Feed, time: Duration| -> Result<(), Error> {
+            feed.next = feed.packets.iter().position(|packet| packet.time >= time).ok_or("the clip is too short")?;
+            feed.ended = false;
+            Ok(())
+        };
+        player.prepare_async()?;
+        run(&mut feeds, Duration::from_millis(2_500))?;
+        if no_preroll {
+            player.seek(half)?;
+            for feed in &mut feeds {
+                from(feed, half)?;
+            }
+            run(&mut feeds, Duration::from_secs(1))?;
+            let time = player.playing_time()?.saturating_sub(half);
+            ensure!((500..1_300).contains(&time.as_millis()), "the player is {time:?} after the target 1 s after the seek");
+            lines.push(format!("{} ms played 1 s after the seek", time.as_millis()));
+        } else {
+            let time = player.playing_time()?;
+            player.switch_audio_stream(&stereo)?;
+            player.set_playback_rate(2.0)?;
+            from(&mut feeds[0], time)?;
+            let begin = Instant::now();
+            ensure!(run(&mut feeds, LIMIT)?, "no end of the stream after the switch");
+            let (length, expected) = (begin.elapsed(), (half * 2).saturating_sub(time) / 2);
+            ensure!(length.abs_diff(expected) < Duration::from_millis(700), "the end came after {length:?}, expected {expected:?}");
+            lines.push(format!("the speed 2 ends after {} ms, expected {} ms", length.as_millis(), expected.as_millis()));
+        }
+    }
+    Ok(lines.join("; "))
+}
+
 /// A sink that waits for the other stream holds a lock. A new speed must wait for the end of the seek and not for this lock.
 fn speed_in_seek(suite: &Suite) -> Outcome {
     let mut lines = Vec::new();
@@ -1331,7 +1401,7 @@ fn speed_in_seek(suite: &Suite) -> Outcome {
                         Some(MediaEvent::EsPlayer { event: EsPlayerEvent::ReadyToPrepare(_), .. }) => {
                             feeds.iter_mut().for_each(|feed| feed.ready = true);
                         }
-                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared { .. }, .. }) => {
+                        Some(MediaEvent::EsPlayer { event: EsPlayerEvent::Prepared, .. }) => {
                             player.start()?;
                             started = true;
                         }

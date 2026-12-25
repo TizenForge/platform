@@ -13,7 +13,9 @@
 //! # Ok::<(), tizenforge_graphics::Error>(())
 //! ```
 
-use super::{Error, Failed, Library, Missing, OnceLock, open, symbol};
+use super::{Error, Failed};
+use tizenforge_sys::avoc::{avoc_get_hdr_status, avoc_get_hdr_status_by_scaler, avoc_get_hdr_type, avoc_get_hdr_type_by_scaler};
+use tizenforge_sys::{Error as Missing, Returned};
 
 /// Signal types observed on the S90C. This does not measure panel output.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -60,48 +62,38 @@ pub enum Output {
     Scaler0,
 }
 
-type Global = unsafe extern "C" fn(*mut i32) -> i32;
-type Scaler = unsafe extern "C" fn(i32, *mut i32) -> i32;
-
-const AVOC: &str = "libavoc.so";
-
-fn library() -> Result<&'static Library, Error> {
-    static LIB: OnceLock<Result<Library, Missing>> = OnceLock::new();
-    if !cfg!(all(target_arch = "arm", target_os = "linux", target_endian = "little")) {
-        return Err(Error::Unsupported);
+fn checked(returned: Result<Returned<i32>, Missing>, value: i32) -> Result<i32, Error> {
+    match returned.map_err(Error::Missing)? {
+        Returned { value: 0, .. } => Ok(value),
+        Returned { function, value: code } => Err(Error::Failed(Failed { call: function, code: code.into() })),
     }
-    // SAFETY: firmware AVOC client on ARM32. Keep its GDBus state loaded
-    // for the process lifetime, independently of any player.
-    LIB.get_or_init(|| unsafe { open(&AVOC) }).as_ref().map_err(|e| Error::Missing(e.clone()))
-}
-
-fn checked(call: &'static str, code: i32, value: i32) -> Result<i32, Error> {
-    if code == 0 { Ok(value) } else { Err(Error::Failed(Failed { call, code: code.into() })) }
 }
 
 impl Output {
     /// Read the current HDR type, preserving unknown firmware values.
     pub fn signal(self) -> Result<Signal, Error> {
-        self.query("avoc_get_hdr_type", "avoc_get_hdr_type_by_scaler").map(Signal::from)
+        let mut kind = 0;
+        // SAFETY: each function writes one number into the local value.
+        let returned = unsafe {
+            match self {
+                Self::Display => avoc_get_hdr_type(&mut kind),
+                Self::Scaler0 => avoc_get_hdr_type_by_scaler(0, &mut kind),
+            }
+        };
+        checked(returned, kind).map(Signal::from)
     }
 
     /// Read the independent firmware on/off flag.
     pub fn is_hdr(self) -> Result<bool, Error> {
-        self.query("avoc_get_hdr_status", "avoc_get_hdr_status_by_scaler").map(|v| v != 0)
-    }
-
-    fn query(self, global: &'static str, scaler: &'static str) -> Result<i32, Error> {
-        let lib = library()?;
-        let mut value = 0;
-        // SAFETY: only the two verified ARM32 getter pairs above reach
-        // this function. Both write one int. Scaler getters take index 0 first.
-        let (call, rc) = unsafe {
+        let mut on = 0;
+        // SAFETY: each function writes one number into the local value.
+        let returned = unsafe {
             match self {
-                Self::Display => (global, symbol::<Global>(lib, AVOC, global).map_err(Error::Missing)?(&mut value)),
-                Self::Scaler0 => (scaler, symbol::<Scaler>(lib, AVOC, scaler).map_err(Error::Missing)?(0, &mut value)),
+                Self::Display => avoc_get_hdr_status(&mut on),
+                Self::Scaler0 => avoc_get_hdr_status_by_scaler(0, &mut on),
             }
         };
-        checked(call, rc, value)
+        checked(returned, on).map(|on| on != 0)
     }
 }
 
@@ -117,6 +109,7 @@ mod tests {
     }
     #[test]
     fn failed_getter_discards_output() {
-        assert!(matches!(checked("avoc_get_hdr_type", -7, 3), Err(Error::Failed(Failed { call: "avoc_get_hdr_type", code: -7 }))));
+        let returned = Returned { function: "avoc_get_hdr_type", value: -7 };
+        assert!(matches!(checked(Ok(returned), 3), Err(Error::Failed(Failed { call: "avoc_get_hdr_type", code: -7 }))));
     }
 }

@@ -1,13 +1,13 @@
 use super::interrupt;
 use super::types::{VideoCodec, VideoStreamInfo};
+use crate::decoders::video_category;
 use crate::{ErrorKind, Result, call_error, cstring, message};
 use std::ffi::{CStr, c_int, c_void};
 use std::ptr::null_mut;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tizenforge_app::support::{Code, Listeners};
-use tizenforge_sys::avoc;
-use tizenforge_sys::tv_resource_information as information;
+use tizenforge_sys::avoc_mls;
 use tizenforge_sys::tv_resource_manager as sys;
 use tizenforge_sys::tv_resource_manager::{rm_category_request_s, rm_device_request_s, rm_device_return_s};
 
@@ -73,22 +73,22 @@ pub(super) struct AudioOutput {
 
 impl AudioOutput {
     pub fn new(application_id: &str, key: usize, surface: u32) -> Result<AudioOutput> {
-        const SOURCE: c_int = avoc::AVOC_SOURCE_MULTIMEDIA as c_int;
+        const SOURCE: c_int = avoc_mls::AVOC_SOURCE_MULTIMEDIA as c_int;
         let client = Client::new(application_id, key)?;
-        if avoc::LIBRARY.has("avoc_player_register_m") {
+        if avoc_mls::LIBRARY.has("avoc_player_register_m") {
             // SAFETY: the functions take only numbers.
-            unsafe { avoc::avoc_player_register_m(surface, SOURCE, 0, client.handle) }?.code()?;
+            unsafe { avoc_mls::avoc_player_register_m(surface, SOURCE, 0, client.handle) }?.code()?;
             let output = AudioOutput { player: client.handle, _client: client };
             // SAFETY: see above.
-            unsafe { avoc::avoc_play_request_m(output.player, SOURCE, 0) }?.code()?;
+            unsafe { avoc_mls::avoc_play_request_m(output.player, SOURCE, 0) }?.code()?;
             return Ok(output);
         }
         let (mut zone, mut player) = (0, 0);
         // SAFETY: the results are local values.
-        unsafe { avoc::avoc_player_register(surface, SOURCE, &mut zone, &mut player) }?.code()?;
+        unsafe { avoc_mls::avoc_player_register(surface, SOURCE, &mut zone, &mut player) }?.code()?;
         let output = AudioOutput { player, _client: client };
         // SAFETY: the function takes only numbers.
-        unsafe { avoc::avoc_play_request(player, SOURCE) }?.code()?;
+        unsafe { avoc_mls::avoc_play_request(player, SOURCE) }?.code()?;
         Ok(output)
     }
 }
@@ -96,7 +96,7 @@ impl AudioOutput {
 impl Drop for AudioOutput {
     fn drop(&mut self) {
         // SAFETY: the function takes only a number.
-        warn(unsafe { avoc::avoc_player_unregister(self.player) });
+        warn(unsafe { avoc_mls::avoc_player_unregister(self.player) });
     }
 }
 
@@ -186,10 +186,8 @@ impl Drop for DecoderLease {
     }
 }
 
-/// The category of the decoders that can play a video, with the lowest rate that the table of the TV has for it.
+/// The category of the decoders that can play a video. A rate that the TV does not have becomes 60 or 30.
 fn category(info: &VideoStreamInfo) -> Result<c_int> {
-    const DEPTH: c_int = 8;
-    const SAMPLING_420: c_int = 1;
     let codec = match info.codec {
         VideoCodec::H264 => c"H264",
         VideoCodec::Hevc => c"HEVC",
@@ -202,10 +200,7 @@ fn category(info: &VideoStreamInfo) -> Result<c_int> {
     // The table knows only the width, so a portrait video needs the width of a landscape video with its height.
     let width = info.width.max(info.max_width).max(info.height.max(info.max_height) * 16 / 9);
     for rate in [info.framerate.0.div_ceil(info.framerate.1.max(1)), 60, 30] {
-        // SAFETY: the codec is a C string, and the function keeps no pointer to it.
-        let id =
-            unsafe { information::ri_get_video_category_id(codec.as_ptr(), DEPTH, width as c_int, rate as c_int, SAMPLING_420) }?.value;
-        if id > 0 && rate > 0 {
+        if let Some(id) = video_category(codec, width, rate)? {
             return Ok(id);
         }
     }
@@ -219,9 +214,9 @@ mod tests {
     #[test]
     #[ignore = "needs the TV firmware"]
     fn firmware_has_the_functions_of_the_sound_output() {
-        let has = |names: &[&str]| names.iter().all(|name| avoc::LIBRARY.has(name));
+        let has = |names: &[&str]| names.iter().all(|name| avoc_mls::LIBRARY.has(name));
         assert!(has(&["avoc_player_unregister"]));
-        let old = ["4.0", "5.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str());
+        let old = ["3.0", "4.0", "5.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str());
         assert_eq!(has(&["avoc_player_register_m", "avoc_play_request_m"]), !old);
         assert!(has(&["avoc_player_register", "avoc_play_request"]) || !old);
     }
@@ -231,16 +226,26 @@ mod tests {
     #[ignore = "needs the TV firmware"]
     fn firmware_has_a_category_for_each_video() {
         // The other libraries read no table in qemu, because the model has no name there.
-        if !["4.0", "5.0", "5.5", "7.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str()) {
+        if !["3.0", "4.0", "5.0", "5.5", "7.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str()) {
             return;
         }
         for (codec, width, height, rate) in [
             (VideoCodec::H264, 1920, 1080, 60),
+            (VideoCodec::H264, 1920, 1080, 30),
+            (VideoCodec::H264, 1920, 1080, 24),
             (VideoCodec::H264, 720, 1280, 30),
+            (VideoCodec::H264, 640, 360, 25),
+            (VideoCodec::Hevc, 1920, 1080, 30),
+            (VideoCodec::Vp9, 1920, 1080, 30),
+            (VideoCodec::Vp9, 1920, 1080, 1000),
+            (VideoCodec::Vp8, 1280, 720, 30),
+            (VideoCodec::Mpeg2, 1920, 1080, 30),
+            (VideoCodec::Mpeg4, 1280, 720, 30),
             (VideoCodec::Hevc, 3840, 2160, 60),
             (VideoCodec::Vp9, 3840, 2160, 60),
         ] {
-            category(&VideoStreamInfo { codec, width, height, max_width: 0, max_height: 0, framerate: (rate, 1) }).unwrap();
+            category(&VideoStreamInfo { codec, width, height, max_width: 0, max_height: 0, framerate: (rate, 1) })
+                .unwrap_or_else(|e| panic!("{codec:?} {width}x{height}@{rate}: {e}"));
         }
     }
 }

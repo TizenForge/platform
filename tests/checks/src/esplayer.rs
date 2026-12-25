@@ -4,8 +4,8 @@ use std::fs::File;
 use std::io::BufReader;
 use std::time::{Duration, Instant};
 use tizenforge_media::{
-    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayer, EsPlayerEvent, EsStream, LowLatency, MediaEvent,
-    PlayerDisplayMode, Submit, VideoCodec, VideoStreamInfo,
+    AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayer, EsPlayerEvent, EsStream, LowLatency, MediaEvent, PlayerDisplayMode,
+    Submit, VideoCodec, VideoStreamInfo,
 };
 use tizenforge_window::{HEIGHT, WIDTH};
 
@@ -128,11 +128,7 @@ impl Clip {
     }
 
     pub(crate) fn audio(&self) -> AudioStreamInfo {
-        AudioStreamInfo {
-            codec: AudioCodec::Aac,
-            channels: self.channels,
-            sample_rate: self.sample_rate,
-        }
+        AudioStreamInfo { codec: AudioCodec::Aac, channels: self.channels, sample_rate: self.sample_rate }
     }
 }
 
@@ -185,23 +181,6 @@ fn load(suite: &Suite) -> Result<(Source, Vec<Track>, Clip), Error> {
         })
         .collect();
     Ok((source, tracks, clip))
-}
-
-/// All packets of the clip: the data, the time and the duration.
-pub(crate) type Packets = Vec<(Vec<u8>, Duration, Duration)>;
-
-pub(crate) fn packets(suite: &Suite) -> Result<(Clip, Vec<(EsStream, Packets)>), Error> {
-    let (mut source, tracks, clip) = load(suite)?;
-    let mut streams = Vec::new();
-    for mut track in tracks {
-        let mut packets = Vec::new();
-        while let Some(packet) = source.packet(&track)? {
-            track.next += 1;
-            packets.push(packet);
-        }
-        streams.push((track.stream, packets));
-    }
-    Ok((clip, streams))
 }
 
 fn open(suite: &Suite) -> Result<(EsPlayer, Source, Vec<Track>), Error> {
@@ -274,12 +253,11 @@ fn reach(suite: &Suite, stage: Stage) -> Result<EsPlayer, Error> {
                 EsPlayerEvent::ReadyToPrepare(stream) => {
                     tracks.iter_mut().filter(|t| t.stream == stream).for_each(|t| t.ready = true);
                 }
-                EsPlayerEvent::Prepared { success: true } if stage == Stage::Prepared => return Ok(player),
-                EsPlayerEvent::Prepared { success: true } => {
+                EsPlayerEvent::Prepared if stage == Stage::Prepared => return Ok(player),
+                EsPlayerEvent::Prepared => {
                     player.start()?;
                     started = true;
                 }
-                EsPlayerEvent::Prepared { success: false } => return Err(message("the player did not prepare")),
                 EsPlayerEvent::Error(e) => return Err(format!("the player gave the error {e:?}").into()),
                 EsPlayerEvent::EndOfStream => return Ok(player),
                 _ => {}
@@ -364,13 +342,12 @@ fn finish(suite: &Suite, player: EsPlayer, mut source: Source, mut tracks: Vec<T
                 EsPlayerEvent::ReadyToPrepare(stream) => {
                     tracks.iter_mut().filter(|t| t.stream == stream).for_each(|t| t.ready = true);
                 }
-                EsPlayerEvent::Prepared { success: true } => {
+                EsPlayerEvent::Prepared => {
                     player.start()?;
                     // Without sync the player prepares without `ReadyToPrepare`.
                     tracks.iter_mut().for_each(|t| t.ready = true);
                     prepared = Some(start.elapsed());
                 }
-                EsPlayerEvent::Prepared { success: false } => return Err(message("the player did not prepare")),
                 EsPlayerEvent::Error(e) => return Err(format!("the player gave the error {e:?}").into()),
                 EsPlayerEvent::EndOfStream => {
                     let counts: Vec<String> =
@@ -387,11 +364,7 @@ fn finish(suite: &Suite, player: EsPlayer, mut source: Source, mut tracks: Vec<T
             }
         }
         if prepared.is_some() && during.is_empty() && player.playing_time()? > Duration::from_secs(3) {
-            during = format!(
-                "after 3 s: shown {:?}, dropped {:?}",
-                player.shown_video_frames(),
-                player.dropped_video_frames()
-            );
+            during = format!("after 3 s: shown {:?}, dropped {:?}", player.shown_video_frames(), player.dropped_video_frames());
         }
         let until = if prepared.is_some() { player.playing_time()? + FEED_AHEAD } else { Duration::MAX };
         for track in &mut tracks {

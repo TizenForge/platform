@@ -1,5 +1,6 @@
 use crate::{Error, ErrorKind, Result, message};
 use std::ffi::{CStr, c_char, c_int, c_void};
+use std::path::{Path, PathBuf};
 use std::ptr::NonNull;
 use std::sync::{Mutex, OnceLock, PoisonError};
 use tizenforge_sys::avcodec_common as sys;
@@ -242,6 +243,13 @@ impl AudioDecoder {
             Err(tizenforge_sys::Error::Symbol { .. }) => Ok(Vec::new()),
             Err(e) => Err(Error::Missing(e)),
         }
+    }
+
+    /// The file of the FFmpeg of the TV. An update of the firmware changes it, so an app can keep the list of the decoders
+    /// until then.
+    pub fn tv_library() -> Option<PathBuf> {
+        let name = sys::LIBRARY.names()[0];
+        ["/usr/lib", "/usr/lib64"].iter().map(|folder| Path::new(folder).join(name)).find(|path| path.exists())
     }
 
     /// Gives the codecs that the FFmpeg of the app decodes. The list is empty without [`AudioDecoder::set_app_library`].

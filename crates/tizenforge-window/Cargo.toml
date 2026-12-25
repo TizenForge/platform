@@ -28,7 +28,7 @@ khronos-egl = { workspace = true, features = ["1_5", "dynamic"] }
 libloading.workspace = true
 log.workspace = true
 tizenforge-app.workspace = true
-tizenforge-sys.workspace = true
+tizenforge-sys = { workspace = true, features = ["capi-screensaver"] }
 wayland-backend = { workspace = true, features = ["client_system", "dlopen"] }
 wayland-client.workspace = true
 wayland-egl.workspace = true

@@ -1,6 +1,7 @@
 use super::bundle;
 use super::listeners::Listeners;
 use super::native::{Owned, Properties, collect, flag, optional, take_text, text, text_by_id, value};
+use super::package_info;
 use super::{Application, EventSink};
 use crate::PackagesEvent;
 use crate::message;
@@ -84,14 +85,18 @@ impl ApplicationInfo {
         unsafe {
             let _ = sys::app_info_foreach_metadata(info, Some(add_metadata), (&mut map as *mut BTreeMap<String, String>).cast());
             let component = value(sys::app_info_get_app_component_type, info, app_info_app_component_type_e(u32::MAX));
+            let application_id = text(sys::app_info_get_app_id, info);
             ApplicationInfo {
-                application_id: text(sys::app_info_get_app_id, info),
                 package_id: text(sys::app_info_get_package, info),
                 label: text(sys::app_info_get_label, info),
                 icon_path: text(sys::app_info_get_icon, info).into(),
                 executable_path: text(sys::app_info_get_exec, info).into(),
                 application_type: text(sys::app_info_get_type, info),
-                component_type: component.and_then(|component| ApplicationComponentType::from_code(component.0 as c_int)),
+                component_type: match component {
+                    Some(component) => ApplicationComponentType::from_code(component.0 as c_int),
+                    None => package_info::component_type(&application_id),
+                },
+                application_id,
                 is_no_display: flag(sys::app_info_is_nodisplay, info),
                 is_on_boot: flag(sys::app_info_is_onboot, info),
                 is_preload: flag(sys::app_info_is_preload, info),

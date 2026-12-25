@@ -888,6 +888,11 @@ crate::runtime::functions! {
         user_data: gpointer,
         destroy_data: GDestroyNotify,
     ) -> gulong;
+    pub fn gst_pad_get_sticky_event(
+        pad: *mut GstPad,
+        event_type: GstEventType,
+        idx: guint,
+    ) -> *mut GstEvent;
     pub fn gst_pad_set_offset(pad: *mut GstPad, offset: gint64);
     pub fn gst_pad_send_event(pad: *mut GstPad, event: *mut GstEvent) -> gboolean;
     pub fn gst_bus_timed_pop_filtered(

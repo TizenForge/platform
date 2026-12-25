@@ -168,8 +168,8 @@ mod tests {
     fn firmware_gives_the_app_of_the_main_operation() {
         let home = HomeApp::current();
         match std::env::var("TIZEN_VERSION").unwrap().as_str() {
-            // This version has no library for the operations, and vconf has no Home app in qemu.
-            "4.0" => assert!(matches!(home, Err(crate::Error::Other { kind: crate::ErrorKind::NoData, .. })), "{home:?}"),
+            // These versions have no library for the operations, and vconf has no Home app in qemu.
+            "3.0" | "4.0" => assert!(matches!(home, Err(crate::Error::Other { kind: crate::ErrorKind::NoData, .. })), "{home:?}"),
             "5.0" | "5.5" | "6.0" => assert_eq!(home.unwrap(), "org.example.home"),
             // amd answers the question, and it does not run in qemu.
             _ => assert!(matches!(home, Err(crate::Error::Failed(_))), "{home:?}"),

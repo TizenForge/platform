@@ -15,24 +15,19 @@ use std::ffi::{c_int, c_uint, c_void};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
+use tizenforge_app::Application;
 use tizenforge_app::support::Listeners;
-use tizenforge_app::{Application, EventSink};
 use tizenforge_sys::gstreamer::{GstBus, GstBusSyncReply, GstElement, GstMessage, GstMessageType, GstState, gst_mini_object_unref};
 pub use types::{
     AudioCodec, AudioStreamInfo, BufferLimit, BufferStatus, EsPlayerEvent, EsPlayerId, EsStream, LowLatency, MasteringDisplay,
     SecurePacket, Submit, SubmitSecure, VideoCodec, VideoColor, VideoStreamInfo,
 };
 
-type Listener = Arc<dyn Fn(EsPlayerEvent) + Send + Sync>;
-
-enum Sink {
-    Queue(EventSink),
-    Listener(Listener),
-}
+type Listener = Box<dyn Fn(EsPlayerId, EsPlayerEvent) + Send + Sync>;
 
 /// The part of a player that the callbacks use. They run on threads of GStreamer and of the resource manager.
 struct Shared {
-    sink: Sink,
+    listener: Listener,
     pipeline: Mutex<Option<Element>>,
     prepared: AtomicBool,
     seeking: AtomicBool,
@@ -52,10 +47,7 @@ fn player(key: *mut c_void) -> Option<Arc<Shared>> {
 
 impl Shared {
     fn push(&self, key: *mut c_void, event: EsPlayerEvent) {
-        match &self.sink {
-            Sink::Queue(queue) => queue.push(MediaEvent::EsPlayer { player: EsPlayerId(key as usize), event }),
-            Sink::Listener(listener) => listener(event),
-        }
+        (self.listener)(EsPlayerId(key as usize), event);
     }
 
     fn pipeline(&self) -> MutexGuard<'_, Option<Element>> {
@@ -68,6 +60,16 @@ impl Shared {
             Some(pipeline) => pipeline.set_state(state),
             None => Err(stopped()),
         }
+    }
+
+    /// Gives an error after the end of the pipeline, also after `interrupt`.
+    fn running(&self) -> Result<()> {
+        if self.pipeline().is_some() { Ok(()) } else { Err(stopped()) }
+    }
+
+    /// No stream reports the position of a seek.
+    fn forget_asks(&self) {
+        self.asks.iter().for_each(|ask| ask.store(false, Ordering::SeqCst));
     }
 
     /// The pipeline has no change that waits for packets.
@@ -87,7 +89,7 @@ impl Shared {
     /// The pipeline shows its first picture, or it shows the picture of a seek.
     fn arrive(&self, key: *mut c_void) {
         if !self.prepared.swap(true, Ordering::SeqCst) {
-            self.push(key, EsPlayerEvent::Prepared { success: true });
+            self.push(key, EsPlayerEvent::Prepared);
         }
         if self.seeking.swap(false, Ordering::SeqCst) {
             self.push(key, EsPlayerEvent::SeekDone);
@@ -194,6 +196,8 @@ struct Stream {
     /// The packets that came before each stream had one. The player starts at the first of them.
     waiting: Vec<Packet>,
     ended: bool,
+    /// The end of the last packet.
+    last: Duration,
     /// The stream joined a pipeline that already played, so its running time has an offset.
     joined: bool,
     /// The player of a stream with `mmpcmsink`.
@@ -203,12 +207,15 @@ struct Stream {
 }
 
 impl Stream {
-    fn level(&self) -> Result<(u64, Duration)> {
+    /// The bytes and the time of the packets that the stream did not play yet.
+    fn level(&self, old_source: bool, position: Duration) -> Result<(u64, Duration)> {
         if let (Some(first), Some(last)) = (self.waiting.first(), self.waiting.last()) {
             let bytes = self.waiting.iter().map(|packet| packet.bytes).sum();
             return Ok((bytes, last.buffer.end().saturating_sub(first.buffer.pts())));
         }
-        Ok((self.source.number(c"current-level-bytes")?, Duration::from_nanos(self.source.number(c"current-level-time")?)))
+        let time =
+            if old_source { self.last.saturating_sub(position) } else { Duration::from_nanos(self.source.number(c"current-level-time")?) };
+        Ok((self.source.number(c"current-level-bytes")?, time))
     }
 
     fn ready(&self) -> bool {
@@ -283,19 +290,20 @@ fn no_stream() -> crate::Error {
 impl EsPlayer {
     /// A player that sends its events to the event queue of `app`, as `MediaEvent::EsPlayer`.
     pub fn new(app: &Application) -> Result<EsPlayer> {
-        EsPlayer::open(app.application_id(), Sink::Queue(app.event_sink()))
+        let events = app.event_sink();
+        EsPlayer::open(app.application_id(), Box::new(move |player, event| events.push(MediaEvent::EsPlayer { player, event })))
     }
 
     /// A player that calls `listener` with each event, on the thread that makes the event. The listener must return fast,
     /// and it must not call this player.
     pub fn with_listener(application_id: &str, listener: impl Fn(EsPlayerEvent) + Send + Sync + 'static) -> Result<EsPlayer> {
-        EsPlayer::open(application_id, Sink::Listener(Arc::new(listener)))
+        EsPlayer::open(application_id, Box::new(move |_, event| listener(event)))
     }
 
-    fn open(application_id: &str, sink: Sink) -> Result<EsPlayer> {
+    fn open(application_id: &str, listener: Listener) -> Result<EsPlayer> {
         gst::init()?;
         let shared = Arc::new(Shared {
-            sink,
+            listener,
             pipeline: Mutex::new(None),
             prepared: AtomicBool::new(false),
             seeking: AtomicBool::new(false),
@@ -310,7 +318,7 @@ impl EsPlayer {
             audio: None,
             limits: [limits(10 << 20), limits(70 << 20)],
             display: Display { surface: 0, area: (0, 0, 0, 0), mode: PlayerDisplayMode::LetterBox, destination: None, visible: true },
-            options: StreamOptions::default(),
+            options: StreamOptions { old_source: !gst::has_property("appsrc", c"max-time"), ..StreamOptions::default() },
             filmmaker: false,
             volume: 100,
             rate: 1.0,
@@ -448,7 +456,7 @@ impl EsPlayer {
             return Err(message(ErrorKind::InvalidOperation, "the player is prepared"));
         }
         let pipeline = Element::pipeline()?;
-        pipeline.set_messages(Some(message_arrived), self.key)?;
+        pipeline.set_messages(message_arrived, self.key)?;
         *self.shared.pipeline() = Some(pipeline.clone());
         state.pipeline = Some(pipeline);
         let (audio, video) = (state.audio.is_some(), state.video.is_some());
@@ -464,9 +472,7 @@ impl EsPlayer {
     /// Adds a stream to the pipeline.
     fn add(&self, state: &mut State, stream: EsStream) -> Result<()> {
         // A stopped player must not take a decoder from the player that stopped it.
-        if self.shared.pipeline().is_none() {
-            return Err(stopped());
-        }
+        self.shared.running()?;
         let mut new = match stream {
             EsStream::Audio => self.open_audio(state),
             EsStream::Video => self.open_video(state),
@@ -480,6 +486,9 @@ impl EsPlayer {
         }
         self.join(state, &mut new)?;
         state.streams[stream as usize] = Some(new);
+        if state.limit_rate() {
+            log::warn!("es player: the sound of this stream plays only with the speed 1");
+        }
         let applied = match stream {
             EsStream::Audio => state.apply_sound(),
             EsStream::Video => state.show(),
@@ -591,7 +600,7 @@ impl EsPlayer {
     /// Gives one packet, that is one frame of video or one or more frames of audio.
     pub fn submit_packet(&self, stream: EsStream, data: &[u8], pts: Duration, duration: Duration) -> Result<Submit> {
         let state = &mut *self.state.borrow_mut();
-        if state.full(stream)? {
+        if self.full(state, stream)? {
             return Ok(Submit::Full);
         }
         let packet = Packet::clear(data, pts, duration)?;
@@ -610,7 +619,7 @@ impl EsPlayer {
         hdr10_plus: &[u8],
     ) -> Result<Submit> {
         let state = &mut *self.state.borrow_mut();
-        if state.full(EsStream::Video)? {
+        if self.full(state, EsStream::Video)? {
             return Ok(Submit::Full);
         }
         let entry = state.streams[EsStream::Video as usize].as_mut().ok_or_else(no_stream)?;
@@ -628,8 +637,16 @@ impl EsPlayer {
         self.submit(state, EsStream::Video, packet)
     }
 
+    fn full(&self, state: &mut State, stream: EsStream) -> Result<bool> {
+        self.shared.running()?;
+        let position = if state.options.old_source { self.position(state)? } else { Duration::ZERO };
+        let (bytes, time) = state.streams[stream as usize].as_ref().ok_or_else(no_stream)?.level(state.options.old_source, position)?;
+        Ok(state.limits[stream as usize].reached(bytes, time))
+    }
+
     fn submit(&self, state: &mut State, stream: EsStream, packet: Packet) -> Result<Submit> {
         let entry = state.streams[stream as usize].as_mut().ok_or_else(no_stream)?;
+        entry.last = packet.buffer.end();
         if state.fed {
             packet.give(&entry.source)?;
             self.change_due_rate(state);
@@ -650,7 +667,7 @@ impl EsPlayer {
     /// Gives one decrypted packet. An error frees the packet.
     pub fn submit_secure_packet(&self, stream: EsStream, secure: SecurePacket, pts: Duration, duration: Duration) -> Result<SubmitSecure> {
         let state = &mut *self.state.borrow_mut();
-        if state.full(stream)? {
+        if self.full(state, stream)? {
             return Ok(SubmitSecure::Full(secure));
         }
         if !state.streams[stream as usize].as_ref().is_some_and(|stream| stream.elements.secure) {
@@ -690,10 +707,12 @@ impl EsPlayer {
     /// Gives the sinks a new rate when they can take it. A sink that waits for the packets of the other stream, or that waits
     /// in the pause, holds the lock that the change needs. So the next packet or question for the time tries again.
     /// The pipeline plays again only some time after `ASYNC_DONE`, and until then its clock has the time before the seek.
+    /// A source gives its segment with its first packet, and that segment has the old rate.
     fn change_due_rate(&self, state: &mut State) {
         if state.rate_due
             && self.shared.settled()
             && state.pipeline.as_ref().is_some_and(|pipeline| pipeline.plays().unwrap_or(false))
+            && state.streams.iter().flatten().all(|stream| stream.tempo.has_segment().unwrap_or(false))
             && let Err(e) = state.change_rate()
         {
             log::debug!("es player: the rate changes later: {e}");
@@ -723,27 +742,30 @@ impl EsPlayer {
         // `interrupt` gives the decoder to another player after it had this lock, so the pipeline must stop inside it.
         let mut shared = self.shared.pipeline();
         shared.take();
-        if let Some(pipeline) = state.pipeline.take() {
-            for result in [pipeline.set_state(GstState::GST_STATE_NULL).map(drop), pipeline.set_messages(None, 0)] {
-                if let Err(e) = result {
-                    log::error!("es player: {e}");
-                }
-            }
+        if let Some(pipeline) = state.pipeline.take()
+            && let Err(e) = pipeline.set_state(GstState::GST_STATE_NULL)
+        {
+            log::error!("es player: {e}");
         }
         drop(shared);
         state.streams = [None, None];
         (state.fed, state.playing, state.position) = (false, false, Duration::ZERO);
         self.shared.prepared.store(false, Ordering::SeqCst);
         self.shared.seeking.store(false, Ordering::SeqCst);
+        self.shared.forget_asks();
     }
 
     /// Moves to `position`. The streams then give `ReadyToSeek`, the app submits the packets from there, and the end
     /// gives `SeekDone`. Before `prepare_async`, it sets the position of the start.
     pub fn seek(&self, position: Duration) -> Result<()> {
         let state = &mut *self.state.borrow_mut();
-        state.position = position;
-        let Some(pipeline) = state.pipeline.clone() else { return Ok(()) };
+        let Some(pipeline) = state.pipeline.clone() else {
+            state.position = position;
+            return Ok(());
+        };
+        self.shared.running()?;
         if !state.fed {
+            state.position = position;
             for (index, stream) in state.streams.iter_mut().enumerate() {
                 if let Some(stream) = stream {
                     stream.waiting.clear();
@@ -754,31 +776,53 @@ impl EsPlayer {
             self.push(EsPlayerEvent::SeekDone);
             return Ok(());
         }
-        for (stream, ask) in state.streams.iter_mut().zip(&self.shared.asks) {
-            ask.store(stream.is_some(), Ordering::SeqCst);
-            // The running time starts again at 0 for each stream.
-            if let Some(stream) = stream.as_mut().filter(|stream| stream.joined) {
-                stream.source.set_offset(Duration::ZERO)?;
-                stream.joined = false;
+        let preroll = !state.options.low_latency.contains(LowLatency::DISABLE_PREROLL);
+        for stream in state.streams.iter_mut().flatten().filter(|stream| stream.joined) {
+            // The running time starts again at 0 for each stream, and each sink waits for its first packet again.
+            stream.source.set_offset(Duration::ZERO)?;
+            if preroll {
+                stream.sink.set("async", "true")?;
             }
+            stream.joined = false;
         }
-        state.rate_due = false;
         state.set_sound_rate()?;
+        // Without a preroll, the flush does not stop the pipeline, and its clock then keeps the time before the seek.
+        let stops = !preroll && state.playing;
+        if stops {
+            self.shared.set_state(GstState::GST_STATE_PAUSED)?;
+        }
         // An earlier seek can still end until the flush of this one. This one ends only with packets that come later.
         self.shared.seeking.store(false, Ordering::SeqCst);
-        pipeline.seek(state.rate, position)?;
-        self.shared.seeking.store(true, Ordering::SeqCst);
-        if state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
+        for (stream, ask) in state.streams.iter().zip(&self.shared.asks) {
+            ask.store(stream.is_some(), Ordering::SeqCst);
+        }
+        let sought = pipeline.seek(state.rate, position);
+        if sought.is_ok() {
+            (state.position, state.rate_due) = (position, false);
+            state.streams.iter_mut().flatten().for_each(|stream| stream.last = Duration::ZERO);
+            self.shared.seeking.store(true, Ordering::SeqCst);
+        } else {
+            self.shared.forget_asks();
+        }
+        if stops {
+            self.shared.set_state(GstState::GST_STATE_PLAYING)?;
+        }
+        if sought.is_ok() && !preroll {
             self.shared.arrive(self.key as *mut c_void);
         }
-        Ok(())
+        sought
     }
 
     /// The time of the shown frame, or of the sound without a video.
     pub fn playing_time(&self) -> Result<Duration> {
-        let state = &mut *self.state.borrow_mut();
+        self.position(&mut self.state.borrow_mut())
+    }
+
+    fn position(&self, state: &mut State) -> Result<Duration> {
         self.change_due_rate(state);
-        let ready = state.fed && self.shared.settled();
+        // Without a preroll, the pipeline has no position until the first packet of a stream reaches its sink.
+        let arrived = || state.streams.iter().flatten().any(|stream| stream.tempo.has_segment().unwrap_or(false));
+        let ready = state.fed && self.shared.settled() && arrived();
         if let Some(pipeline) = state.pipeline.as_ref().filter(|_| ready) {
             // The sound sink can fall back to 0 at the end of the stream.
             state.position = state.position.max(pipeline.position()?);
@@ -786,18 +830,19 @@ impl EsPlayer {
         Ok(state.position)
     }
 
-    /// The number of the video frames that the player showed since the last seek.
+    /// The number of the video frames that the player showed since the last seek. Tizen 3.0 to 5.0 do not count them.
     pub fn shown_video_frames(&self) -> Result<u64> {
         self.state.borrow().sink(EsStream::Video)?.number(c"consumed-frames")
     }
 
-    /// The number of the video frames that came too late to show since the last seek.
+    /// The number of the video frames that came too late to show since the last seek. Tizen 3.0 does not count them.
     pub fn dropped_video_frames(&self) -> Result<u64> {
         self.state.borrow().sink(EsStream::Video)?.number(c"dropped-frames")
     }
 
     /// Plays at `rate` times the normal speed, with the audio at the same pitch. During a preparation, a seek or a pause, the
-    /// rate changes after its end, with the next packet or the next call of `playing_time`.
+    /// rate changes after its end, with the next packet or the next call of `playing_time`. Tizen 3.0 plays a compressed sound
+    /// only with the speed 1.
     pub fn set_playback_rate(&self, rate: f64) -> Result<()> {
         if !rate.is_finite() || rate <= 0.0 {
             return Err(message(ErrorKind::InvalidParameter, format!("the rate {rate} is not possible")));
@@ -807,8 +852,9 @@ impl EsPlayer {
             return Ok(());
         }
         (state.rate, state.rate_due) = (rate, true);
+        let limited = state.limit_rate();
         self.change_due_rate(state);
-        Ok(())
+        if limited { Err(message(ErrorKind::NotSupported, "the TV plays this sound only with the speed 1")) } else { Ok(()) }
     }
 
     /// The amplitude of the sound of this player in percent, on top of the volume of the TV.
@@ -850,6 +896,7 @@ impl Stream {
             color: None,
             waiting: Vec::new(),
             ended: false,
+            last: Duration::ZERO,
             joined: false,
             surround: None,
             _lease: lease,
@@ -865,10 +912,6 @@ impl Stream {
             self.source.start_at(state.rate, pipeline.position().unwrap_or(state.position))?;
             self.bin.follow_parent()?;
             self.joined = true;
-            if !state.options.low_latency.contains(LowLatency::DISABLE_PREROLL) {
-                // The option has no effect until the next seek.
-                self.sink.set("async", "true")?;
-            }
         }
         Ok(())
     }
@@ -905,11 +948,6 @@ impl State {
         self.streams[stream as usize].as_ref().map(|stream| &stream.sink).ok_or_else(no_stream)
     }
 
-    fn full(&self, stream: EsStream) -> Result<bool> {
-        let (bytes, time) = self.streams[stream as usize].as_ref().ok_or_else(no_stream)?.level()?;
-        Ok(self.limits[stream as usize].reached(bytes, time))
-    }
-
     fn remove(&mut self, stream: EsStream) -> Result<()> {
         match (&self.pipeline, self.streams[stream as usize].take()) {
             (Some(pipeline), Some(stream)) => pipeline.remove(&stream.bin),
@@ -944,9 +982,21 @@ impl State {
         }
     }
 
+    /// Goes back to the speed 1 if the driver of the sound has no other speed. The video would lose its sound otherwise.
+    fn limit_rate(&mut self) -> bool {
+        let fixed = self.streams[EsStream::Audio as usize]
+            .as_ref()
+            .is_some_and(|stream| stream.elements.sound == Some(SoundSink::Decoder) && !stream.sink.has(c"playback-rate"));
+        let limited = fixed && self.rate != 1.0;
+        if limited {
+            (self.rate, self.rate_due) = (1.0, true);
+        }
+        limited
+    }
+
     fn set_sound_rate(&self) -> Result<()> {
         match &self.streams[EsStream::Audio as usize] {
-            Some(stream) if stream.elements.sound == Some(SoundSink::Decoder) => {
+            Some(stream) if stream.elements.sound == Some(SoundSink::Decoder) && stream.sink.has(c"playback-rate") => {
                 stream.sink.set("playback-rate", &((self.rate * 100.0).round() as i32).to_string())
             }
             _ => Ok(()),

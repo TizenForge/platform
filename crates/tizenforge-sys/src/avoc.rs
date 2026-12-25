@@ -2,47 +2,25 @@
 
 pub static LIBRARY: crate::Library = crate::Library::new(&["libavoc.so"]);
 
-pub const AVOC_SOURCE_MULTIMEDIA: u32 = 10;
-
 crate::runtime::functions! {
-    /// Registers a player, whose number the service gives. window is the surface of the video. On Tizen 7.0 it gives only an error.
+    /// Give the HDR type of the video output, and whether HDR is on. The functions with _by_scaler take the index of a scaler.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.
-    pub fn avoc_player_register(
-        window: ::core::ffi::c_uint,
-        source: ::core::ffi::c_int,
-        zone: *mut ::core::ffi::c_int,
-        player: *mut ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    /// Gives the sound output of the TV to a player of avoc_player_register.
-    ///
+    pub fn avoc_get_hdr_type(type_: *mut ::core::ffi::c_int) -> ::core::ffi::c_int;
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.
-    pub fn avoc_play_request(
-        player: ::core::ffi::c_int,
-        source: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    /// Registers a player with a number that no other player has, for example its handle of the resource manager. sub is 0 for the main sound output. Tizen 4.0 and 5.0 do not have this function.
-    ///
+    pub fn avoc_get_hdr_status(on: *mut ::core::ffi::c_int) -> ::core::ffi::c_int;
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.
-    pub fn avoc_player_register_m(
-        window: ::core::ffi::c_uint,
-        source: ::core::ffi::c_int,
-        sub: ::core::ffi::c_int,
-        player: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    /// Gives the sound output of the TV to a player of avoc_player_register_m.
-    ///
-    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
-    /// No privilege information is known.
-    pub fn avoc_play_request_m(
-        player: ::core::ffi::c_int,
-        source: ::core::ffi::c_int,
-        sub: ::core::ffi::c_int,
+    pub fn avoc_get_hdr_type_by_scaler(
+        scaler: ::core::ffi::c_int,
+        type_: *mut ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
     /// No privilege information is known.
-    pub fn avoc_player_unregister(player: ::core::ffi::c_int) -> ::core::ffi::c_int;
+    pub fn avoc_get_hdr_status_by_scaler(
+        scaler: ::core::ffi::c_int,
+        on: *mut ::core::ffi::c_int,
+    ) -> ::core::ffi::c_int;
 }

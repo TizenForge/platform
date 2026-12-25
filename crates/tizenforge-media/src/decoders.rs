@@ -40,18 +40,20 @@ const CATEGORY_RATES: [u32; 3] = [120, 60, 30];
 const DEPTH: c_int = 8;
 const SAMPLING_420: c_int = 1;
 
-fn category_codecs() -> Result<Vec<VideoDecoderCodec>> {
+/// The category of the decoders for a video, or `None` if the TV has no decoder for it.
+pub(crate) fn video_category(codec: &CStr, width: u32, rate: u32) -> Result<Option<c_int>> {
     std::fs::File::open(TABLE_INDEX).map_err(|e| message(crate::ErrorKind::from_io(e.kind()), format!("{TABLE_INDEX}: {e}")))?;
     let category = |codec: &CStr, width: u32, rate: u32| -> Result<c_int> {
         // SAFETY: the codec is a C string, and the function keeps no pointer to it.
         Ok(unsafe { sys::ri_get_video_category_id(codec.as_ptr(), DEPTH, width as c_int, rate as c_int, SAMPLING_420) }?.value)
     };
     // Tizen 4.0 gives a default category instead of -1 for a stream that no decoder supports.
-    let default = category(c"NONE", 1920, 30)?;
-    let codecs = largest_streams(|codec, width, rate| {
-        let id = category(codec, width, rate)?;
-        Ok(id >= 0 && id != default)
-    })?;
+    let (default, id) = (category(c"NONE", 1920, 30)?, category(codec, width, rate)?);
+    Ok((id >= 0 && id != default).then_some(id))
+}
+
+fn category_codecs() -> Result<Vec<VideoDecoderCodec>> {
+    let codecs = largest_streams(|codec, width, rate| Ok(video_category(codec, width, rate)?.is_some()))?;
     if codecs.is_empty() {
         return Err(message(crate::ErrorKind::NoData, "the TV has no resource category for a video decoder"));
     }
@@ -149,7 +151,7 @@ mod tests {
         let version = std::env::var("TIZEN_VERSION").unwrap();
         let codecs = video_decoder_codecs();
         // The other libraries read no table in qemu, because the model has no name there.
-        if !["4.0", "5.0", "5.5", "7.0"].contains(&version.as_str()) {
+        if !["3.0", "4.0", "5.0", "5.5", "7.0"].contains(&version.as_str()) {
             return assert!(matches!(codecs, Err(crate::Error::Other { kind: crate::ErrorKind::NoData, .. })), "{codecs:?}");
         }
         let codecs = codecs.unwrap();
@@ -159,6 +161,6 @@ mod tests {
                 "{name}: {codecs:?}"
             );
         }
-        assert_eq!(codecs.iter().any(|codec| codec.name == "AV1"), !["4.0", "5.0"].contains(&version.as_str()), "{codecs:?}");
+        assert_eq!(codecs.iter().any(|codec| codec.name == "AV1"), !["3.0", "4.0", "5.0"].contains(&version.as_str()), "{codecs:?}");
     }
 }

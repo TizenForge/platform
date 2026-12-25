@@ -24,6 +24,9 @@ pub mod avcodec_common;
 #[cfg(feature = "avoc")]
 pub mod avoc;
 
+#[cfg(feature = "avoc-mls")]
+pub mod avoc_mls;
+
 #[cfg(feature = "avutil-common")]
 pub mod avutil_common;
 
@@ -89,6 +92,9 @@ pub mod capi_network_connection;
 
 #[cfg(feature = "capi-network-wifi-manager")]
 pub mod capi_network_wifi_manager;
+
+#[cfg(feature = "capi-screensaver")]
+pub mod capi_screensaver;
 
 #[cfg(feature = "capi-system-device")]
 pub mod capi_system_device;
