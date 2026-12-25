@@ -1,5 +1,4 @@
 mod clear;
-mod dsp;
 mod elements;
 mod gst;
 mod lease;
@@ -8,7 +7,6 @@ mod types;
 use crate::PlayerDisplayMode;
 use crate::{ErrorKind, MediaEvent, Result, message};
 use clear::ClearPackets;
-use dsp::{DspExit, DspMode};
 use elements::{Elements, Limits, Multichannel, StreamOptions};
 use gst::{Buffer, Element};
 use lease::{AudioOutput, DecoderLease};
@@ -16,7 +14,7 @@ use std::cell::RefCell;
 use std::ffi::{c_int, c_uint, c_void};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tizenforge_app::support::Listeners;
 use tizenforge_app::{Application, EventSink};
 use tizenforge_sys::gstreamer::{GstBus, GstBusSyncReply, GstElement, GstMessage, GstMessageType, GstState, gst_mini_object_unref};
@@ -235,14 +233,10 @@ struct State {
 ///
 /// For a protected stream, call `set_secure_packets` and give the packets that the DRM service of the TV decrypted with
 /// `submit_secure_packet`.
-///
-/// `stop` and `Drop` take up to 1.1 s longer for PCM with more than two channels that has packets but did not start. They
-/// play it for 100 ms without sound and picture, because the TV does not prepare the next compressed stream without it.
 pub struct EsPlayer {
     application_id: String,
     key: usize,
     shared: Arc<Shared>,
-    dsp: DspMode,
     state: RefCell<State>,
 }
 
@@ -294,7 +288,7 @@ impl EsPlayer {
             playing: false,
         };
         let key = PLAYERS.add(shared.clone());
-        Ok(EsPlayer { application_id: application_id.to_owned(), key, shared, dsp: DspMode::default(), state: RefCell::new(state) })
+        Ok(EsPlayer { application_id: application_id.to_owned(), key, shared, state: RefCell::new(state) })
     }
 
     /// False before Tizen 6.0, where the app must decode Opus itself.
@@ -493,7 +487,6 @@ impl EsPlayer {
             }
             stream => stream,
         }?;
-        self.dsp.set_stream(info);
         match AudioOutput::new(&self.application_id, self.key, state.display.surface) {
             Ok(output) => {
                 stream.sink.set("mls-player-id", &output.player.to_string())?;
@@ -535,9 +528,6 @@ impl EsPlayer {
             if stream.ended {
                 stream.source.end()?;
             }
-        }
-        if state.audio.is_some() {
-            self.dsp.add_packet(Instant::now());
         }
         if done {
             self.shared.arrive(self.key as *mut c_void);
@@ -589,9 +579,6 @@ impl EsPlayer {
         let entry = state.streams[stream as usize].as_mut().ok_or_else(no_stream)?;
         if state.fed {
             packet.give(&entry.source)?;
-            if stream == EsStream::Audio {
-                self.dsp.add_packet(Instant::now());
-            }
         } else {
             entry.waiting.push(packet);
             self.feed(state)?;
@@ -637,7 +624,6 @@ impl EsPlayer {
         if state.fed {
             self.play(state)?;
         }
-        self.dsp.set_playing(true, Instant::now());
         Ok(())
     }
 
@@ -652,7 +638,6 @@ impl EsPlayer {
         if state.fed {
             self.shared.set_state(GstState::GST_STATE_PAUSED)?;
         }
-        self.dsp.set_playing(false, Instant::now());
         Ok(())
     }
 
@@ -662,7 +647,6 @@ impl EsPlayer {
 
     /// Ends the playback and releases the decoders. The streams and the options stay for the next `prepare_async`.
     pub fn stop(&self) -> Result<()> {
-        self.free_dsp();
         self.close(&mut self.state.borrow_mut());
         Ok(())
     }
@@ -681,26 +665,6 @@ impl EsPlayer {
         (state.fed, state.playing, state.position) = (false, false, Duration::ZERO);
         self.shared.prepared.store(false, Ordering::SeqCst);
         self.shared.seeking.store(false, Ordering::SeqCst);
-        self.dsp.reset();
-    }
-
-    /// Brings the sound DSP out of the PCM mode, see [`DspMode`].
-    fn free_dsp(&self) {
-        match self.dsp.exit(Instant::now()) {
-            DspExit::Free => {}
-            DspExit::Wait(rest) => std::thread::sleep(rest),
-            DspExit::Play => {
-                let played = self.set_display_visible(false).and_then(|()| self.set_volume(0)).and_then(|()| self.start());
-                if let Err(e) = played {
-                    log::warn!("es player: the sound DSP stays in the PCM mode: {e}");
-                }
-                let start = Instant::now();
-                while !self.shared.prepared.load(Ordering::SeqCst) && start.elapsed() < DspMode::PREPARE_LIMIT {
-                    std::thread::sleep(Duration::from_millis(5));
-                }
-                std::thread::sleep(DspMode::FIRST_WRITE);
-            }
-        }
     }
 
     /// Moves to `position`. The streams then give `ReadyToSeek`, the app submits the packets from there, and the end
@@ -818,6 +782,34 @@ impl Stream {
     }
 }
 
+impl Drop for Stream {
+    fn drop(&mut self) {
+        // The registration of the sound output ends after this function.
+        if self.elements.text.contains("mmpcmsink")
+            && let Err(e) = play_silence()
+        {
+            log::warn!("es player: the sound DSP stays in the PCM mode: {e}");
+        }
+    }
+}
+
+/// `mmpcmsink` opens the sound DSP with the format of the sound and starts it with the first samples that play. A close
+/// between both leaves the DSP in the PCM mode, and the next compressed stream of any app then loses its sound. A sink that
+/// plays some samples ends the mode.
+fn play_silence() -> Result<()> {
+    let pipeline = Element::pipeline()?;
+    let bin = Element::parse(elements::SILENCE)?;
+    pipeline.add(&bin)?;
+    let (source, silence) = (bin.child("source")?, Buffer::new(&[0; 11_520], Duration::ZERO, Duration::from_millis(20))?);
+    let played = pipeline
+        .set_state(GstState::GST_STATE_PLAYING)
+        .and_then(|_| source.push(&silence))
+        .and_then(|()| source.end())
+        .and_then(|()| pipeline.wait_for_end(Duration::from_secs(1)));
+    pipeline.set_state(GstState::GST_STATE_NULL)?;
+    played
+}
+
 impl State {
     fn sink(&self, stream: EsStream) -> Result<&Element> {
         self.streams[stream as usize].as_ref().map(|stream| &stream.sink).ok_or_else(no_stream)
@@ -879,7 +871,6 @@ impl Drop for EsPlayer {
     fn drop(&mut self) {
         // The app must not get events of the end.
         PLAYERS.remove(self.key);
-        self.free_dsp();
         self.close(&mut self.state.borrow_mut());
     }
 }

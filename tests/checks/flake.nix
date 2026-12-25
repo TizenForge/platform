@@ -54,7 +54,7 @@
           ++ map (name: {
             source = ./streams + "/${name}";
             target = "res/app/streams/${name}";
-          }) [ "hdr10.hevc" "hdr10plus.hevc" "hdr10plus.t35" "hlg.hevc" "hdr-vp9.ivf" "hdr-av1.ivf" "640x360.h264" "1280x720.h264" "tone.ac3" "tone.eac3" "silence.ac3" "silence.eac3" "tone.flac" "tone.alac" "tone.vorbis" "tone2.opus" "tone6.opus" "tone.dts" "tone.thd" "tracks.mp4" "tracks.srt" "main.m3u8" "low.m3u8" "low0.ts" "low1.ts" "low2.ts" "low3.ts" "low4.ts" "low5.ts" "low6.ts" "low7.ts" "high.m3u8" "high0.ts" "high1.ts" "high2.ts" "high3.ts" "high4.ts" "high5.ts" "high6.ts" "high7.ts" ]
+          }) [ "hdr10.hevc" "hdr10plus.hevc" "hdr10plus.t35" "hlg.hevc" "hdr-vp9.ivf" "hdr-av1.ivf" "640x360.h264" "1280x720.h264" "tone.aac" "tone.ac3" "tone.eac3" "silence.ac3" "silence.eac3" "tone.flac" "tone.alac" "tone.vorbis" "tone2.opus" "tone6.opus" "tone.dts" "tone.thd" "tracks.mp4" "tracks.srt" "main.m3u8" "low.m3u8" "low0.ts" "low1.ts" "low2.ts" "low3.ts" "low4.ts" "low5.ts" "low6.ts" "low7.ts" "high.m3u8" "high0.ts" "high1.ts" "high2.ts" "high3.ts" "high4.ts" "high5.ts" "high6.ts" "high7.ts" ]
           ++ map (name: {
             source = ./images + "/${name}.jpg";
             target = "res/app/images/${name}.jpg";

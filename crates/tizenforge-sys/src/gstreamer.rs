@@ -890,6 +890,11 @@ crate::runtime::functions! {
     ) -> gulong;
     pub fn gst_pad_set_offset(pad: *mut GstPad, offset: gint64);
     pub fn gst_pad_send_event(pad: *mut GstPad, event: *mut GstEvent) -> gboolean;
+    pub fn gst_bus_timed_pop_filtered(
+        bus: *mut GstBus,
+        timeout: GstClockTime,
+        types: GstMessageType,
+    ) -> *mut GstMessage;
     pub fn gst_bus_set_sync_handler(
         bus: *mut GstBus,
         func: GstBusSyncHandler,

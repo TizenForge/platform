@@ -8,8 +8,9 @@ use std::sync::OnceLock;
 use std::time::Duration;
 use tizenforge_sys::gst_video;
 use tizenforge_sys::gstreamer::{
-    self as sys, GstBuffer, GstElement, GstEvent, GstFlowReturn, GstFormat, GstMapFlags, GstMapInfo, GstMessage, GstMiniObject, GstPad,
-    GstPadProbeInfo, GstPadProbeReturn, GstPadProbeType, GstSeekFlags, GstSeekType, GstSegment, GstState, GstStateChangeReturn,
+    self as sys, GstBuffer, GstElement, GstEvent, GstFlowReturn, GstFormat, GstMapFlags, GstMapInfo, GstMessage, GstMessageType,
+    GstMiniObject, GstPad, GstPadProbeInfo, GstPadProbeReturn, GstPadProbeType, GstSeekFlags, GstSeekType, GstSegment, GstState,
+    GstStateChangeReturn,
 };
 use tizenforge_sys::{glib, gobject};
 
@@ -336,6 +337,27 @@ impl Element {
             unref(pad);
         }
         Ok(())
+    }
+
+    /// Waits until the sinks of a pipeline played all packets.
+    pub fn wait_for_end(&self, limit: Duration) -> Result<()> {
+        let kinds = GstMessageType(GstMessageType::GST_MESSAGE_EOS.0 | GstMessageType::GST_MESSAGE_ERROR.0);
+        // SAFETY: the pipeline is live. The references to its bus and to the message end here.
+        unsafe {
+            let bus = sys::gst_pipeline_get_bus(self.0.cast())?.value;
+            let end = sys::gst_bus_timed_pop_filtered(bus, nanoseconds(limit), kinds);
+            unref(bus);
+            let end = end?.value;
+            if end.is_null() {
+                return Err(message(ErrorKind::TimedOut, "the pipeline does not end"));
+            }
+            let result = match (*end).type_ {
+                GstMessageType::GST_MESSAGE_EOS => Ok(()),
+                _ => Err(message(ErrorKind::InvalidOperation, error_of(end).1)),
+            };
+            let _ = sys::gst_mini_object_unref(end.cast());
+            result
+        }
     }
 
     /// Calls `handler` with each message of a pipeline, on the thread that sends it. `None` removes the handler.

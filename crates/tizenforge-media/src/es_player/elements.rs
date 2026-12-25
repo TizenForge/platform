@@ -91,6 +91,10 @@ pub(super) enum Multichannel {
     Stereo,
 }
 
+/// A sink for the PCM of `Multichannel::Pcm`.
+pub(super) const SILENCE: &str = "appsrc name=source format=time caps=audio/x-raw,layout=interleaved,format=S16LE,rate=48000,channels=6,\
+     channel-mask=(bitmask)0x3f ! mmpcmsink sync=false";
+
 fn source(secure: bool) -> &'static str {
     if secure { "tzappsrc" } else { "appsrc" }
 }
@@ -362,6 +366,7 @@ mod tests {
             Element::parse(&elements.text).is_ok()
         };
         assert_eq!(plays(AudioCodec::PcmS32, 6), version >= 7.0);
+        assert_eq!(Element::parse(SILENCE).is_ok(), version >= 7.0);
         assert_eq!(plays(AudioCodec::Opus, 2), version >= 6.0);
     }
 }
