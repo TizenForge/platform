@@ -10,15 +10,15 @@ use tizenforge_sys::tv_resource_information as information;
 use tizenforge_sys::tv_resource_manager as sys;
 use tizenforge_sys::tv_resource_manager::{rm_category_request_s, rm_device_request_s, rm_device_return_s};
 
-/// A registration at the resource manager. Its number is different for each player of the TV.
+/// A registration at the resource manager, which needs a callback. Its number is different for each player of the TV.
 #[derive(Debug)]
 struct Client(c_int);
 
 impl Client {
-    fn new(application_id: &str, callback: sys::rm_resource_cb, key: usize) -> Result<Client> {
+    fn new(application_id: &str, key: usize) -> Result<Client> {
         let mut handle = 0;
         // SAFETY: the handle is a local value. The callback gets a key, not a pointer. No information about the app is valid.
-        unsafe { sys::rm_register(callback, key as *mut c_void, &mut handle, null_mut()) }?.code()?;
+        unsafe { sys::rm_register(Some(conflict), key as *mut c_void, &mut handle, null_mut()) }?.code()?;
         let client = Client(handle);
         let application_id = cstring(application_id)?;
         // SAFETY: the function only reads the text.
@@ -49,9 +49,9 @@ pub(super) struct AudioOutput {
 }
 
 impl AudioOutput {
-    pub fn new(application_id: &str, surface: u32) -> Result<AudioOutput> {
+    pub fn new(application_id: &str, key: usize, surface: u32) -> Result<AudioOutput> {
         const SOURCE: c_int = avoc::AVOC_SOURCE_MULTIMEDIA as c_int;
-        let client = Client::new(application_id, None, 0)?;
+        let client = Client::new(application_id, key)?;
         if avoc::LIBRARY.has("avoc_player_register_m") {
             // SAFETY: the functions take only numbers.
             unsafe { avoc::avoc_player_register_m(surface, SOURCE, 0, client.0) }?.code()?;
@@ -95,7 +95,7 @@ impl DecoderLease {
     /// another app takes it.
     pub fn new(application_id: &str, key: usize, info: &VideoStreamInfo, sub: bool) -> Result<(DecoderLease, String)> {
         let option = category(info)?;
-        let mut lease = DecoderLease { client: Client::new(application_id, Some(conflict), key)?, device: None };
+        let mut lease = DecoderLease { client: Client::new(application_id, key)?, device: None };
         // SAFETY: zero is valid for the numbers and the pointers of both structures.
         let (mut request, mut given) = unsafe { std::mem::zeroed::<(rm_category_request_s, rm_device_return_s)>() };
         request.request_num = 1;

@@ -494,7 +494,7 @@ impl EsPlayer {
             stream => stream,
         }?;
         self.dsp.set_stream(info);
-        match AudioOutput::new(&self.application_id, state.display.surface) {
+        match AudioOutput::new(&self.application_id, self.key, state.display.surface) {
             Ok(output) => {
                 stream.sink.set("mls-player-id", &output.player.to_string())?;
                 stream._output = Some(output);
