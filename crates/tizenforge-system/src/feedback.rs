@@ -1,7 +1,8 @@
 use crate::Result;
 use std::ffi::CStr;
-use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, Sender, channel, sync_channel};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tizenforge_app::support::Code;
 use tizenforge_sys::feedback::{feedback_deinitialize, feedback_initialize, feedback_play_type_by_name};
@@ -51,7 +52,8 @@ impl UiSound {
 /// The drop stops the worker, and the worker then deinitializes the library. The drop waits at most 100 ms for this.
 /// A sound can block the worker for about 2 s. The worker then ends by itself after the sound, and the UI does not wait.
 pub struct UiSounds {
-    sender: Option<SyncSender<UiSound>>,
+    sender: Option<Sender<UiSound>>,
+    busy: Arc<AtomicBool>,
     ended: Receiver<()>,
 }
 
@@ -73,21 +75,27 @@ impl UiSounds {
     /// Plays the sound and does not block. It drops the sound while the worker is busy, so a held key makes no queue.
     /// The log has only the first error of each sound.
     pub fn play(&self, sound: UiSound) {
-        if let Some(sender) = &self.sender {
-            let _ = sender.try_send(sound);
+        if let Some(sender) = &self.sender
+            && !self.busy.swap(true, Ordering::AcqRel)
+        {
+            let _ = sender.send(sound);
         }
     }
 
     fn start(mut play: impl FnMut(UiSound) + Send + 'static) -> Result<UiSounds> {
-        // Without a buffer, `try_send` succeeds only while the worker waits for a sound.
-        let (sender, sounds) = sync_channel(0);
+        let (sender, sounds) = channel();
         let (running, ended) = sync_channel(0);
+        let busy = Arc::new(AtomicBool::new(false));
+        let playing = busy.clone();
         std::thread::Builder::new().name("ui-sounds".into()).spawn(move || {
-            sounds.iter().for_each(&mut play);
+            for sound in sounds {
+                play(sound);
+                playing.store(false, Ordering::Release);
+            }
             drop(play);
             drop(running);
         })?;
-        Ok(UiSounds { sender: Some(sender), ended })
+        Ok(UiSounds { sender: Some(sender), busy, ended })
     }
 }
 
@@ -141,7 +149,6 @@ impl Drop for Library {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::mpsc::{Sender, channel};
 
     const LIMIT: Duration = Duration::from_secs(10);
 
@@ -162,6 +169,14 @@ mod tests {
             started.recv_timeout(Duration::from_millis(10)).ok()
         });
         attempts.take(1000).flatten().next().expect("the worker plays no sound")
+    }
+
+    #[test]
+    fn the_first_sound_plays() {
+        let (sounds, started, release) = blocking();
+        sounds.play(UiSound::Move);
+        assert_eq!(started.recv_timeout(LIMIT), Ok(UiSound::Move));
+        release.send(()).unwrap();
     }
 
     #[test]
