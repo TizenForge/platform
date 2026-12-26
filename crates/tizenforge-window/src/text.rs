@@ -4,8 +4,9 @@
 //! `Window::text_input` gives the keyboard. `protocols/tizen-text.xml` has the protocol as the TV library
 //! `libtext-client` defines it. `TextInput::show` opens the panel for a `Purpose`, for example `Purpose::Email` or
 //! `Purpose::Number`, and `TextInput::hide` closes it. While the panel is open, the remote keys go to the panel. The
-//! window gets only the keys that the panel does not take, for example Back, or Up in the top row. The keyboard sends
-//! `Event::Text` with a `TextEvent`:
+//! window gets only the keys that the panel does not take, for example Back, or Up in the top row. Before Tizen 5.5 the
+//! compositor gives all keys to the window, and the window gives them to the panel. The keyboard sends `Event::Text` with
+//! a `TextEvent`:
 //!
 //! - `Commit` inserts text at the cursor.
 //! - `Preedit` shows text that is not final, and an empty `Preedit` removes it.
@@ -24,12 +25,15 @@
 use super::{Display, Event, State, Window, WindowSurface, XKB_OFFSET, flush, key, wayland};
 use crate::Result;
 use std::cell::{Cell, RefCell};
+use std::ffi::CStr;
 use std::fs::File;
 use std::io::Write;
 use std::os::fd::OwnedFd;
 use std::rc::Rc;
+use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 use wayland_client::{Connection, Dispatch, QueueHandle};
+use wayland_sys::common::wl_interface;
 
 #[allow(clippy::all)]
 pub(super) mod protocol {
@@ -146,14 +150,52 @@ fn shared_key(code: u32) -> Option<&'static str> {
     }
 }
 
+// The keyboard program before Tizen 5.5 grabs no key that moves on the panel or types, so the app must ask it for these too.
+fn ungrabbed_key(code: u32) -> Option<&'static str> {
+    const DIGITS: [&str; 10] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    match code {
+        key::DOWN => Some("Down"),
+        key::LEFT => Some("Left"),
+        key::RIGHT => Some("Right"),
+        key::ENTER => Some("Return"),
+        key::OK => Some("Select"),
+        key::MINUS => Some("minus"),
+        key::BACKSPACE => Some("BackSpace"),
+        2..=11 => Some(DIGITS[code as usize - 2]),
+        _ => None,
+    }
+}
+
+/// The types of the arguments of `filter_key_event` in the client library of the TV.
+fn filter_signature() -> Option<String> {
+    // SAFETY: the library of the TV only declares interface tables. The symbol is a `wl_interface`, and the library stays
+    // loaded until the end of the read.
+    unsafe {
+        let library = libloading::Library::new("libtext-client.so.0").ok()?;
+        let table = &**library.get::<*const wl_interface>(b"wl_text_input_interface").ok()?;
+        let requests = std::slice::from_raw_parts(table.requests, usize::try_from(table.request_count).ok()?);
+        let request = requests.iter().find(|request| CStr::from_ptr(request.name) == c"filter_key_event")?;
+        Some(CStr::from_ptr(request.signature).to_string_lossy().into_owned())
+    }
+}
+
+// Tizen 5.5 added the key code to the request in the same version of the interface, together with the grabs of the keyboard.
+static GRABS_KEYS: LazyLock<bool> = LazyLock::new(|| {
+    let grabs = filter_signature().is_none_or(|signature| signature.len() > 8);
+    if !grabs {
+        log::info!("wayland: the keyboard panel grabs no keys, so the window gives it all keys");
+    }
+    grabs
+});
+
 impl State {
     /// Gives a key to the open keyboard panel. The answer decides if the app gets it.
     pub(super) fn filter_key(&mut self, code: u32, pressed: bool, time: u32) -> bool {
-        let Some(name) = shared_key(code) else { return false };
         // The release of a key that the app already has is for the app.
         if !self.filter.panel || !pressed && self.pressed.contains(&code) {
             return false;
         }
+        let Some(name) = shared_key(code).or_else(|| ungrabbed_key(code).filter(|_| !*GRABS_KEYS)) else { return false };
         let Some(input) = &self.filter.input else { return false };
         let serial = self.filter.serial.wrapping_add(1);
         input.filter_key_event(serial, time, name.into(), pressed.into(), 0, String::new(), KEYBOARD, REMOTE, code + XKB_OFFSET);
@@ -378,5 +420,18 @@ mod tests {
     #[test]
     fn without_a_panel_the_keys_go_to_the_app() {
         assert!(!State::default().filter_key(key::UP, true, 0));
+    }
+
+    #[test]
+    fn the_digits_have_their_key_names() {
+        assert_eq!([2, 10, 11].map(ungrabbed_key), [Some("1"), Some("9"), Some("0")]);
+    }
+
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn firmware_tells_if_the_keyboard_grabs_its_keys() {
+        assert!(filter_signature().is_some());
+        let version = std::env::var("TIZEN_VERSION").unwrap();
+        assert_eq!(*GRABS_KEYS, !matches!(version.as_str(), "3.0" | "4.0" | "5.0"));
     }
 }
