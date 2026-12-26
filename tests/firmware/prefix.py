@@ -46,12 +46,16 @@ for name in plugins.split():
 # The plugin of the decoders waits for the hardware, so the tests read the names of its elements.
 with open(f"{out}/etc/decoders.conf", "wb") as file:
     for config in ("gst-openmax.conf", "gst-tz-openmax.conf"):
-        folder = next(folder for folder in ("etc", "hal/etc") if os.path.exists(f"{root}/{folder}/multimedia/{config}"))
-        with open(f"{root}/{folder}/multimedia/{config}", "rb") as source:
-            file.write(source.read())
+        # The open source images of Tizen have no such file.
+        for path in (f"{root}/{folder}/multimedia/{config}" for folder in ("etc", "hal/etc")):
+            if os.path.exists(path):
+                with open(path, "rb") as source:
+                    file.write(source.read())
+                break
 
 # The libraries read the home folder of the user who runs the tests.
-os.unlink(f"{out}/etc/passwd")
+if os.path.lexists(f"{out}/etc/passwd"):
+    os.unlink(f"{out}/etc/passwd")
 with open(f"{out}/etc/passwd", "w") as file:
     file.write(f"owner:x:{os.getuid()}:{os.getgid()}::/home/owner:/bin/sh\n")
 
