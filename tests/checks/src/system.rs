@@ -42,7 +42,7 @@ fn menu_sounds() -> Outcome {
         sounds.play(sound);
         std::thread::sleep(std::time::Duration::from_millis(300));
     }
-    Ok("8 sounds".into())
+    Ok("8 sounds, a person must hear them".into())
 }
 
 fn settings(app: &Application) -> Outcome {

@@ -1,6 +1,7 @@
 use super::take_text;
+use super::vconf::{Vconf, VconfGet, VconfWatch};
 use crate::Result;
-use crate::SystemEvent;
+use crate::{SystemEvent, message};
 use std::ffi::c_void;
 use std::sync::{Mutex, MutexGuard};
 use tizenforge_app::support::Code;
@@ -30,6 +31,26 @@ impl SystemSettingsKey {
     fn raw(self) -> system_settings_key_e {
         system_settings_key_e(self as u32)
     }
+
+    /// The vconf key that the settings library of Tizen 3.0 reads.
+    fn vconf(self) -> Result<&'static str> {
+        Ok(match self {
+            SystemSettingsKey::LocaleCountry => "db/menu_widget/regionformat",
+            SystemSettingsKey::LocaleLanguage => "db/menu_widget/language",
+            SystemSettingsKey::LocaleTimeFormat24Hour => "db/menu_widget/regionformat_time1224",
+            SystemSettingsKey::TimeChanged => "memory/system/timechanged",
+            SystemSettingsKey::DeviceName => "db/menu/network/devicename/tv_name",
+            SystemSettingsKey::AccessibilityTts => "db/setting/accessibility/tts",
+            SystemSettingsKey::LocaleTimeZone => {
+                return Err(message(crate::ErrorKind::NotSupported, "Tizen 3.0 has no name of the time zone"));
+            }
+        })
+    }
+
+    fn old<T: VconfGet>(self) -> Result<T> {
+        let key = self.vconf()?;
+        Vconf::get(key)?.ok_or_else(|| message(crate::ErrorKind::NoData, format!("the TV has no {key}")))
+    }
 }
 
 /// The settings of the TV, as `Tizen.System.SystemSettings`. The crate reads them and does not change them.
@@ -37,6 +58,9 @@ pub struct SystemSettings;
 
 impl SystemSettings {
     fn string(key: SystemSettingsKey) -> Result<String> {
+        if has_old_numbers() {
+            return key.old();
+        }
         let mut text = std::ptr::null_mut();
         // SAFETY: the out-pointer is valid for the write.
         unsafe { sys::system_settings_get_value_string(key.raw(), &mut text) }?.code()?;
@@ -45,6 +69,13 @@ impl SystemSettings {
     }
 
     fn flag(key: SystemSettingsKey) -> Result<bool> {
+        if has_old_numbers() {
+            const HOURS_24: i32 = 2;
+            return match key {
+                SystemSettingsKey::LocaleTimeFormat24Hour => Ok(key.old::<i32>()? == HOURS_24),
+                _ => key.old(),
+            };
+        }
         let mut value = false;
         // SAFETY: the out-pointer is valid for the write.
         unsafe { sys::system_settings_get_value_bool(key.raw(), &mut value) }?.code()?;
@@ -105,32 +136,29 @@ impl SystemSettings {
     }
 }
 
-/// Tizen 3.0 has one callback for each key.
-fn has_one_callback() -> bool {
+/// Tizen 3.0 has other numbers for the settings, so the values come from vconf.
+fn has_old_numbers() -> bool {
     !sys::LIBRARY.has("system_settings_add_changed_cb")
 }
 
+static OLD_WATCHES: Mutex<Vec<(SystemSettingsKey, VconfWatch)>> = Mutex::new(Vec::new());
+
 fn register(key: SystemSettingsKey) -> Result<()> {
+    if has_old_numbers() {
+        let watch = Vconf::watch_with(key.vconf()?, move |_| notify(key))?;
+        lock(&OLD_WATCHES).push((key, watch));
+        return Ok(());
+    }
     // SAFETY: changed is a static function and uses no user data. The drop of the last watch of the key removes it.
-    let result = unsafe {
-        if has_one_callback() {
-            sys::system_settings_set_changed_cb(key.raw(), Some(changed), std::ptr::null_mut())
-        } else {
-            sys::system_settings_add_changed_cb(key.raw(), Some(changed), std::ptr::null_mut())
-        }
-    };
-    result?.code()
+    unsafe { sys::system_settings_add_changed_cb(key.raw(), Some(changed), std::ptr::null_mut()) }?.code()
 }
 
 fn unregister(key: SystemSettingsKey) {
+    if has_old_numbers() {
+        return lock(&OLD_WATCHES).retain(|(old, _)| *old != key);
+    }
     // SAFETY: changed is registered for this key, and no other watch of the key is left.
-    let _ = unsafe {
-        if has_one_callback() {
-            sys::system_settings_unset_changed_cb(key.raw())
-        } else {
-            sys::system_settings_remove_changed_cb(key.raw(), Some(changed))
-        }
-    };
+    let _ = unsafe { sys::system_settings_remove_changed_cb(key.raw(), Some(changed)) };
 }
 
 struct Entry {
@@ -154,7 +182,12 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 unsafe extern "C" fn changed(key: system_settings_key_e, _: *mut c_void) {
-    let Some(key) = SystemSettingsKey::from_raw(key) else { return };
+    if let Some(key) = SystemSettingsKey::from_raw(key) {
+        notify(key);
+    }
+}
+
+fn notify(key: SystemSettingsKey) {
     for entry in lock(&WATCHES).entries.iter().filter(|entry| entry.key == key) {
         entry.shared.push(SystemEvent::SystemSettingChanged(key));
     }
@@ -175,5 +208,26 @@ impl Drop for SystemSettingsWatch {
             self.keys.iter().copied().filter(|&key| !watches.entries.iter().any(|entry| entry.key == key)).collect()
         };
         last.into_iter().for_each(unregister);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `tests/firmware/run` runs this with the files of a TV.
+    #[test]
+    #[ignore = "needs the TV firmware"]
+    fn firmware_has_the_old_settings() {
+        use SystemSettingsKey::*;
+        assert_eq!(has_old_numbers(), std::env::var("TIZEN_VERSION").unwrap() == "3.0");
+        if !has_old_numbers() {
+            return;
+        }
+        let library = std::fs::read("/usr/lib/libcapi-system-system-settings.so.0").unwrap();
+        for key in [LocaleCountry, LocaleLanguage, LocaleTimeFormat24Hour, TimeChanged, DeviceName, AccessibilityTts] {
+            let name = key.vconf().unwrap().as_bytes();
+            assert!(library.windows(name.len()).any(|bytes| bytes == name), "{key:?}");
+        }
     }
 }

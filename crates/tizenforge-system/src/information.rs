@@ -75,10 +75,12 @@ impl Information {
             // SAFETY: the library is open, and `value` lives for the call.
             matches!(unsafe { sys::system_info_get_value_bool(HDR_SUPPORT, &mut value) }.map(|code| code.value), Ok(0)).then_some(value)
         };
+        let numbered_size = || plausible_size(number(PANEL_WIDTH)?, number(PANEL_HEIGHT)?);
         let size = positive("com.samsung/featureconf/panel_resolution_width")
             .zip(positive("com.samsung/featureconf/panel_resolution_height"))
-            .or_else(|| plausible_size(number(PANEL_WIDTH)?, number(PANEL_HEIGHT)?));
-        let hdr = flag("com.samsung/featureconf/hdr_support").or_else(hdr_number);
+            .or_else(numbered_size);
+        // The number has this meaning only in a table that also has the size.
+        let hdr = flag("com.samsung/featureconf/hdr_support").or_else(|| numbered_size().and_then(|_| hdr_number()));
         let hdr10_plus = [flag("com.samsung/featureconf/product.hdr10plus_support"), flag("com.samsung/featureconf/hdr_plus_support")];
         let peak_luminance = number(PEAK_LUMINANCE).and_then(|nits| u32::try_from(nits).ok()).filter(|&nits| nits > 0);
         Ok(Panel {

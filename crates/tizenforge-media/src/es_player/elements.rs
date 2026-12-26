@@ -248,6 +248,8 @@ fn video_decoder(component: &str, codec: VideoCodec, secure: bool) -> Result<Str
         ("dvde0", VideoCodec::Hevc) => "uhd_h265dec",
         ("dvde0", _) => "uhd_videodec",
         ("dvde1", _) => "videodec_5",
+        ("mfc0", VideoCodec::Mpeg4) => "mpeg4dec",
+        ("mfc1", VideoCodec::Mpeg4) => "mpeg4dec_1",
         ("mfc0", _) => "videodec_0",
         ("mfc1", _) => "videodec_1",
         ("hevc8k", _) => "uhd8k_videodec",
@@ -313,6 +315,7 @@ mod tests {
     fn the_component_of_a_decoder_selects_its_element() {
         let element = |component: &str, codec, secure| video_decoder(&format!("OMX.SDP.video_decoder.{component}"), codec, secure).unwrap();
         assert_eq!(element("mfc0", VideoCodec::H264, false), "omx_videodec_0");
+        assert_eq!(element("mfc0", VideoCodec::Mpeg4, false), "omx_mpeg4dec");
         assert_eq!(element("dvde0", VideoCodec::Vp9, false), "omx_uhd_videodec");
         // The secure element for all codecs has no HEVC.
         assert_eq!(element("dvde0", VideoCodec::Hevc, true), "omx_tz_uhd_h265dec");

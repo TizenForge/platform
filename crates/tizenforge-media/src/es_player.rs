@@ -258,7 +258,7 @@ struct State {
 ///
 /// The player connects the GStreamer elements of the TV in the process of the app: a source, a decoder and a sink for each
 /// stream. `libesplusplayer`, the library of `Tizen.TV.Multimedia.ESPlayer`, connects the same elements. Its functions and
-/// its structures change between the Tizen versions, and the elements are the same from Tizen 4.0 to 10.0.
+/// its structures change between the Tizen versions, and the elements are the same from Tizen 3.0 to 10.0.
 ///
 /// The steps: `new`, `set_display`, the stream infos, then `prepare_async`. Each stream then gives
 /// `EsPlayerEvent::ReadyToPrepare`, and the app submits packets until `EsPlayerEvent::Prepared`. After `start` the app
@@ -331,7 +331,8 @@ impl EsPlayer {
         Ok(EsPlayer { application_id: application_id.to_owned(), key, shared, state: RefCell::new(state) })
     }
 
-    /// False before Tizen 6.0, where the app must decode Opus itself.
+    /// False before Tizen 6.0, where the app must decode Opus itself. An app can ask this before its first player, so the
+    /// answer does not start GStreamer.
     pub fn has_opus() -> bool {
         std::path::Path::new("/usr/lib/gstreamer-1.0/libgstopus.so").exists()
     }
@@ -408,7 +409,8 @@ impl EsPlayer {
         self.add(state, stream)
     }
 
-    /// Stops a stream and releases its decoder. The other stream continues.
+    /// Stops a stream and releases its decoder. The other stream continues. Before Tizen 7.0, the player gives no
+    /// `EndOfStream` when the other stream already ended.
     pub fn deactivate(&self, stream: EsStream) -> Result<()> {
         let state = &mut *self.state.borrow_mut();
         state.remove(stream)?;
@@ -462,7 +464,9 @@ impl EsPlayer {
         let (audio, video) = (state.audio.is_some(), state.video.is_some());
         for (stream, set) in [(EsStream::Audio, audio), (EsStream::Video, video)] {
             if set && let Err(e) = self.add(state, stream) {
+                let position = state.position;
                 self.close(state);
+                state.position = position;
                 return Err(e);
             }
         }
@@ -807,7 +811,8 @@ impl EsPlayer {
         if stops {
             self.shared.set_state(GstState::GST_STATE_PLAYING)?;
         }
-        if sought.is_ok() && !preroll {
+        // A pipeline without a stream also has no preroll.
+        if sought.is_ok() && (!preroll || state.streams.iter().all(Option::is_none)) {
             self.shared.arrive(self.key as *mut c_void);
         }
         sought

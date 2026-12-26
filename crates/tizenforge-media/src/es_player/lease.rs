@@ -197,11 +197,15 @@ fn category(info: &VideoStreamInfo) -> Result<c_int> {
         VideoCodec::Vp9 => c"VP9",
         VideoCodec::Av1 => c"AV1",
     };
-    // The table knows only the width, so a portrait video needs the width of a landscape video with its height.
-    let width = info.width.max(info.max_width).max(info.height.max(info.max_height) * 16 / 9);
-    for rate in [info.framerate.0.div_ceil(info.framerate.1.max(1)), 60, 30] {
-        if let Some(id) = video_category(codec, width, rate)? {
-            return Ok(id);
+    let (width, height) = (info.width.max(info.max_width), info.height.max(info.max_height));
+    // The table knows only the width, so a portrait video needs the width of a landscape video with its height. A codec that
+    // has no larger category takes the video with its own width. A height of 1088 lines is 1080 lines in whole blocks.
+    let landscape = if height == 1088 { 1920 } else { height * 16 / 9 };
+    for width in [width.max(landscape), width] {
+        for rate in [info.framerate.0.div_ceil(info.framerate.1.max(1)), 60, 30] {
+            if let Some(id) = video_category(codec, width, rate)? {
+                return Ok(id);
+            }
         }
     }
     Err(message(ErrorKind::NotSupported, format!("the TV has no decoder for {:?} with a width of {width}", info.codec)))
@@ -239,6 +243,8 @@ mod tests {
             (VideoCodec::Vp9, 1920, 1080, 30),
             (VideoCodec::Vp9, 1920, 1080, 1000),
             (VideoCodec::Vp8, 1280, 720, 30),
+            (VideoCodec::Vp8, 1088, 1920, 30),
+            (VideoCodec::Mpeg2, 1920, 1088, 30),
             (VideoCodec::Mpeg2, 1920, 1080, 30),
             (VideoCodec::Mpeg4, 1280, 720, 30),
             (VideoCodec::Hevc, 3840, 2160, 60),

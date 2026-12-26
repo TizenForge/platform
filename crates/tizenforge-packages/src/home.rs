@@ -85,7 +85,7 @@ impl HomeApp {
     pub const SAMSUNG: &'static str = "com.samsung.tv.csfs";
 
     /// The ID of the Home app. Tizen before 6.5 has no `aul_get_default_app`. There it is the app of the main operation, or
-    /// the Home app of the boot when the operation has no app.
+    /// the Home app of the boot when the operation has no app. Tizen 3.0 and 4.0 have neither and give an error.
     pub fn current() -> Result<String> {
         match default_app() {
             Err(crate::Error::Missing(_)) => operation_app().or_else(|error| {
@@ -168,7 +168,7 @@ mod tests {
     fn firmware_gives_the_app_of_the_main_operation() {
         let home = HomeApp::current();
         match std::env::var("TIZEN_VERSION").unwrap().as_str() {
-            // These versions have no library for the operations, and vconf has no Home app in qemu.
+            // These versions have no library for the operations and no key for the Home app.
             "3.0" | "4.0" => assert!(matches!(home, Err(crate::Error::Other { kind: crate::ErrorKind::NoData, .. })), "{home:?}"),
             "5.0" | "5.5" | "6.0" => assert_eq!(home.unwrap(), "org.example.home"),
             // amd answers the question, and it does not run in qemu.

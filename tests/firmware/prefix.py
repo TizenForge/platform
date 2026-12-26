@@ -59,10 +59,12 @@ if os.path.lexists(f"{out}/etc/passwd"):
 with open(f"{out}/etc/passwd", "w") as file:
     file.write(f"owner:x:{os.getuid()}:{os.getgid()}::/home/owner:/bin/sh\n")
 
-# The device tree of a model with a 4K panel. The numbers changed after Tizen 6.
-os.makedirs(f"{out}/proc/device-tree/resource-manager")
-with open(f"{out}/proc/device-tree/resource-manager/rm_tbl_idx", "w") as file:
-    file.write("21" if float(os.environ["TIZEN_VERSION"]) < 6 else "32")
+# The device tree of a model with a 4K panel. The numbers changed after Tizen 6, and Tizen 3.0 does not have it.
+version = float(os.environ["TIZEN_VERSION"])
+if version >= 4:
+    os.makedirs(f"{out}/proc/device-tree/resource-manager")
+    with open(f"{out}/proc/device-tree/resource-manager/rm_tbl_idx", "w") as file:
+        file.write("21" if version < 6 else "32")
 
 database = f"{out}/opt/dbspace/.appsvc.db"
 os.makedirs(os.path.dirname(database))

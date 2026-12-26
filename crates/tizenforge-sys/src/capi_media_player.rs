@@ -1144,20 +1144,6 @@ crate::runtime::functions! {
         value: *mut ::core::ffi::c_void,
         type_: ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
-    /// Turns a stream of a player with media packets on or off. The other stream continues.
-    ///
-    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
-    /// No privilege information is known.
-    pub fn player_activate_stream(
-        player: player_h,
-        type_: player_stream_type_e,
-    ) -> ::core::ffi::c_int;
-    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
-    /// No privilege information is known.
-    pub fn player_deactivate_stream(
-        player: player_h,
-        type_: player_stream_type_e,
-    ) -> ::core::ffi::c_int;
 }
 
 /// The functions that older headers declare and the newest headers do not. The types that they share with the

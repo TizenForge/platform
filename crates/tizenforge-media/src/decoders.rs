@@ -31,7 +31,9 @@ pub fn video_decoder_codecs() -> Result<Vec<VideoDecoderCodec>> {
     }
 }
 
-// Without this file, the library stops the process with an assertion.
+// Without this file, the library stops the process with an assertion. The library of Tizen 3.0 does not read it, and it does
+// not have this function.
+const READS_TABLE_INDEX: &str = "_Z23m_RegisterResourcesToDBP15CResourceInfoDB";
 const TABLE_INDEX: &str = "/proc/device-tree/resource-manager/rm_tbl_idx";
 const CATEGORY_CODECS: [&CStr; 4] = [c"H264", c"HEVC", c"VP9", c"AV1"];
 // The library sorts the streams into these sizes and rates, the largest first.
@@ -42,7 +44,9 @@ const SAMPLING_420: c_int = 1;
 
 /// The category of the decoders for a video, or `None` if the TV has no decoder for it.
 pub(crate) fn video_category(codec: &CStr, width: u32, rate: u32) -> Result<Option<c_int>> {
-    std::fs::File::open(TABLE_INDEX).map_err(|e| message(crate::ErrorKind::from_io(e.kind()), format!("{TABLE_INDEX}: {e}")))?;
+    if sys::LIBRARY.has(READS_TABLE_INDEX) {
+        std::fs::File::open(TABLE_INDEX).map_err(|e| message(crate::ErrorKind::from_io(e.kind()), format!("{TABLE_INDEX}: {e}")))?;
+    }
     let category = |codec: &CStr, width: u32, rate: u32| -> Result<c_int> {
         // SAFETY: the codec is a C string, and the function keeps no pointer to it.
         Ok(unsafe { sys::ri_get_video_category_id(codec.as_ptr(), DEPTH, width as c_int, rate as c_int, SAMPLING_420) }?.value)
