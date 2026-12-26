@@ -191,11 +191,16 @@ static GRABS_KEYS: LazyLock<bool> = LazyLock::new(|| {
 impl State {
     /// Gives a key to the open keyboard panel. The answer decides if the app gets it.
     pub(super) fn filter_key(&mut self, code: u32, pressed: bool, time: u32) -> bool {
+        let ungrabbed = ungrabbed_key(code).filter(|_| !*GRABS_KEYS);
+        // The panel got the press and closed, so the release is not for the app.
+        if !self.filter.panel && !pressed && ungrabbed.is_some() && !self.pressed.contains(&code) {
+            return true;
+        }
         // The release of a key that the app already has is for the app.
         if !self.filter.panel || !pressed && self.pressed.contains(&code) {
             return false;
         }
-        let Some(name) = shared_key(code).or_else(|| ungrabbed_key(code).filter(|_| !*GRABS_KEYS)) else { return false };
+        let Some(name) = shared_key(code).or(ungrabbed) else { return false };
         let Some(input) = &self.filter.input else { return false };
         let serial = self.filter.serial.wrapping_add(1);
         input.filter_key_event(serial, time, name.into(), pressed.into(), 0, String::new(), KEYBOARD, REMOTE, code + XKB_OFFSET);
@@ -222,7 +227,9 @@ impl State {
     pub(super) fn expire_keys(&mut self, now: Instant) {
         while let Some(key) = self.filter.waiting.first().filter(|key| now.saturating_duration_since(key.sent) >= KEY_ANSWER) {
             log::warn!("wayland: no answer of the keyboard panel for key {}", key.code);
-            self.key_answer(key.serial, false);
+            // A panel that closes with Return or Select does not answer that key, and the app must not get it later.
+            let taken = !self.filter.panel && ungrabbed_key(key.code).is_some();
+            self.key_answer(key.serial, taken);
         }
     }
 }
@@ -415,6 +422,19 @@ mod tests {
         assert_eq!(keys(&mut state), [(key::UP, true)]);
         state.key_answer(1, true);
         assert_eq!(keys(&mut state), []);
+    }
+
+    #[test]
+    fn the_app_does_not_get_the_key_that_closed_the_panel() {
+        let mut state = State::default();
+        let now = Instant::now();
+        state.wait_key(1, key::ENTER, true, now);
+        state.expire_keys(now + KEY_ANSWER);
+        assert_eq!(keys(&mut state), []);
+        state.filter.panel = true;
+        state.wait_key(2, key::ENTER, true, now);
+        state.expire_keys(now + KEY_ANSWER);
+        assert_eq!(keys(&mut state), [(key::ENTER, true)]);
     }
 
     #[test]
