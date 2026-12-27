@@ -89,6 +89,11 @@ impl AudioOutput {
         let output = AudioOutput { player, _client: client };
         // SAFETY: the function takes only numbers.
         unsafe { avoc_mls::avoc_play_request(player, SOURCE) }?.code()?;
+        // The ES player of Samsung on Tizen 3.0 makes the same call, because a new player can be mute.
+        if avoc_mls::LIBRARY.has("avoc_audio_mute") {
+            // SAFETY: the function takes only numbers.
+            warn(unsafe { avoc_mls::avoc_audio_mute(player, 0) });
+        }
         Ok(output)
     }
 }
@@ -223,6 +228,7 @@ mod tests {
         let old = ["3.0", "4.0", "5.0"].contains(&std::env::var("TIZEN_VERSION").unwrap().as_str());
         assert_eq!(has(&["avoc_player_register_m", "avoc_play_request_m"]), !old);
         assert!(has(&["avoc_player_register", "avoc_play_request"]) || !old);
+        assert!(has(&["avoc_audio_mute"]) || std::env::var("TIZEN_VERSION").unwrap() != "3.0");
     }
 
     /// `tests/firmware/run` runs this with the files of a TV and the table index of a 4K model.

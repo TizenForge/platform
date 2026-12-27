@@ -10,6 +10,8 @@
 int avoc_player_register(unsigned int window, int source, int *zone, int *player);
 /* Gives the sound output of the TV to a player of avoc_player_register. */
 int avoc_play_request(int player, int source);
+/* Mutes the sound output of a player, or gives its sound again with mute 0. */
+int avoc_audio_mute(int player, int mute);
 
 /* Registers a player with a number that no other player has, for example its handle of the resource manager. sub is 0 for
  * the main sound output. Tizen 3.0 to 5.0 do not have this function. */

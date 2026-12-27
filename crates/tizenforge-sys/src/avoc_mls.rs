@@ -23,6 +23,14 @@ crate::runtime::functions! {
         player: ::core::ffi::c_int,
         source: ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
+    /// Mutes the sound output of a player, or gives its sound again with mute 0.
+    ///
+    /// Not in a Tizen header: the crate declares it from the exports of the TV library.
+    /// No privilege information is known.
+    pub fn avoc_audio_mute(
+        player: ::core::ffi::c_int,
+        mute: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_int;
     /// Registers a player with a number that no other player has, for example its handle of the resource manager. sub is 0 for the main sound output. Tizen 3.0 to 5.0 do not have this function.
     ///
     /// Not in a Tizen header: the crate declares it from the exports of the TV library.
