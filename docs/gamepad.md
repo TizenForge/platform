@@ -51,7 +51,12 @@ The introspection data in the firmware files shows these versions of the interfa
 
 GDBus refuses a call with other arguments with the error `InvalidArgs`, before the service gets it. `GamepadService::open`
 uses this error to find the version. It gives an error on Tizen 8.0 and later. A mock service with the introspection data
-of seven firmware versions from 3.0 to 10.0 confirmed the calls. No TV with Tizen 3.0 to 5.0 has run them.
+of seven firmware versions from 3.0 to 10.0 confirmed the calls. A gamepad in Xbox 360 mode works on a TV with Tizen 3.0.
+No TV with Tizen 4.0 or 5.0 has run them.
+
+On Tizen 3.0 a gamepad with the Sony vendor ID `054c` does not work over USB. The kernel has no `hid-sony`, and `hid-generic`
+does not take the models that `hid-sony` knows, so there is no event node. `OCIControllerWatcher::t_CheckCandidate` 0xffb4
+in `libOCIController.so` also clears the device type for this vendor ID. A gamepad with several modes needs its Xbox 360 mode.
 
 On Tizen 3.0 the replies of the commands have the same format. `GetConnectedDeviceBusType` does not exist there, so the
 bus is `unknown`. `PlayForceFeedback` of 3.0 and 4.0 takes the duration and one strength, and uses the weak value of
