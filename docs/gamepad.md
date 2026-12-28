@@ -38,6 +38,25 @@ phys_ctlr::set_player_leds_to_player at 0xfbd8 configures player indicators.
 Callers include the Joy-Con manager's combined, passthrough and solo paths.
 This does not establish support for changing an RGB light bar.
 
+### Interface versions
+
+The introspection data in the firmware files shows these versions of the interface:
+
+| Tizen | `Open` | `Close` | `Execute` |
+| --- | --- | --- | --- |
+| 2.2 and 3.0 | PID, parent PID | PID, parent PID | Command, 4 texts |
+| 4.0 and 5.0 | PID, parent PID | PID, parent PID | Command, 4 texts, PID, parent PID |
+| 5.5 to 7.0 | PID, parent PID, mode | PID, parent PID | Command, 4 texts, PID, parent PID |
+| 8.0 to 10.0 | PID, parent PID | No arguments | Does not exist |
+
+GDBus refuses a call with other arguments with the error `InvalidArgs`, before the service gets it. `GamepadService::open`
+uses this error to find the version. It gives an error on Tizen 8.0 and later. A mock service with the introspection data
+of seven firmware versions from 3.0 to 10.0 confirmed the calls. No TV with Tizen 3.0 to 5.0 has run them.
+
+On Tizen 3.0 the replies of the commands have the same format. `GetConnectedDeviceBusType` does not exist there, so the
+bus is `unknown`. `PlayForceFeedback` of 3.0 and 4.0 takes the duration and one strength, and uses the weak value of
+`ServicePad::rumble` for it.
+
 ### Input path
 
 An `Execute` call with the device ID `-1` runs a command of the engine, for

@@ -23,7 +23,8 @@ static OPEN: AtomicBool = AtomicBool::new(false);
 
 /// The gamepad service of the TV, which Samsung's own apps use. It needs no privilege and no helper, but it answers
 /// only while the window of the app has the focus. Without the focus each call gives an error. Each call waits for
-/// the service, so an app must not call it on the thread that draws.
+/// the service, so an app must not call it on the thread that draws. Tizen 8.0 and later have another interface, and
+/// `open` gives an error there.
 pub struct GamepadService {
     session: Arc<Session>,
 }
@@ -52,6 +53,8 @@ pub struct ServiceInput {
 // The service ties the session to this connection, so the connection must live as long as the session.
 struct Session {
     _bus: Bus,
+    // `Execute` of Tizen 4.0 and later also takes the process.
+    process: bool,
     registered: AtomicBool,
 }
 
@@ -59,10 +62,14 @@ impl Session {
     // The service sends no signal before this command, and it refuses the command without the focus.
     fn register(&self) -> Result<()> {
         if !self.registered.load(Ordering::Relaxed) {
-            let reply = execute("RegisterCallback", &[NO_DEVICE])?;
+            let reply = self.execute("RegisterCallback", &[NO_DEVICE])?;
             self.registered.store(number(&reply) == Some(0), Ordering::Relaxed);
         }
         Ok(())
+    }
+
+    fn execute(&self, command: &str, arguments: &[&str]) -> Result<String> {
+        execute(self.process, command, arguments)
     }
 }
 
@@ -84,11 +91,23 @@ impl GamepadService {
         let open = || {
             let bus = Bus::system()?;
             let [pid, parent] = process();
-            result("Open", SERVICE.call(c"Open", &[pid, parent, Argument::Int(MODE)]))?;
-            Ok(bus)
+            let reply = SERVICE.call(c"Open", &[pid, parent, Argument::Int(MODE)]);
+            // Tizen 5.0 and earlier have no mode.
+            let old = other_signature(&reply);
+            result("Open", if old { SERVICE.call(c"Open", &process()) } else { reply })?;
+            // `Open` of Tizen 8.0 also has no mode, but that service has no `Execute`, so this call must succeed.
+            let mut process = true;
+            if old {
+                let reply = execute_call(process, "GetConnectedDeviceInfo", &[NO_DEVICE, "0"]);
+                process = !other_signature(&reply);
+                if process {
+                    reply?;
+                }
+            }
+            Ok(Session { _bus: bus, process, registered: AtomicBool::new(false) })
         };
         match open() {
-            Ok(bus) => Ok(GamepadService { session: Arc::new(Session { _bus: bus, registered: AtomicBool::new(false) }) }),
+            Ok(session) => Ok(GamepadService { session: Arc::new(session) }),
             Err(e) => {
                 OPEN.store(false, Ordering::Release);
                 Err(e)
@@ -104,17 +123,17 @@ impl GamepadService {
         let mut position = 0;
         self.session.register()?;
         loop {
-            let reply = execute(COMMAND, &[NO_DEVICE, &position.to_string()])?;
+            let reply = self.session.execute(COMMAND, &[NO_DEVICE, &position.to_string()])?;
             if !reply.starts_with('A') && number(&reply) == Some(ERROR) {
                 return Ok(gamepads);
             }
             position += 1;
             let (uid, name) = gamepad(data(COMMAND, &reply)?).ok_or_else(|| unexpected(COMMAND, &reply))?;
             // The service keeps a removed gamepad at its position while a `ServicePad` of it lives.
-            if number(&execute("IsConnected", &[NO_DEVICE, uid])?) != Some(1) {
+            if number(&self.session.execute("IsConnected", &[NO_DEVICE, uid])?) != Some(1) {
                 continue;
             }
-            let bus = match number(&execute("GetConnectedDeviceBusType", &[NO_DEVICE, uid])?) {
+            let bus = match number(&self.session.execute("GetConnectedDeviceBusType", &[NO_DEVICE, uid])?) {
                 Some(3) => "usb",
                 Some(5) => "bluetooth",
                 _ => "unknown",
@@ -126,9 +145,9 @@ impl GamepadService {
     /// Starts to use the gamepad with this `ServiceGamepad::uid`.
     pub fn connect(&self, uid: &str) -> Result<ServicePad> {
         const COMMAND: &str = "CreateDevice";
-        let reply = execute(COMMAND, &[NO_DEVICE, uid])?;
+        let reply = self.session.execute(COMMAND, &[NO_DEVICE, uid])?;
         match number(&reply) {
-            Some(id) if (0..ERROR).contains(&id) => Ok(ServicePad { id: id.to_string(), _session: self.session.clone() }),
+            Some(id) if (0..ERROR).contains(&id) => Ok(ServicePad { id: id.to_string(), session: self.session.clone() }),
             Some(code) => Err(call_error(COMMAND, code)),
             None => Err(unexpected(COMMAND, &reply)),
         }
@@ -151,7 +170,7 @@ pub struct GamepadServiceWatch {
 /// A gamepad that the app uses through the service. The session stays open while it lives.
 pub struct ServicePad {
     id: String,
-    _session: Arc<Session>,
+    session: Arc<Session>,
 }
 
 impl ServicePad {
@@ -160,7 +179,7 @@ impl ServicePad {
     /// reply for no input and for an error, so a lost focus or a removed gamepad also gives an empty list.
     pub fn inputs(&self) -> Result<Vec<ServiceInput>> {
         const COMMAND: &str = "GetInputEventEx";
-        let reply = execute(COMMAND, &[&self.id, INPUTS])?;
+        let reply = self.session.execute(COMMAND, &[&self.id, INPUTS])?;
         if !reply.starts_with('A') && number(&reply) == Some(ERROR) {
             return Ok(Vec::new());
         }
@@ -170,13 +189,13 @@ impl ServicePad {
     /// Gives the minimum and the maximum of an axis.
     pub fn range(&self, axis: i32) -> Result<(i32, i32)> {
         const COMMAND: &str = "GetABSValueRange";
-        let reply = execute(COMMAND, &[&self.id, &axis.to_string()])?;
+        let reply = self.session.execute(COMMAND, &[&self.id, &axis.to_string()])?;
         range(data(COMMAND, &reply)?).ok_or_else(|| unexpected(COMMAND, &reply))
     }
 
     pub fn has_rumble(&self) -> Result<bool> {
         const COMMAND: &str = "IsForceFeedbackSupported";
-        let reply = execute(COMMAND, &[&self.id])?;
+        let reply = self.session.execute(COMMAND, &[&self.id])?;
         match number(&reply) {
             Some(ERROR) => Err(call_error(COMMAND, ERROR)),
             Some(value) => Ok(value != 0),
@@ -185,7 +204,7 @@ impl ServicePad {
     }
 
     /// Plays a rumble. The service has whole seconds from 1 to 10 and 100 steps of strength, so the values are
-    /// rounded up. `stop_rumble` ends a shorter rumble.
+    /// rounded up. `stop_rumble` ends a shorter rumble. Tizen 4.0 and earlier have one strength and use only `weak`.
     pub fn rumble(&self, rumble: Rumble) -> Result<()> {
         let [seconds, weak, strong] = rumble_arguments(rumble).map(|value| value.to_string());
         self.run("PlayForceFeedback", &[&self.id, &seconds, &weak, &strong])
@@ -196,7 +215,7 @@ impl ServicePad {
     }
 
     fn run(&self, command: &'static str, arguments: &[&str]) -> Result<()> {
-        let reply = execute(command, arguments)?;
+        let reply = self.session.execute(command, arguments)?;
         match number(&reply) {
             Some(0) => Ok(()),
             Some(code) => Err(call_error(command, code)),
@@ -226,13 +245,26 @@ fn result(call: &'static str, reply: Result<Vec<Argument>>) -> Result<()> {
     }
 }
 
-fn execute(command: &str, arguments: &[&str]) -> Result<String> {
+type Reply = Result<Vec<Argument>>;
+
+// GDBus checks the arguments before the service gets the call, so such a call has no effect.
+fn other_signature(reply: &Reply) -> bool {
+    reply.as_ref().is_err_and(|e| e.to_string().contains("org.freedesktop.DBus.Error.InvalidArgs"))
+}
+
+fn execute_call(with_process: bool, command: &str, arguments: &[&str]) -> Reply {
     let mut values = vec![Argument::Text(cstring(command)?)];
     for index in 0..4 {
         values.push(Argument::Text(cstring(arguments.get(index).unwrap_or(&""))?));
     }
-    values.extend(process());
-    let reply = SERVICE.call(c"Execute", &values)?;
+    if with_process {
+        values.extend(process());
+    }
+    SERVICE.call(c"Execute", &values)
+}
+
+fn execute(with_process: bool, command: &str, arguments: &[&str]) -> Result<String> {
+    let reply = execute_call(with_process, command, arguments)?;
     let text = reply.first().and_then(Argument::text);
     text.ok_or_else(|| message(ErrorKind::Other, format!("{command} gave {reply:?}")))
 }
