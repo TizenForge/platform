@@ -90,7 +90,7 @@ pub(super) struct Elements {
 /// Where the sound of a stream goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum SoundSink {
-    /// `mmaudiosink` plays the output of the hardware decoder. The sound driver refuses other PCM from it.
+    /// `mmaudiosink`, or `mmaudiosink2` on Tizen 3.0, plays the output of the hardware decoder. The sound driver refuses other PCM from it.
     Decoder,
     /// `mmpcmsink` plays PCM with more than two channels.
     Surround,
@@ -170,10 +170,16 @@ pub(super) fn audio(info: &AudioStreamInfo, limits: &Limits, options: StreamOpti
         // The sinks ignore the speed, and each has its own scale for the volume.
         (format!("{decoder}{pcm} ! scaletempo name=tempo ! volume name=gain ! {sink}"), sound)
     } else {
-        let decoder = if secure { "omx_tz_audiodec" } else { "omx_audiodec" };
+        // The sound output of Tizen 3.0 connects the source of `AudioOutput` only to this decoder and its sink.
+        let (decoder, sink) = match (options.old_source, secure) {
+            (true, false) => ("omx_mmaudiodec", "mmaudiosink2"),
+            (true, true) => ("omx_tz_mmaudiodec", "mmaudiosink2"),
+            (false, false) => ("omx_audiodec", "mmaudiosink"),
+            (false, true) => ("omx_tz_audiodec", "mmaudiosink"),
+        };
         let (decoding, latency) =
             if low_latency.contains(LowLatency::AUDIO) { (" decoding-type=1", " device-latency=0") } else { ("", "") };
-        (format!("{decoder}{decoding} ! mmaudiosink{latency}"), SoundSink::Decoder)
+        (format!("{decoder}{decoding} ! {sink}{latency}"), SoundSink::Decoder)
     };
     let text = format!("{} ! {elements} name=sink{}", limits.source(source(secure), !options.old_source), sink_options(low_latency));
     Elements { text, caps, sound: Some(sound), secure }
@@ -218,7 +224,7 @@ pub(super) struct StreamOptions {
     pub secure: bool,
     pub sub_decoder: bool,
     pub low_latency: LowLatency,
-    /// The source of Tizen 3.0 does not know the time of its packets.
+    /// The TV has Tizen 3.0. Its source does not know the time of its packets, and it has another decoder for sound.
     pub old_source: bool,
 }
 
@@ -343,6 +349,17 @@ mod tests {
     }
 
     #[test]
+    fn tizen_3_has_another_decoder_for_sound() {
+        let text = |old_source, secure| {
+            let options = StreamOptions { old_source, secure, ..StreamOptions::default() };
+            audio(&audio_info(AudioCodec::Aac, 2), &LIMITS, options, Multichannel::Pcm).text
+        };
+        assert!(text(true, false).contains(" omx_mmaudiodec ! mmaudiosink2 name=sink"));
+        assert!(text(true, true).contains(" omx_tz_mmaudiodec ! mmaudiosink2 name=sink"));
+        assert!(text(false, false).contains(" omx_audiodec ! mmaudiosink name=sink"));
+    }
+
+    #[test]
     fn the_channels_of_pcm_have_a_position() {
         for channels in 3..=8 {
             assert_eq!(channel_mask(channels).count_ones(), channels);
@@ -388,6 +405,9 @@ mod tests {
         let version: f32 = std::env::var("TIZEN_VERSION").unwrap().parse().unwrap();
         assert_eq!(old_source, version < 4.0);
         assert_eq!(gst::has_property("mmaudiosink", c"playback-rate"), version >= 4.0);
+        for name in [c"device-volume", c"mls-player-id"] {
+            assert!(gst::has_property(if old_source { "mmaudiosink2" } else { "mmaudiosink" }, name), "no {name:?}");
+        }
         assert_eq!(gst::has_property("directvideosink", c"consumed-frames"), version >= 5.5);
         assert_eq!(gst::has_property("directvideosink", c"dropped-frames"), version >= 4.0);
         for name in [c"visible", c"display-geometry-method", c"dst-roi-mode"] {

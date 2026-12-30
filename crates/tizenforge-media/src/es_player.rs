@@ -529,7 +529,7 @@ impl EsPlayer {
         let open = |multichannel| {
             let elements = elements::audio(info, &state.limits[EsStream::Audio as usize], state.options, multichannel);
             let lease = if elements.sound == Some(SoundSink::Decoder) {
-                let lease = DecoderLease::audio(&self.application_id, self.key);
+                let lease = DecoderLease::audio(&self.application_id, self.key, state.options.old_source);
                 lease.inspect_err(|e| log::warn!("es player: no lease of the audio decoder: {e}")).ok()
             } else {
                 None

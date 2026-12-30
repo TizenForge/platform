@@ -9,6 +9,8 @@
 #define RM_CATEGORY_VIDEO_DECODER_SUB 20
 /* The category of the audio decoder. */
 #define RM_CATEGORY_AUDIO_DECODER 1
+/* The category of the audio decoder that gives its sound directly to the output. */
+#define RM_CATEGORY_AUDIO_DECODER_PRIMARY 13
 
 /* The state of a resource that no other app shares. */
 #define RM_STATE_EXCLUSIVE 2

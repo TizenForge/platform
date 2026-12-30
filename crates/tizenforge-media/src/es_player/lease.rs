@@ -133,9 +133,11 @@ impl DecoderLease {
         Ok((lease, component.ok_or_else(|| message(ErrorKind::NotSupported, "the decoder has no component"))?))
     }
 
-    pub fn audio(application_id: &str, key: usize) -> Result<DecoderLease> {
+    /// `primary` selects the decoder of `omx_mmaudiodec`.
+    pub fn audio(application_id: &str, key: usize, primary: bool) -> Result<DecoderLease> {
         const ANY_CODEC: c_int = 0;
-        Ok(DecoderLease::new(application_id, key, sys::RM_CATEGORY_AUDIO_DECODER, ANY_CODEC)?.0)
+        let decoder = if primary { sys::RM_CATEGORY_AUDIO_DECODER_PRIMARY } else { sys::RM_CATEGORY_AUDIO_DECODER };
+        Ok(DecoderLease::new(application_id, key, decoder, ANY_CODEC)?.0)
     }
 
     fn new(application_id: &str, key: usize, category: u32, option: c_int) -> Result<(DecoderLease, Option<String>)> {
